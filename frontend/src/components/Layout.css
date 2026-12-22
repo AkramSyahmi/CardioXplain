@@ -144,14 +144,16 @@
   .me-text small { font-size: 0.85rem; }
   .signout {
     box-shadow: none;
-    background: var(--panel);
+    background: transparent; /* quiet, so the current page stays the strongest item in the sidebar */
+    color: var(--ink-2);
     grid-column: 1 / -1;
     width: 216px;
     padding: 0 0 0 13px; /* keeps the icon in the same spot when the button narrows */
     justify-content: flex-start;
     overflow: hidden;
-    transition: width var(--slide) var(--ease);
+    transition: width var(--slide) var(--ease), background-color 0.15s, color 0.15s;
   }
+  .signout:hover:not(:disabled) { background: #fdeef0; color: var(--high-ink); }
 }
 
 /* Icon-only sidebar: chosen with "Hide menu", and always on small laptops (1101-1279 px) so the page keeps its width.

@@ -84,11 +84,13 @@ test("today's plan without a plan links to create one", async () => {
 
 test("tiny effects stay tiny bars, with units, BMI and a calm summary", async () => {
   const small = { ...RESULT, inputs: { ...RESULT.inputs, bmi: 21.46 }, shap: [
-    { feature: "weight", label: "Weight", value: 68, shap: 0.002 }, { feature: "age", label: "Age", value: 24, shap: -0.2 }] };
+    { feature: "weight", label: "Weight", value: 68, shap: 0.002 },
+    { feature: "height", label: "Height", value: 178, shap: 0.001 }, { feature: "age", label: "Age", value: 24, shap: -0.2 }] };
   mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, HISTORY], "GET /history/9": [200, small] });
   renderApp("/dashboard");
   const card = await screen.findByRole("region", { name: "What's driving your risk" });
   expect(await within(card).findByText("68 kg · BMI 21.5 (healthy range)")).toBeInTheDocument();
+  expect(within(card).getByText("178 cm")).toBeInTheDocument(); // BMI is said once, on the weight row
   expect(card.querySelector(".driver-bar span").style.width).toBe("4%"); // 0.2 of the 0-5% scale
   expect(within(card).getByText("No major risk drivers found")).toBeInTheDocument();
 });

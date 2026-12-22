@@ -1,7 +1,7 @@
 /* Design tokens and base styles (direction A, docs/design/style-preview.html). */
 @import "./forms.css";
 :root {
-  --ground: #e7eaee;
+  --ground: #f5f7fa;
   --panel: #f5f6f8;
   --tile: #ffffff;
   --ink: #101317;
@@ -15,6 +15,9 @@
   --sage: #dceccf;
   --butter: #f7e7a8;
   --lavender: #e2daf6;
+  --hairline: 1px solid rgba(15, 23, 42, 0.06);
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px rgba(15, 23, 42, 0.035);
+  --slate: linear-gradient(135deg, #0f172a, #1e293b); /* dark risk cards (dashboard and result page) */
   --night: #0f1216;
   --night-2: #1b2027;
   --raise: #f0643c;
@@ -166,9 +169,10 @@ tbody tr:last-child th { border-bottom: 0; }
 ul, ol { padding-left: 20px; }
 
 /* Utility classes shared by components and pages. */
-/* Cards sit flat on the grey page; the shadow is kept for things you can click (menu, buttons, quick actions). */
+/* White cards on the light page: a hairline edge and a very soft shadow keep them readable as cards. */
+.card, .stat, .tile { border: var(--hairline); box-shadow: var(--card-shadow); }
 .card { background: var(--tile); border-radius: var(--r-xl); padding: 24px; min-width: 0; }
-.card-dark { background: var(--night); color: #fff; }
+.card-dark { background: var(--slate) border-box; border-color: transparent; color: #fff; }
 /* Time of day in the health plan: sunrise amber, daytime teal, dusk purple. Ink colours pass 4.5:1 on white and on their tint. */
 .time-morning { --time: #8a5a00; --time-soft: #fff3cf; --time-line: #f0c95a; }
 .time-afternoon { --time: #0e6a76; --time-soft: #dcf1f3; --time-line: #6cbfcb; }

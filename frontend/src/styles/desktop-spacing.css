@@ -42,11 +42,9 @@
 /* 5. Ideas kept from the Kaggle-style preview (2026-11-15): thin card edges, lighter supporting text,
    outlined secondary buttons. */
 @media (min-width: 1101px) {
-  .card, .stat, .tile { border: 1px solid var(--line); }
-  .card-dark, .stat-main { border-color: var(--night); } /* no light edge on the dark risk card */
   .page-lead { font-weight: 400; }
   .tile-sub, .plan-generated { font-weight: 500; }
-  .signout, .suggestions button { box-shadow: none; border: 1px solid var(--line); }
+  .suggestions button { box-shadow: none; border: 1px solid var(--line); }
   .suggestions button:hover:not(:disabled) { border-color: #c9ced6; }
 }
 

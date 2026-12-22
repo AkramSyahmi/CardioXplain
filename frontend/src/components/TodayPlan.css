@@ -4,7 +4,7 @@
 .today-empty { display: grid; gap: 14px; justify-items: start; color: var(--ink-2); }
 .today-empty p { margin: 0; max-width: 46ch; }
 .today-status { display: grid; gap: 6px; }
-.today-progress { display: block; height: 5px; border-radius: var(--pill); background: var(--line); overflow: hidden; }
+.today-progress { display: block; height: 5px; border-radius: var(--pill); background: #d9dee5; overflow: hidden; } /* track visible at 0 done too */
 .today-progress span { display: block; height: 100%; border-radius: var(--pill); background: var(--lower); transition: width 0.3s; }
 .today-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .today-tasks label { display: grid; grid-template-columns: 20px 30px minmax(0, 1fr); gap: 10px; align-items: center;

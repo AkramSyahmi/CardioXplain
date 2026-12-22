@@ -15,12 +15,12 @@ export function barScale(biggest) {
   return SCALES.find((top) => biggest <= top) ?? 100;
 }
 
-/** "68 kg · BMI 21.5 (healthy range)", "145 mmHg", "Above normal" */
+/** "68 kg · BMI 21.5 (healthy range)", "178 cm", "Above normal". bmi is left out when BMI has its own row. */
 function describe({ feature, value }, bmi, estimated) {
   const text = [displayValue(feature, value), UNITS[feature]].filter((part) => part !== undefined).join(" ");
   const mark = estimated.includes(feature) ? " (estimated)" : "";
   if (feature === "bmi") return `${text} (${bmiRange(value)})`;
-  if (bmi && (feature === "weight" || feature === "height")) {
+  if (bmi && feature === "weight") {
     return `${text} · BMI ${Number(bmi).toFixed(1)} (${bmiRange(bmi)})`;
   }
   return text + mark;
@@ -53,6 +53,7 @@ export default function RiskDrivers({ predictionId }) {
   const shap = result?.shap ?? [];
   const raising = shap.filter((item) => item.shap > 0).sort((a, b) => b.shap - a.shap);
   const drivers = raising.slice(0, 3);
+  const bmi = drivers.some((item) => item.feature === "bmi") ? null : result?.inputs?.bmi;
   const scale = barScale((drivers[0]?.shap ?? 0) * 100);
   const major = raising.filter((item) => item.shap * 100 >= MAJOR).length;
 
@@ -70,7 +71,7 @@ export default function RiskDrivers({ predictionId }) {
             {drivers.map((item) => (
               <li key={item.feature} className={item.shap * 100 >= MAJOR ? "" : "minor"}>
                 <span className="driver-name">{item.label}
-                  <small>{describe(item, result.inputs?.bmi, result.estimated_fields ?? [])}</small></span>
+                  <small>{describe(item, bmi, result.estimated_fields ?? [])}</small></span>
                 <span className="driver-effect">+{(item.shap * 100).toFixed(1)}%</span>
                 <span className="driver-bar" aria-hidden="true">
                   <span style={{ width: `${(item.shap * 100 / scale) * 100}%` }} />
