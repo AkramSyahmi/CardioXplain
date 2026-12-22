@@ -32,7 +32,7 @@ function HowCalculated() {
     <details className="how"
       onKeyDown={(event) => { if (event.key === "Escape") event.currentTarget.open = false; }}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}>
-      <summary>How it's calculated</summary>
+      <summary>How It's Calculated</summary>
       <div className="how-note" tabIndex={-1}>
         The model starts from the average risk in its training data. Each of your answers then pushes your risk up or
         down. We measure every push with SHAP, a standard method for explaining AI predictions. This card shows the
@@ -86,7 +86,7 @@ export default function RiskDrivers({ predictionId }) {
           <p>{major === 0 ? "No major risk drivers found"
             : `${major} factor${major === 1 ? " adds" : "s add"} ${MAJOR}% or more`}</p>
         )}
-        <Link className="drivers-link" to={`/result/${predictionId}`}>See the full explanation</Link>
+        <Link className="drivers-link" to={`/result/${predictionId}`}>See Full Explanation</Link>
       </div>
     </section>
   );

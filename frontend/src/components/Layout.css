@@ -133,14 +133,20 @@
     border: 1px solid var(--line);
     background: var(--tile);
     color: var(--ink-2);
+    box-shadow: 0 0 0 5px var(--ground); /* clear space between the arrow and the sidebar edge */
   }
   .sidebar-toggle:hover:not(:disabled) { background: var(--panel); color: var(--ink); }
-  .me { margin-top: auto; justify-content: space-between; gap: 10px; transition: gap var(--slide) var(--ease); }
-  .avatar { transition: opacity 160ms ease, width var(--slide) var(--ease); }
+  /* Who is signed in, above the Sign Out button, under a thin divider. */
+  .me { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px 0; }
+  .me-text { position: static; width: auto; height: auto; margin: 0; padding-left: 12px; clip: auto; align-self: center; transition: opacity 160ms ease; }
+  .me-name, .me-text small { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .me-name { font-size: 0.95rem; font-weight: 600; }
+  .me-text small { font-size: 0.85rem; }
   .signout {
     box-shadow: none;
     background: var(--panel);
-    width: 132px;
+    grid-column: 1 / -1;
+    width: 216px;
     padding: 0 0 0 13px; /* keeps the icon in the same spot when the button narrows */
     justify-content: flex-start;
     overflow: hidden;
@@ -154,13 +160,12 @@
   .shell-rail { grid-template-columns: 80px minmax(0, 1fr); }
   .shell-rail .logo { width: 42px; } /* the whole heart mark (first 206 of 637 px of the image) shows */
   .shell-rail .logo img { height: 24px; }
-  .shell-rail .nav-label, .shell-rail .signout-label { opacity: 0; }
-  .shell-rail .avatar { width: 0; opacity: 0; }
-  .shell-rail .me { gap: 0; }
+  .shell-rail .nav-label, .shell-rail .signout-label, .shell-rail .me-text { opacity: 0; }
+  .shell-rail .me-text { padding-left: 0; }
   .shell-rail .signout { width: 44px; }
 }
 @media (min-width: 1101px) and (prefers-reduced-motion: reduce) {
-  .shell, .logo, .logo img, .nav-label, .signout-label, .avatar, .me, .signout { transition: none; }
+  .shell, .logo, .logo img, .nav-label, .signout-label, .me-text, .signout { transition: none; }
 }
 .sidebar-toggle { display: none; } /* phones have the bottom tab bar instead */
 @media (min-width: 1101px) {

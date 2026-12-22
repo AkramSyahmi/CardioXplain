@@ -1,4 +1,4 @@
-// UC-600 View My history (Figure 3.32). Read-only.
+// UC-600 View My History (Figure 3.32). Read-only.
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { apiRequest } from "../api.js";
@@ -22,12 +22,12 @@ export default function HistoryPage() {
 
   return (
     <>
-      <PageHeader icon="list" title="My history" lead="Every assessment you have done, newest first.">
+      <PageHeader icon="list" title="My History" lead="Every assessment you have done, newest first.">
         {history && history.predictions.length > 0 && (
           <span className="chip">{history.predictions.length} assessment{history.predictions.length === 1 ? "" : "s"}</span>
         )}
         <Link className="btn btn-primary" to="/assessment">
-          New assessment<span className="go go-light"><Icon name="plus" /></span>
+          <span className="go go-light"><Icon name="plus" /></span>New Assessment
         </Link>
       </PageHeader>
       {error && <p role="alert">{error}</p>}
@@ -35,7 +35,7 @@ export default function HistoryPage() {
       {history && history.predictions.length === 0 && (
         <>
           <p>{history.message}</p>
-          <p><Link className="btn btn-primary" to="/assessment">Start risk assessment</Link></p>
+          <p><Link className="btn btn-primary" to="/assessment">New Assessment</Link></p>
         </>
       )}
       {history && history.predictions.length > 0 && (

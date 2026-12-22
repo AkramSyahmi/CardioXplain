@@ -30,7 +30,9 @@ test("history shows empty message", async () => {
   });
   renderApp("/history");
   expect(await screen.findByText("No prediction history found. Please complete a Risk Assessment.")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Start risk assessment" })).toHaveAttribute("href", "/assessment");
+  const links = within(screen.getByRole("main")).getAllByRole("link", { name: "New Assessment" });
+  expect(links).toHaveLength(2); // page header and empty message
+  links.forEach((link) => expect(link).toHaveAttribute("href", "/assessment"));
 });
 
 test("a long history shows the latest 10 and can show all", async () => {

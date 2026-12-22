@@ -47,14 +47,21 @@ export default function TodayPlan() {
     <section className="card today" aria-labelledby="today-heading">
       <div className="card-head">
         <h2 id="today-heading">Today's plan</h2>
-        {today && <span className="chip">{done} of {tasks.length} done</span>}
+        {today && (
+          <div className="today-status">
+            <span className="chip">{done} of {tasks.length} done</span>
+            <span className="today-progress" aria-hidden="true">
+              <span style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} />
+            </span>
+          </div>
+        )}
       </div>
 
       {plan === undefined && <Skeleton cards={0} />}
       {plan === null && (
         <div className="today-empty">
           <p>Get a day-by-day plan with meals, exercise and sleep tasks based on your result.</p>
-          <Link className="btn btn-primary" to="/plan">Create my plan</Link>
+          <Link className="btn btn-primary" to="/plan">Create My Plan</Link>
         </div>
       )}
       {plan && !today && (
@@ -64,14 +71,11 @@ export default function TodayPlan() {
               ? `Your plan covers ${formatDay(days[0].date)} to ${formatDay(days.at(-1).date)}.`
               : "Your saved plan has no calendar days."}
           </p>
-          <Link className="btn btn-light" to="/plan">Open my plan</Link>
+          <Link className="btn btn-light" to="/plan">Open My Plan</Link>
         </div>
       )}
       {today && (
         <>
-          <div className="today-progress" aria-hidden="true">
-            <span style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} />
-          </div>
           <ul className="today-tasks">
             {tasks.map((task) => {
               const type = TYPE_NAMES[task.type] ?? task.type;
@@ -81,13 +85,13 @@ export default function TodayPlan() {
                     <input type="checkbox" checked={ticks.has(task.id)} onChange={() => toggle(task.id)}
                       aria-label={`${type}: ${task.task}`} />
                     <span className="today-icon"><Icon name={task.icon} size={18} /></span>
-                    <span className="today-text"><span className="today-task" title={task.task}>{task.task}</span><small>{task.blockName} · {type}</small></span>
+                    <span className="today-text"><span className="today-task">{task.task}</span><small>{task.blockName} · {type}</small></span>
                   </label>
                 </li>
               );
             })}
           </ul>
-          <Link className="today-link" to="/plan">See the whole week</Link>
+          <Link className="today-link" to="/plan">See Whole Week</Link>
         </>
       )}
     </section>

@@ -1,4 +1,15 @@
+.edu-note { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 10px 16px; border-radius: var(--r-md); background: var(--blue-soft); font-size: 0.92rem; }
+.edu-note .icon { flex: none; color: var(--blue); }
+
 .dash-cards { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: stretch; }
+/* Columns sit close together on the left; the View button closes the row on the right. */
+@media (min-width: 721px) {
+  .recent .history-table th:not(:last-child) { width: 1%; }
+  .recent .history-table th:not(:last-child), .recent .history-table td:not(:last-child) { padding-right: 28px; white-space: nowrap; }
+  .recent .history-table th:last-child, .recent .history-table td:last-child { text-align: right; }
+}
+.recent-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--ink-2); }
+.recent-summary b { color: var(--ink); }
 .dash-cards .recent:only-child { grid-column: 1 / -1; } /* no assessments yet: nothing sits beside it */
 
 /* Four columns, so the cards line up with the four-column number row at the top. */

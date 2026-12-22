@@ -101,7 +101,7 @@ export default function AssessmentPage() {
 
   return (
     <>
-      <PageHeader icon="plus" title="New assessment" lead="Three short sections: about you, health measurements and lifestyle.">
+      <PageHeader icon="plus" title="New Assessment" lead="Three short sections: about you, health measurements and lifestyle.">
         {lastDate && <span className="chip">Last assessment: {formatDate(lastDate)}</span>}
         {lastDate === "" && <span className="chip">Your first assessment</span>}
       </PageHeader>

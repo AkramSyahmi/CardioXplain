@@ -1,4 +1,4 @@
-// UC-900 Monitor Model performance (Figure 3.34).
+// UC-900 Monitor Model Performance (Figure 3.34).
 import { useEffect, useState } from "react";
 
 const LOG_PREVIEW = 10; // the log can hold 50 rows; the rest are one click away
@@ -97,7 +97,7 @@ export default function AdminDashboardPage() {
 
   return (
     <>
-      <PageHeader icon="chart" title="Model performance" lead="XGBoost results on the unseen test set, system usage and activity.">
+      <PageHeader icon="chart" title="Model Performance" lead="XGBoost results on the unseen test set, system usage and activity.">
         {model && <span className="chip">AUC {model.metrics.auc}</span>}
       </PageHeader>
 

@@ -129,7 +129,7 @@ const EXPLORE = [
   ["/simulator", "What-If Lifestyle Simulator"],
   ["/plan", "View Health Action Plan"],
   ["/navigator", "Ask the Care Navigator"],
-  ["/history", "View all history"],
+  ["/history", "View All History"],
 ];
 
 export default function ResultView({ result }) {

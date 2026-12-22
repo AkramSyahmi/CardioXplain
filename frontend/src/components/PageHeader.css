@@ -21,7 +21,7 @@
 .page-heading .page-lead { grid-column: 2; margin: 4px 0 0; }
 .page-side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
 .page-side .btn { min-height: 48px; }
-.page-side .btn:has(.go) { padding-right: 6px; }
+.page-side .btn:has(.go) { padding-left: 4px; } /* round plus icon on the left */
 /* Facts beside the title are plain text: a pill there looked like a button you could press. */
 .page-side .chip { padding: 0 6px; background: none; color: var(--ink-2); font-size: 0.95rem; font-weight: 600; }
 

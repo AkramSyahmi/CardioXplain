@@ -110,7 +110,7 @@ export default function PlanPage() {
       {noAssessment && (
         <>
           <p role="alert">{noAssessment}</p>
-          <p><Link className="btn btn-primary" to="/assessment">Start risk assessment</Link></p>
+          <p><Link className="btn btn-primary" to="/assessment">New Assessment</Link></p>
         </>
       )}
 

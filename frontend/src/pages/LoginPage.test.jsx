@@ -30,7 +30,7 @@ test("sign in sends admin to admin page", async () => {
   mockApi({ "POST /auth/login": [200, { token: "t2", user: ADMIN }] });
   renderApp("/login");
   await signIn("admin@cardioxplain.com");
-  expect(await screen.findByRole("heading", { name: "Model performance" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Model Performance" })).toBeInTheDocument();
 });
 
 test("create account checks confirm password locally", async () => {
@@ -100,7 +100,7 @@ test("sign out returns to login and forgets the token", async () => {
   setToken("t1");
   mockApi({ "GET /auth/me": [200, { user: USER }] });
   renderApp("/dashboard");
-  await userEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Sign Out" }));
   expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
   expect(localStorage.getItem("cardioxplain_token")).toBeNull();
 });

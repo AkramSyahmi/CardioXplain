@@ -160,10 +160,10 @@ export default function AdminUsersPage() {
 
   return (
     <>
-      <PageHeader icon="user" title="User management" lead="Create accounts, deactivate users and reset passwords.">
+      <PageHeader icon="user" title="User Management" lead="Create accounts, deactivate users and reset passwords.">
         {users && <span className="chip">{users.length} account{users.length === 1 ? "" : "s"}</span>}
         <button type="button" className="btn btn-primary" ref={openButton} onClick={openCreate}>
-          Create user<span className="go go-light"><Icon name="plus" /></span>
+          <span className="go go-light"><Icon name="plus" /></span>Create User
         </button>
       </PageHeader>
       {loadError && <p role="alert">{loadError}</p>}

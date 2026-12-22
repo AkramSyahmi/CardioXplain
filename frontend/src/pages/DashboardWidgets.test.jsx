@@ -43,10 +43,10 @@ test("risk drivers card lists the factors that raise the latest risk", async () 
   expect(within(card).getByText("140 mmHg")).toBeInTheDocument();
   expect(within(card).getByText("50 years")).toBeInTheDocument();
   expect(within(card).getByText("2 factors add 1% or more")).toBeInTheDocument();
-  expect(within(card).getByText("How it's calculated").closest("details")).not.toHaveAttribute("open");
+  expect(within(card).getByText("How It's Calculated").closest("details")).not.toHaveAttribute("open");
   expect(within(card).getByText("Age")).toBeInTheDocument();
   expect(within(card).queryByText("Physical activity")).not.toBeInTheDocument(); // lowers risk, so not a driver
-  expect(within(card).getByRole("link", { name: "See the full explanation" })).toHaveAttribute("href", "/result/9");
+  expect(within(card).getByRole("link", { name: "See Full Explanation" })).toHaveAttribute("href", "/result/9");
 });
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -79,7 +79,7 @@ test("today's plan without a plan links to create one", async () => {
     "GET /action-plan": [404, { error: "No health action plan yet." }] });
   renderApp("/dashboard");
   const card = await screen.findByRole("region", { name: "Today's plan" });
-  expect(await within(card).findByRole("link", { name: "Create my plan" })).toHaveAttribute("href", "/plan");
+  expect(await within(card).findByRole("link", { name: "Create My Plan" })).toHaveAttribute("href", "/plan");
 });
 
 test("tiny effects stay tiny bars, with units, BMI and a calm summary", async () => {

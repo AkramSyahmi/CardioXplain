@@ -20,8 +20,8 @@ export default function ResultPage() {
 
   return (
     <>
-      <PageHeader icon="heart" title="Assessment result"
-        lead={<><Link to="/history">My history</Link> › Assessment #{id}
+      <PageHeader icon="heart" title="Assessment Result"
+        lead={<><Link to="/history">My History</Link> › Assessment #{id}
           {result?.prediction_date && <> · {formatDateTime(result.prediction_date)}</>}</>} />
       {error && <p role="alert">{error}</p>}
       {!result && !error && <Skeleton cards={2} lines={5} />}

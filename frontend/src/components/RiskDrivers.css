@@ -15,12 +15,9 @@
 
 .drivers-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .drivers-foot p { margin: 0; font-size: 0.95rem; font-weight: 600; }
-.drivers-link { font-weight: 700; }
 
-.how summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px;
-  border: 1px solid #c9ced6; border-radius: var(--pill); font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+.how summary { list-style: none; cursor: pointer; }
 .how summary::-webkit-details-marker { display: none; }
-.how summary:hover { background: var(--panel); border-color: var(--field-line); }
 .how[open] summary { background: var(--blue-soft); border-color: var(--blue); }
 .how-note { position: absolute; z-index: 5; top: calc(100% + 8px); right: 0; width: min(360px, 100%); padding: 14px 16px;
   border-radius: var(--r-md); background: var(--ink); color: #fff; font-size: 0.9rem; line-height: 1.5; box-shadow: 0 8px 24px rgba(16, 19, 23, 0.2); }

@@ -16,11 +16,23 @@ import "./DashboardPage.css";
 import Skeleton from "../components/Skeleton.jsx";
 
 const QUICK_ACTIONS = [
-  ["/assessment", "Start risk assessment", "plus", "sky", "Check your heart risk"],
+  ["/assessment", "New Assessment", "plus", "sky", "Check your heart risk"],
   ["/simulator", "What-If Simulator", "gauge", "sage", "Try out healthier habits"],
   ["/plan", "Health Action Plan", "calendar", "butter", "Follow your daily tasks"],
   ["/navigator", "Care Navigator", "chat", "lavender", "Ask about your heart health"],
 ];
+
+/** Line under the recent table. The average is rounded down like every other risk percent (CHANGES.md #27). */
+function RecentSummary({ percents }) {
+  if (percents.length === 1) return <p className="recent-summary">1 assessment so far</p>;
+  const average = Math.floor(percents.reduce((sum, p) => sum + p, 0) / percents.length);
+  return (
+    <p className="recent-summary">
+      <span>Showing {Math.min(5, percents.length)} of {percents.length}</span>
+      <span>All results: average <b>{average}%</b>, lowest <b>{Math.min(...percents)}%</b></span>
+    </p>
+  );
+}
 
 /** The one number people come for, so it is the only dark tile: score, category in words, and where it sits on the scale. */
 function LatestRisk({ predictions }) {
@@ -69,9 +81,14 @@ export default function DashboardPage() {
       <PageHeader icon="home" title="Dashboard"
         lead={`Welcome back, ${user.full_name.split(" ")[0]}! Here's your heart health at a glance.`}>
         <Link className="btn btn-primary" to="/assessment">
-          New assessment<span className="go go-light"><Icon name="plus" /></span>
+          <span className="go go-light"><Icon name="plus" /></span>New Assessment
         </Link>
       </PageHeader>
+
+      <p className="edu-note" role="note">
+        <Icon name="alert" />
+        <span>For learning only. Your score is an estimate, so please see a doctor or clinic about any health concern.</span>
+      </p>
 
       {error && <p role="alert">{error}</p>}
       {!history && !error && <Skeleton tiles={3} lines={0} cards={0} />}
@@ -97,11 +114,12 @@ export default function DashboardPage() {
         <section className="card recent" aria-labelledby="recent-heading">
           <div className="card-head">
             <h2 id="recent-heading">Recent assessments</h2>
-            {latest && <Link to="/history">View all</Link>}
+            {latest && <Link to="/history">View All</Link>}
           </div>
           {!history && !error && <Skeleton cards={0} lines={4} />}
           {history && !latest && <p>{history.message}</p>}
           {latest && <HistoryTable predictions={predictions.slice(0, 5)} />}
+          {latest && <RecentSummary percents={predictions.map((p) => p.risk_percent)} />}
         </section>
         {latest && <TodayPlan />}
       </div>

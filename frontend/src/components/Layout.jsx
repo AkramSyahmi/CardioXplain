@@ -8,15 +8,15 @@ import "./Layout.css";
 
 const USER_LINKS = [
   ["/dashboard", "Dashboard", "home"],
-  ["/assessment", "New assessment", "plus"],
-  ["/history", "My history", "list"],
+  ["/assessment", "New Assessment", "plus"],
+  ["/history", "My History", "list"],
   ["/simulator", "What-If Simulator", "gauge"],
   ["/plan", "Health Action Plan", "calendar"],
   ["/navigator", "Care Navigator", "chat"],
 ];
 const ADMIN_LINKS = [
-  ["/admin", "Model performance", "chart"],
-  ["/admin/users", "User management", "user"],
+  ["/admin", "Model Performance", "chart"],
+  ["/admin/users", "User Management", "user"],
 ];
 
 // The user's "hide menu" choice is remembered in this browser only (private windows may not allow it).
@@ -85,12 +85,12 @@ export default function Layout({ children }) {
         <div className="me">
           <span className="avatar" aria-hidden="true">{initials(user.full_name)}</span>
           <span className="me-text">
-            <span className="me-name">{user.full_name}</span>
+            <span className="me-name" title={user.full_name}>{user.full_name}</span>
             <small>{user.role === "admin" ? "Administrator" : "General User"}</small>
           </span>
-          <button type="button" className="signout" onClick={signOut} title="Sign out">
+          <button type="button" className="signout" onClick={signOut} title="Sign Out">
             <Icon name="logout" />
-            <span className="signout-label">Sign out</span>
+            <span className="signout-label">Sign Out</span>
           </button>
         </div>
       </header>

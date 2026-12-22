@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { setToken } from "../api.js";
 import { RESULT, USER, mockApi, renderApp } from "../test/helpers.jsx";
@@ -47,7 +47,7 @@ test("simulator without assessment shows message", async () => {
     "GET /simulation": [404, { error: "Please complete a Risk Assessment first." }] });
   renderApp("/simulator");
   expect(await screen.findByText("Please complete a Risk Assessment first.")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Start risk assessment" })).toHaveAttribute("href", "/assessment");
+  expect(within(screen.getByRole("main")).getByRole("link", { name: "New Assessment" })).toHaveAttribute("href", "/assessment");
 });
 
 test("simulator sends only changed fields and shows before and after", async () => {

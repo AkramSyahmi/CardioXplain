@@ -22,10 +22,13 @@ test("shows stats from history", async () => {
   expect(within(stats).getByText(/Last assessment: 12 Jun 2026/)).toBeInTheDocument();
   expect(within(stats).getByText("1 May 2026 to 12 Jun 2026")).toBeInTheDocument();
   expect(within(stats).getByText("41 days after the one before")).toBeInTheDocument();
+  expect(screen.getByText("Showing 2 of 2")).toBeInTheDocument();
+  expect(screen.getByText(/All results: average/)).toHaveTextContent("average 48%, lowest 31%"); // 48.5 rounded down
+  expect(screen.getByRole("note")).toHaveTextContent(/please see a doctor or clinic/);
   const rows = within(screen.getByRole("table")).getAllByRole("row");
   expect(rows).toHaveLength(3); // header + 2
   expect(within(rows[1]).getByRole("link", { name: "View" })).toHaveAttribute("href", "/result/9");
-  expect(screen.getByRole("link", { name: /^Start risk assessment/ })).toHaveAttribute("href", "/assessment");
+  expect(screen.getByRole("link", { name: /^New Assessment Check your heart risk/ })).toHaveAttribute("href", "/assessment");
   expect(screen.getByText(/not a medical diagnosis/)).toBeInTheDocument();
 });
 

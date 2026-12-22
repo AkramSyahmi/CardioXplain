@@ -58,7 +58,7 @@ test("admin can create a user", async () => {
   const api = adminApi({ "GET /admin/users": [200, USERS], "POST /admin/users": [201, { user: created }] });
   renderApp("/admin/users");
   await screen.findByText("ali@mail.com");
-  await userEvent.click(screen.getByRole("button", { name: "Create user" }));
+  await userEvent.click(screen.getByRole("button", { name: "Create User" }));
   const dialog = screen.getByRole("dialog", { name: "Create a user" });
   await userEvent.type(within(dialog).getByLabelText("Full name"), "New Admin");
   await userEvent.type(within(dialog).getByLabelText("Email"), "new@mail.com");
@@ -168,7 +168,7 @@ test("create user dialog shows field errors and can be cancelled", async () => {
   adminApi({ "GET /admin/users": [200, USERS],
     "POST /admin/users": [400, { error: "Please correct the highlighted fields.", fields: { email: "Please enter a valid email address." } }] });
   renderApp("/admin/users");
-  const open = await screen.findByRole("button", { name: "Create user" });
+  const open = await screen.findByRole("button", { name: "Create User" });
   await userEvent.click(open);
   const dialog = screen.getByRole("dialog", { name: "Create a user" });
   expect(within(dialog).getByLabelText("Full name")).toHaveFocus();

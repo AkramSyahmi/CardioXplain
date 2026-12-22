@@ -104,7 +104,7 @@ export default function SimulatorPage() {
       {loadError && (
         <>
           <p role="alert">{loadError}</p>
-          <p><Link className="btn btn-primary" to="/assessment">Start risk assessment</Link></p>
+          <p><Link className="btn btn-primary" to="/assessment">New Assessment</Link></p>
         </>
       )}
       {!form && !loadError && <Skeleton cards={2} lines={4} />}
