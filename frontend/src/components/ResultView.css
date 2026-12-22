@@ -9,14 +9,14 @@
 .title-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); flex: none; }
 
 /* Dark risk card */
-.risk-card .title-icon { background: var(--night-2); }
+.risk-card .title-icon { background: rgba(255, 255, 255, 0.08); }
 .risk-card .gauge-scale { color: #a7b0bb; opacity: 1; }
 .risk-card .estimate {
   display: flex;
   gap: 12px;
   align-items: flex-start;
   margin: 20px 0 0;
-  background: var(--night-2);
+  background: rgba(255, 255, 255, 0.08);
   color: #d9dee4;
   font-size: 0.92rem;
 }
