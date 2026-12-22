@@ -8,6 +8,7 @@
   --ink-2: #5b636e;
   --ink-3: #646c78;
   --line: #e2e6eb;
+  --field-line: #868f9c; /* edge of anything you can fill in or tick: 3.3:1 on white (WCAG 1.4.11 needs 3:1) */
   --blue: #2155f5;
   --blue-soft: #e5ecff;
   --sky: #cfe6f3;
@@ -81,11 +82,21 @@ input, select, textarea {
   font: inherit;
   color: var(--ink);
   background: var(--tile);
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   border-radius: var(--r-md);
   padding: 0 14px;
   min-height: 48px;
   max-width: 100%;
+  transition: border-color 0.15s;
+}
+input:hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: var(--ink); }
+/* Own arrow: the browser's one sits against the edge. */
+select {
+  appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235b636e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
 }
 textarea { padding: 12px 14px; min-height: 96px; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
