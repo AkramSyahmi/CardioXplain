@@ -23,12 +23,13 @@ export default function LoginHeart() {
     return (
       <figure className="login-heart login-heart-3d">
         {/* time-scale 1.8: the model's beat is 1.67 s; this makes it about 65 beats a minute.
-            Drag (or arrow keys) to rotate; it turns again by itself 3 s after you let go. */}
+            Drag (or arrow keys) to rotate; it turns again by itself 3 s after you let go.
+            autoplay must be {true}: after a logout the viewer is already loaded and "" would count as off. */}
         <model-viewer src="/models/heart-anatomical.glb" poster={heart}
           alt="3D model of a beating human heart. Drag or use the arrow keys to rotate it."
-          autoplay="" time-scale="1.8" camera-controls="" disable-zoom="" disable-pan="" touch-action="pan-y"
+          autoplay={true} time-scale="1.8" camera-controls="" disable-zoom="" disable-pan="" touch-action="pan-y"
           auto-rotate="" rotation-per-second="12deg" auto-rotate-delay="3000" interaction-prompt="none"
-          camera-orbit="0deg 80deg auto" field-of-view="42deg" max-field-of-view="42deg" exposure="1.1" shadow-intensity="0" loading="eager" />
+          camera-orbit="0deg 80deg auto" field-of-view="42deg" max-field-of-view="42deg" exposure={1.1} shadow-intensity="0" loading="eager" />
       </figure>
     );
   }
