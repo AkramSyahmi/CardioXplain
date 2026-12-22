@@ -1,68 +1,42 @@
-.dash-columns { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: start; }
-.dash-col { display: grid; gap: 16px; min-width: 0; }
-.dash-actions h2 { margin-top: 4px; }
-.dash-actions .actions li { display: grid; }
+.dash-cards { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: stretch; }
+.dash-cards .drivers { align-content: start; } /* extra height goes below, rows keep their spacing */
+.dash-cards .recent:only-child { grid-column: 1 / -1; } /* no assessments yet: nothing sits beside it */
 
-
-
-.actions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* Four columns, so the cards line up with the four-column number row at the top. */
+.dash-actions { margin-top: 24px; }
+.actions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.actions li { display: grid; }
 .action {
   display: grid;
-  grid-template-columns: auto;
   align-content: space-between;
   gap: 18px;
-  min-height: 150px;
-  padding: 18px;
+  min-height: 160px;
+  padding: 20px;
+  border: 1px solid rgba(16, 19, 23, 0.07);
   border-radius: var(--r-lg);
   color: var(--ink);
   text-decoration: none;
   font-weight: 700;
-  position: relative;
-  box-shadow: var(--shadow);
   transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .action:hover { color: var(--ink); transform: translateY(-2px); }
+.action small { display: block; margin-top: 4px; font-size: 0.9rem; font-weight: 500; line-height: 1.4; color: #3f4752; }
 .action-sky { background: var(--sky); }
 .action-sage { background: var(--sage); }
 .action-butter { background: var(--butter); }
-.action-white { background: var(--tile); }
+.action-lavender { background: var(--lavender); }
 .action-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.75); }
-.action-white .action-icon { background: var(--panel); }
 
-
-/* Desktop: one shared grid, so "Your risk over time" and "What's driving your risk" sit in the same row
-   and always have the same height. The column wrappers step aside (display: contents). */
-@media (min-width: 1101px) {
-  .dash-columns:has(.drivers) {
-    grid-template-areas: "trend drivers" "recent today" "actions today";
-    grid-template-rows: auto auto 1fr;
-  }
-  .dash-columns:has(.drivers) .dash-col { display: contents; }
-  .dash-columns:has(.drivers) .trend { grid-area: trend; align-self: stretch; }
-  .dash-columns:has(.drivers) .drivers { grid-area: drivers; align-self: stretch; align-content: start; } /* extra height goes below, rows keep their spacing */
-  .dash-columns:has(.drivers) .recent { grid-area: recent; }
-  .dash-columns:has(.drivers) .dash-actions { grid-area: actions; }
-  .dash-columns:has(.drivers) .today { grid-area: today; }
-}
-/* No tasks today (no plan, or it has ended): that card matches the table's height and the actions take one full row,
-   instead of leaving an empty column. */
-@media (min-width: 1101px) {
-  .dash-columns:has(.drivers):has(.today-empty) {
-    grid-template-areas: "trend drivers" "recent today" "actions actions";
-    grid-template-rows: auto auto auto;
-  }
-  .dash-columns:has(.today-empty) .today { align-self: stretch; }
-  .dash-columns:has(.today-empty) .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 @media (max-width: 1100px) {
-  .dash-columns { grid-template-columns: minmax(0, 1fr); }
+  .dash-cards { grid-template-columns: minmax(0, 1fr); }
+  .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
-
   .recent table { font-size: 0.9rem; }
   .recent th, .recent td { padding: 10px; }
 }
-@media (max-width: 420px) {
-  .actions { gap: 10px; }
-  .action { min-height: 132px; padding: 14px; }
+/* Phones: one action per row, icon beside the text, so four rows stay short. */
+@media (max-width: 560px) {
+  .actions { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .action { grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 14px; min-height: 0; padding: 16px; }
 }

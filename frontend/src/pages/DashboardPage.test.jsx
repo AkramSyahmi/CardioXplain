@@ -20,10 +20,12 @@ test("shows stats from history", async () => {
   expect(within(stats).getByText(/Latest risk score: 66%/)).toBeInTheDocument();
   expect(within(stats).getByText(/Risk category: Moderate/)).toBeInTheDocument();
   expect(within(stats).getByText(/Last assessment: 12 Jun 2026/)).toBeInTheDocument();
+  expect(within(stats).getByText("1 May 2026 to 12 Jun 2026")).toBeInTheDocument();
+  expect(within(stats).getByText("41 days after the one before")).toBeInTheDocument();
   const rows = within(screen.getByRole("table")).getAllByRole("row");
   expect(rows).toHaveLength(3); // header + 2
   expect(within(rows[1]).getByRole("link", { name: "View" })).toHaveAttribute("href", "/result/9");
-  expect(screen.getByRole("link", { name: "Start risk assessment" })).toHaveAttribute("href", "/assessment");
+  expect(screen.getByRole("link", { name: /^Start risk assessment/ })).toHaveAttribute("href", "/assessment");
   expect(screen.getByText(/not a medical diagnosis/)).toBeInTheDocument();
 });
 

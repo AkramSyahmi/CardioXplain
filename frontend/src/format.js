@@ -59,3 +59,12 @@ export function logDescription(text) {
     .replace(/\badmin\b/g, "Administrator")
     .replace(/^[a-z]/, (letter) => letter.toUpperCase());
 }
+
+/** Time from one date-time to a later one in its biggest whole unit, e.g. "10 minutes", "3 days". */
+export function timeBetween(earlier, later) {
+  const minutes = Math.floor((new Date(later) - new Date(earlier)) / 60000);
+  const [size, unit] = [[60 * 24, "day"], [60, "hour"], [1, "minute"]].find(([size]) => minutes >= size) ?? [];
+  if (!unit) return "Less than a minute";
+  const count = Math.floor(minutes / size);
+  return `${count} ${unit}${count === 1 ? "" : "s"}`;
+}

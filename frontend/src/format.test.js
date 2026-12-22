@@ -1,4 +1,4 @@
-import { logAction, logDescription } from "./format.js";
+import { logAction, logDescription, timeBetween } from "./format.js";
 
 test("activity log codes read as plain words", () => {
   expect(logAction("DEACTIVATE_USER")).toBe("User deactivated");
@@ -9,4 +9,11 @@ test("activity log codes read as plain words", () => {
   expect(logDescription("user_id=3 general_user->admin")).toBe("User #3, General User to Administrator");
   expect(logDescription("failed: empty reply")).toBe("Failed: empty reply");
   expect(logDescription(null)).toBe("");
+});
+
+test("time between two assessments uses the biggest whole unit", () => {
+  expect(timeBetween("2026-11-22T01:22:10", "2026-11-22T01:22:50")).toBe("Less than a minute");
+  expect(timeBetween("2026-11-22T01:12:00", "2026-11-22T01:22:00")).toBe("10 minutes");
+  expect(timeBetween("2026-11-22T01:00:00", "2026-11-22T02:30:00")).toBe("1 hour");
+  expect(timeBetween("2026-05-01T10:00:00", "2026-06-12T08:48:00")).toBe("41 days");
 });

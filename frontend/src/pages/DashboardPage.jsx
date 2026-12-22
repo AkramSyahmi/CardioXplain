@@ -11,15 +11,15 @@ import RiskDrivers from "../components/RiskDrivers.jsx";
 import RiskTrend from "../components/RiskTrend.jsx";
 import StatTile from "../components/StatTile.jsx";
 import TodayPlan from "../components/TodayPlan.jsx";
-import { formatDate } from "../format.js";
+import { formatDate, timeBetween } from "../format.js";
 import "./DashboardPage.css";
 import Skeleton from "../components/Skeleton.jsx";
 
 const QUICK_ACTIONS = [
-  ["/assessment", "Start risk assessment", "plus", "sky"],
-  ["/simulator", "What-If Simulator", "gauge", "sage"],
-  ["/plan", "Health Action Plan", "calendar", "butter"],
-  ["/navigator", "Care Navigator", "chat", "white"],
+  ["/assessment", "Start risk assessment", "plus", "sky", "Check your heart risk"],
+  ["/simulator", "What-If Simulator", "gauge", "sage", "Try out healthier habits"],
+  ["/plan", "Health Action Plan", "calendar", "butter", "Follow your daily tasks"],
+  ["/navigator", "Care Navigator", "chat", "lavender", "Ask about your heart health"],
 ];
 
 /** The one number people come for, so it is the only dark tile: score, category in words, and where it sits on the scale. */
@@ -39,6 +39,7 @@ function LatestRisk({ latest }) {
           <b style={{ left: `${latest.risk_percent}%` }} />
         </span>
       )}
+      {latest && <span className="stat-note">Low under 40 · Moderate 40 to 69 · High 70 and above</span>}
     </li>
   );
 }
@@ -53,7 +54,8 @@ export default function DashboardPage() {
   }, []);
 
   const predictions = history?.predictions ?? [];
-  const latest = predictions[0];
+  const [latest, previous] = predictions; // newest first
+  const oldest = predictions.at(-1);
 
   return (
     <>
@@ -70,47 +72,46 @@ export default function DashboardPage() {
       {history && (
         <ul className="stats" aria-label="Summary">
           <LatestRisk latest={latest} />
-          <StatTile label="Total assessments" value={predictions.length} />
-          <StatTile label="Last assessment" value={latest ? formatDate(latest.prediction_date) : "-"}>
+          <StatTile label="Total assessments" value={predictions.length}
+            note={previous ? `${formatDate(oldest.prediction_date)} to ${formatDate(latest.prediction_date)}`
+              : latest ? "Do another later to see your trend" : "None yet"} />
+          <StatTile label="Last assessment" value={latest ? formatDate(latest.prediction_date) : "-"}
+            note={previous ? `${timeBetween(previous.prediction_date, latest.prediction_date)} after the one before`
+              : latest ? "Your first assessment" : "None yet"}>
             <span className="stat-text">{latest ? formatDate(latest.prediction_date) : "-"}</span>
           </StatTile>
         </ul>
       )}
 
-      {/* Two stacked columns, so each card keeps its natural height. */}
-      <div className="dash-columns">
-        <div className="dash-col">
-          {predictions.length > 0 && <RiskTrend predictions={predictions} />}
-          <section className="card recent" aria-labelledby="recent-heading">
-            <div className="card-head">
-              <h2 id="recent-heading">Recent assessments</h2>
-              {predictions.length > 0 && <Link to="/history">View all</Link>}
-            </div>
-            {!history && !error && <Skeleton cards={0} lines={4} />}
-            {history && predictions.length === 0 && <p>{history.message}</p>}
-            {predictions.length > 0 && <HistoryTable predictions={predictions.slice(0, 5)} />}
-          </section>
-          <section className="dash-actions" aria-labelledby="actions-heading">
-            <h2 id="actions-heading">Quick actions</h2>
-            <ul className="actions">
-              {QUICK_ACTIONS.map(([to, label, icon, tone]) => (
-                <li key={to}>
-                  <Link className={`action action-${tone}`} to={to}>
-                    <span className="action-icon"><Icon name={icon} /></span>
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-        {predictions.length > 0 && (
-          <div className="dash-col">
-            <RiskDrivers predictionId={latest.prediction_id} />
-            <TodayPlan />
+      {/* Two rows of two cards; both cards in a row have the same height. */}
+      <div className="dash-cards">
+        {latest && <RiskTrend predictions={predictions} />}
+        {latest && <RiskDrivers predictionId={latest.prediction_id} />}
+        <section className="card recent" aria-labelledby="recent-heading">
+          <div className="card-head">
+            <h2 id="recent-heading">Recent assessments</h2>
+            {latest && <Link to="/history">View all</Link>}
           </div>
-        )}
+          {!history && !error && <Skeleton cards={0} lines={4} />}
+          {history && !latest && <p>{history.message}</p>}
+          {latest && <HistoryTable predictions={predictions.slice(0, 5)} />}
+        </section>
+        {latest && <TodayPlan />}
       </div>
+
+      <section className="dash-actions" aria-labelledby="actions-heading">
+        <h2 id="actions-heading">Quick actions</h2>
+        <ul className="actions">
+          {QUICK_ACTIONS.map(([to, label, icon, tone, about]) => (
+            <li key={to}>
+              <Link className={`action action-${tone}`} to={to}>
+                <span className="action-icon"><Icon name={icon} /></span>
+                <span>{label} <small>{about}</small></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }
