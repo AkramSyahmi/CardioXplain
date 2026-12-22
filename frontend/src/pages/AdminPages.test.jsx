@@ -32,13 +32,16 @@ test("admin dashboard shows metrics, stats and logs", async () => {
   expect(screen.getByText("AUC: 0.8015")).toBeInTheDocument();
   expect(screen.getByText("F1-score: 71.5%")).toBeInTheDocument();
   const matrix = screen.getByRole("table", { name: "Confusion matrix" });
-  expect(within(matrix).getByText("5473")).toBeInTheDocument();
-  expect(within(matrix).getByText("4592")).toBeInTheDocument();
+  expect(within(matrix).getByText("5,473")).toBeInTheDocument();
+  expect(within(matrix).getByText("4,592")).toBeInTheDocument();
   expect(await screen.findByText("Total assessments: 30")).toBeInTheDocument();
-  expect(screen.getByText("Moderate: 15")).toBeInTheDocument();
+  expect(screen.getByText("Moderate risk: 15")).toBeInTheDocument();
   expect(screen.getByText("LLM calls: 40 successful, 3 failed")).toBeInTheDocument();
   const logs = await screen.findByRole("table", { name: "Activity log" });
-  expect(within(logs).getByText("PREDICT")).toBeInTheDocument();
+  expect(within(logs).getByText("Risk assessment")).toBeInTheDocument();
+  expect(within(logs).getByText("Assessment #9")).toBeInTheDocument();
+  const check = screen.getByRole("table", { name: "Risk category check" });
+  expect(within(check).getAllByRole("row").slice(1).map((row) => row.cells[0].textContent)).toEqual(["Low", "Moderate", "High"]);
 });
 
 test("admin dashboard shows metrics unavailable message", async () => {

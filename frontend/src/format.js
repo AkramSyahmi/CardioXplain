@@ -31,3 +31,31 @@ export function displayValue(feature, value) {
   if (feature === "cholesterol" || feature === "gluc") return LEVEL[value] ?? value;
   return value;
 }
+
+const LOG_ACTIONS = {
+  LOGIN: "Signed in", LOGIN_FAILED: "Sign-in failed", REGISTER: "Registered", PREDICT: "Risk assessment",
+  SIMULATE: "What-If simulation", NAVIGATOR: "Care Navigator question", HEALTH_PLAN: "Health plan created",
+  CREATE_USER: "User created", CREATE_ADMIN: "Administrator created", CHANGE_ROLE: "Role changed",
+  ACTIVATE_USER: "User activated", DEACTIVATE_USER: "User deactivated", RESET_PASSWORD: "Password reset",
+  LLM_CALL: "LLM call", LLM_UNSAFE: "Unsafe LLM reply blocked", LLM_BAD_PLAN: "LLM plan rejected",
+};
+
+/** Activity log code -> plain words; a new code still reads normally ("SOME_CODE" -> "Some code"). */
+export function logAction(code) {
+  const words = code.replaceAll("_", " ").toLowerCase();
+  return LOG_ACTIONS[code] ?? words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** "prediction_id=26 length=7" -> "Assessment #26, 7-day plan" */
+export function logDescription(text) {
+  return (text ?? "")
+    .replace(/prediction_id=(\d+)/, "Assessment #$1")
+    .replace(/user_id=(\d+)/, "User #$1")
+    .replace(/ length=(\d+)/, ", $1-day plan")
+    .replace(/ week=(\d+)/, ", week $1")
+    .replace(/ role=/, ", ")
+    .replace(/(\d) (\w+)->(\w+)/, "$1, $2 to $3")
+    .replaceAll("general_user", "General User")
+    .replace(/\badmin\b/g, "Administrator")
+    .replace(/^[a-z]/, (letter) => letter.toUpperCase());
+}

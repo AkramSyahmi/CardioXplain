@@ -9,9 +9,12 @@ import RiskTrend from "../components/RiskTrend.jsx";
 import Skeleton from "../components/Skeleton.jsx";
 import "./HistoryPage.css";
 
+const PREVIEW = 10; // older results are one click away
+
 export default function HistoryPage() {
   const [history, setHistory] = useState(null);
   const [error, setError] = useState("");
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     apiRequest("/history").then(setHistory).catch((err) => setError(err.message));
@@ -37,7 +40,14 @@ export default function HistoryPage() {
       )}
       {history && history.predictions.length > 0 && (
         <div className="history-layout">
-          <div className="card"><HistoryTable predictions={history.predictions} /></div>
+          <div className="card">
+            <HistoryTable predictions={showAll ? history.predictions : history.predictions.slice(0, PREVIEW)} />
+            {!showAll && history.predictions.length > PREVIEW && (
+              <button type="button" className="btn btn-light show-more" onClick={() => setShowAll(true)}>
+                Show all {history.predictions.length}
+              </button>
+            )}
+          </div>
           <div className="history-side"><RiskTrend predictions={history.predictions} /></div>
         </div>
       )}

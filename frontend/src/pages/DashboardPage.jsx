@@ -22,6 +22,27 @@ const QUICK_ACTIONS = [
   ["/navigator", "Care Navigator", "chat", "white"],
 ];
 
+/** The one number people come for, so it is the only dark tile: score, category in words, and where it sits on the scale. */
+function LatestRisk({ latest }) {
+  return (
+    <li className="stat stat-main">
+      <span className="visually-hidden">Latest risk score: {latest ? `${latest.risk_percent}%` : "-"}</span>
+      <span className="visually-hidden">Risk category: {latest ? latest.risk_category : "-"}</span>
+      <span className="stat-label" aria-hidden="true">Latest risk score</span>
+      <span className="stat-value" aria-hidden="true">
+        <span>{latest ? <>{latest.risk_percent}<span className="unit">%</span></> : "-"}</span>
+        {latest && <span className={`chip ${categoryClass(latest.risk_category)}`}>{latest.risk_category} risk</span>}
+      </span>
+      {latest && (
+        <span className="risk-scale" aria-hidden="true">
+          <i className="scale-low" /><i className="scale-mod" /><i className="scale-high" />
+          <b style={{ left: `${latest.risk_percent}%` }} />
+        </span>
+      )}
+    </li>
+  );
+}
+
 export default function DashboardPage() {
   const { user } = useAuth();
   const [history, setHistory] = useState(null);
@@ -44,17 +65,12 @@ export default function DashboardPage() {
       </PageHeader>
 
       {error && <p role="alert">{error}</p>}
-      {!history && !error && <Skeleton tiles={4} lines={0} cards={0} />}
+      {!history && !error && <Skeleton tiles={3} lines={0} cards={0} />}
 
       {history && (
         <ul className="stats" aria-label="Summary">
+          <LatestRisk latest={latest} />
           <StatTile label="Total assessments" value={predictions.length} />
-          <StatTile label="Latest risk score" value={latest ? `${latest.risk_percent}%` : "-"}>
-            {latest ? <>{latest.risk_percent}<span className="unit">%</span></> : "-"}
-          </StatTile>
-          <StatTile label="Risk category" value={latest ? latest.risk_category : "-"}>
-            {latest ? <span className={`chip ${categoryClass(latest.risk_category)}`}>{latest.risk_category}</span> : "-"}
-          </StatTile>
           <StatTile label="Last assessment" value={latest ? formatDate(latest.prediction_date) : "-"}>
             <span className="stat-text">{latest ? formatDate(latest.prediction_date) : "-"}</span>
           </StatTile>

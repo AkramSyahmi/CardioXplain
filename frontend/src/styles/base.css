@@ -76,6 +76,8 @@ button {
   transition: background-color 0.2s, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 button:hover:not(:disabled) { background: #1442cc; }
+/* Every button and button-like link gives the same small press. */
+button:active:not(:disabled), .btn:active, .action:active { transform: scale(0.98); }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 input, select, textarea {
@@ -119,6 +121,10 @@ table {
 th, td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { background: var(--panel); font-size: 0.9rem; color: var(--ink-2); font-weight: 700; }
 tr:last-child td { border-bottom: 0; }
+.history-table td { vertical-align: middle; } /* the category chip is taller than the text */
+/* Text links inside cards: a bigger area to click or tap, without moving anything. */
+.history-table a, .card-head > a, .drivers-link, .today-link { display: inline-block; padding: 9px 12px; margin: -9px -12px; }
+.show-more { margin-top: 16px; }
 .table-scroll { overflow-x: auto; max-width: 100%; }
 .card table { border: 0; border-radius: 0; margin: 0; }
 .card th { background: none; border-bottom: 2px solid var(--line); }
@@ -173,11 +179,11 @@ ul, ol { padding-left: 20px; }
   text-decoration: none;
   transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s;
 }
-.btn:hover { transform: translateY(-1px); }
 .btn-primary { background: var(--blue); color: #fff; }
 .btn-primary:hover { background: #1442cc; color: #fff; }
-.btn-light { background: var(--tile); color: var(--ink); box-shadow: var(--shadow); }
-.btn-light:hover { color: var(--ink); }
+/* Secondary: always outlined, so it still reads as a button on a white card. */
+.btn-light { background: var(--tile); color: var(--ink); border: 1px solid #c9ced6; }
+.btn-light:hover:not(:disabled) { background: var(--panel); color: var(--ink); border-color: var(--field-line); }
 /* Round arrow inside pill buttons and cards. */
 .go { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; flex: none; }
 .go.go-light { background: #fff; color: var(--blue); } /* white circle inside a blue button */

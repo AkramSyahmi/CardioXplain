@@ -5,9 +5,15 @@ const LOG_PREVIEW = 10; // the log can hold 50 rows; the rest are one click away
 import { apiRequest } from "../api.js";
 import PageHeader from "../components/PageHeader.jsx";
 import StatTile from "../components/StatTile.jsx";
-import { formatDateTime } from "../format.js";
+import { formatDateTime, logAction, logDescription } from "../format.js";
 import "./AdminPages.css";
 import Skeleton from "../components/Skeleton.jsx";
+
+const CATEGORY_ORDER = ["Low", "Moderate", "High"];
+/** Risk categories always read Low, Moderate, High (the API sends them alphabetically). */
+const byRisk = (categories) => Object.entries(categories)
+  .sort(([a], [b]) => CATEGORY_ORDER.indexOf(a) - CATEGORY_ORDER.indexOf(b));
+const count = (value) => value.toLocaleString("en-GB"); // 13720 -> 13,720
 
 const percent = (value) => `${(value * 100).toFixed(1)}%`;
 
@@ -25,7 +31,7 @@ function Metrics({ metrics, training }) {
   const cm = metrics.confusion_matrix;
   return (
     <>
-      <p className="help">Results on {metrics.test_rows} unseen test records.</p>
+      <p className="help">Results on {count(metrics.test_rows)} unseen test records.</p>
       <ul className="stats stats-5" aria-label="Model metrics">
         <StatTile label="Accuracy" value={percent(metrics.accuracy)} />
         <StatTile label="Precision" value={percent(metrics.precision)} />
@@ -43,8 +49,8 @@ function Metrics({ metrics, training }) {
           <tr><th></th><th>Predicted: No CVD</th><th>Predicted: CVD</th></tr>
         </thead>
         <tbody>
-          <tr><th>Actual: No CVD</th><td>{cm.true_negative}</td><td>{cm.false_positive}</td></tr>
-          <tr><th>Actual: CVD</th><td>{cm.false_negative}</td><td>{cm.true_positive}</td></tr>
+          <tr><th>Actual: No CVD</th><td>{count(cm.true_negative)}</td><td>{count(cm.false_positive)}</td></tr>
+          <tr><th>Actual: CVD</th><td>{count(cm.false_negative)}</td><td>{count(cm.true_positive)}</td></tr>
         </tbody>
       </table>
       </div>
@@ -59,8 +65,8 @@ function Metrics({ metrics, training }) {
               <tr><th>Category</th><th>People</th><th>Actually have CVD</th></tr>
             </thead>
             <tbody>
-              {Object.entries(metrics.risk_categories).map(([name, row]) => (
-                <tr key={name}><td>{name}</td><td>{row.people}</td><td>{row.actual_cvd_percent}%</td></tr>
+              {byRisk(metrics.risk_categories).map(([name, row]) => (
+                <tr key={name}><td>{name}</td><td>{count(row.people)}</td><td>{row.actual_cvd_percent.toFixed(1)}%</td></tr>
               ))}
             </tbody>
           </table>
@@ -109,8 +115,8 @@ export default function AdminDashboardPage() {
           <ul className="stats stats-6" aria-label="System usage">
             <StatTile label="Total users" value={stats.total_users} />
             <StatTile label="Total assessments" value={stats.total_assessments} />
-            {Object.entries(stats.risk_distribution).map(([name, count]) => (
-              <StatTile key={name} label={name} value={count} />
+            {byRisk(stats.risk_distribution).map(([name, total]) => (
+              <StatTile key={name} label={`${name} risk`} value={total} />
             ))}
             <StatTile label="LLM calls" value={`${stats.llm_calls.success} successful, ${stats.llm_calls.failed} failed`}
               tone={stats.llm_calls.failed > 0 ? "butter" : "sage"}>
@@ -134,9 +140,9 @@ export default function AdminDashboardPage() {
               {shownLogs.map((log) => (
                 <tr key={log.log_id}>
                   <td>{formatDateTime(log.timestamp)}</td>
-                  <td>{log.action}</td>
+                  <td>{logAction(log.action)}</td>
                   <td>{log.user_id ?? "-"}</td>
-                  <td>{log.description}</td>
+                  <td>{logDescription(log.description)}</td>
                 </tr>
               ))}
             </tbody>
@@ -144,7 +150,7 @@ export default function AdminDashboardPage() {
           </div>
         )}
         {logs && !allLogs && logs.logs.length > LOG_PREVIEW && (
-          <button type="button" className="show-more" onClick={() => setAllLogs(true)}>Show all {logs.logs.length}</button>
+          <button type="button" className="btn btn-light show-more" onClick={() => setAllLogs(true)}>Show all {logs.logs.length}</button>
         )}
       </section>
     </>

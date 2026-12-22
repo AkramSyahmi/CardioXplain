@@ -16,15 +16,16 @@ function changeText(first, last) {
 /** Which points get a printed %: latest, first, highest and lowest, then any others that fit without touching. */
 export function pickLabels(percents, x) {
   const last = percents.length - 1;
-  const order = [last, 0, percents.lastIndexOf(Math.max(...percents)), percents.lastIndexOf(Math.min(...percents)),
-    ...percents.keys()];
-  const picked = [];
-  order.forEach((i, rank) => {
-    if (picked.includes(i)) return;
-    // The extras also stay clear of the line, so a crowded chart keeps only the key points.
-    if (rank > 3 && percents.length > 8) return;
-    if (picked.every((j) => Math.abs(x(i) - x(j)) >= 40)) picked.push(i);
-  });
+  const picked = [last];
+  const fits = (i) => i >= 0 && picked.every((j) => Math.abs(x(i) - x(j)) >= 40);
+  const add = (i) => { if (fits(i)) picked.push(i); };
+  add(0);
+  for (const extreme of [Math.max(...percents), Math.min(...percents)]) {
+    // The same high or low can repeat: label the newest one that has room, once.
+    if (!picked.some((i) => percents[i] === extreme)) add(percents.findLastIndex((p, i) => p === extreme && fits(i)));
+  }
+  // A crowded chart keeps only the key points; a short one labels everything that fits.
+  if (percents.length <= 8) percents.forEach((_, i) => add(i));
   return picked;
 }
 

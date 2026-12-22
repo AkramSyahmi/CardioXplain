@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { setToken } from "../api.js";
 import { USER, mockApi, renderApp } from "../test/helpers.jsx";
 
@@ -30,4 +31,14 @@ test("history shows empty message", async () => {
   renderApp("/history");
   expect(await screen.findByText("No prediction history found. Please complete a Risk Assessment.")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Start risk assessment" })).toHaveAttribute("href", "/assessment");
+});
+
+test("a long history shows the latest 10 and can show all", async () => {
+  const many = Array.from({ length: 23 }, (_, i) => ({ ...PREDICTIONS[0], prediction_id: 50 - i }));
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, { predictions: many }] });
+  renderApp("/history");
+  const table = await screen.findByRole("table");
+  expect(within(table).getAllByRole("row")).toHaveLength(11); // header + 10
+  await userEvent.click(screen.getByRole("button", { name: "Show all 23" }));
+  expect(within(table).getAllByRole("row")).toHaveLength(24);
 });

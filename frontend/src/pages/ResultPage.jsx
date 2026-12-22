@@ -4,7 +4,6 @@ import { Link, useLocation, useParams } from "react-router";
 import { apiRequest } from "../api.js";
 import PageHeader from "../components/PageHeader.jsx";
 import ResultView from "../components/ResultView.jsx";
-import { categoryClass } from "../components/RiskGauge.jsx";
 import { formatDateTime } from "../format.js";
 import Skeleton from "../components/Skeleton.jsx";
 
@@ -23,11 +22,7 @@ export default function ResultPage() {
     <>
       <PageHeader icon="heart" title="Assessment result"
         lead={<><Link to="/history">My history</Link> › Assessment #{id}
-          {result?.prediction_date && <> · {formatDateTime(result.prediction_date)}</>}</>}>
-        {result && (
-          <span className={`chip ${categoryClass(result.risk_category)}`}>{result.risk_category} risk · {result.risk_percent}%</span>
-        )}
-      </PageHeader>
+          {result?.prediction_date && <> · {formatDateTime(result.prediction_date)}</>}</>} />
       {error && <p role="alert">{error}</p>}
       {!result && !error && <Skeleton cards={2} lines={5} />}
       {result && <ResultView result={result} />}

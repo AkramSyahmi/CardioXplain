@@ -10,7 +10,7 @@ test("many points: only key values are labelled and no two labels touch", () => 
   const x = (i) => 26 + i * 22;
   const picked = pickLabels(percents, x);
   expect(picked).toContain(12); // the latest result is always shown
-  expect(picked.length).toBeLessThanOrEqual(4);
+  expect(picked.map((i) => percents[i]).sort()).toEqual([15, 58, 86, 91]); // first, lowest, highest, latest
   picked.forEach((a) => picked.forEach((b) => a === b || expect(Math.abs(x(a) - x(b))).toBeGreaterThanOrEqual(40)));
 });
 

@@ -4,7 +4,7 @@
 .result-col:first-child { position: sticky; top: 16px; }
 
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.card-head .card-title { margin: 0; }
+.card-head h2, .card-head .card-title { margin: 0; }
 .card-title { display: flex; align-items: center; gap: 12px; font-size: 1.2rem; margin-bottom: 14px; }
 .title-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); flex: none; }
 
@@ -48,7 +48,6 @@
 /* Narrative */
 .narrative .lead { font-size: 1.1rem; line-height: 1.65; max-width: 64ch; }
 .narrative .lead p { margin: 0 0 12px; }
-.result .narrative .lead p { text-align: justify; } /* "In plain words" paragraph: even left and right edges */
 .disclaimer { margin: 0; font-size: 0.88rem; color: var(--ink-2); }
 
 /* Explore links */

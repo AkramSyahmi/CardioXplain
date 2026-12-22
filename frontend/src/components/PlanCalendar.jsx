@@ -96,9 +96,15 @@ export default function PlanCalendar({ plan }) {
                                 {task.task}
                               </span>
                             </label>
-                            <ol>
-                              {task.steps.map((step, s) => <li key={s}>{step}</li>)}
-                            </ol>
+                            {/* Folded, so the day reads as a short checklist; the details are one click away. */}
+                            {task.steps.length > 0 && (
+                              <details className="steps">
+                                <summary>How to do it<span className="visually-hidden">: {task.task}</span></summary>
+                                <ol>
+                                  {task.steps.map((step, s) => <li key={s}>{step}</li>)}
+                                </ol>
+                              </details>
+                            )}
                           </li>
                         );
                       })}

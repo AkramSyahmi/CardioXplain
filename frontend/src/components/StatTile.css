@@ -7,7 +7,22 @@
 .stat-value .stat-text { font-size: 0.72em; letter-spacing: -0.02em; }
 .stat-value .chip { font-size: 1rem; letter-spacing: 0; padding: 8px 16px; }
 
+/* Dashboard: the latest risk leads (same dark card as the result page), the two facts beside it stay quiet. */
+.stats:has(.stat-main), .stats:has(> .sk-tile:nth-child(3):last-child) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); }
+.stat-main { background: var(--night); color: #fff; }
+.stat-main .stat-value { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; font-size: 3.2rem; }
+.stat-main .stat-value .unit { color: #a7b0bb; }
+.risk-scale { position: relative; display: grid; grid-template-columns: 40fr 30fr 30fr; gap: 3px; height: 8px; margin: 4px 0; }
+.risk-scale i { border-radius: 4px; }
+.scale-low { background: var(--lower); }
+.scale-mod { background: var(--mod); }
+.scale-high { background: var(--raise); }
+.risk-scale b { position: absolute; top: -5px; width: 6px; height: 18px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 3px var(--night); }
 
+@media (max-width: 1100px) {
+  .stats:has(.stat-main), .stats:has(> .sk-tile:nth-child(3):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-main, .sk-tiles > .sk-tile:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+}
 @media (max-width: 1100px) {
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

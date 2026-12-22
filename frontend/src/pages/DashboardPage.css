@@ -44,6 +44,16 @@
   .dash-columns:has(.drivers) .dash-actions { grid-area: actions; }
   .dash-columns:has(.drivers) .today { grid-area: today; }
 }
+/* No tasks today (no plan, or it has ended): that card matches the table's height and the actions take one full row,
+   instead of leaving an empty column. */
+@media (min-width: 1101px) {
+  .dash-columns:has(.drivers):has(.today-empty) {
+    grid-template-areas: "trend drivers" "recent today" "actions actions";
+    grid-template-rows: auto auto auto;
+  }
+  .dash-columns:has(.today-empty) .today { align-self: stretch; }
+  .dash-columns:has(.today-empty) .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (max-width: 1100px) {
   .dash-columns { grid-template-columns: minmax(0, 1fr); }
 }

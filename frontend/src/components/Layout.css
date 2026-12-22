@@ -36,6 +36,7 @@
   font-weight: 600;
   font-size: 0.95rem;
   white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
 }
 .mainnav a:hover { color: var(--ink); background: var(--panel); }
 .mainnav a[aria-current="page"] { background: var(--night); color: #fff; }
