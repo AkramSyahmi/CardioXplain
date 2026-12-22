@@ -16,13 +16,17 @@
 .users-group-head { display: flex; align-items: center; gap: 10px; }
 .users-group .help { margin: 0; }
 .users-notice { margin: 0 0 16px; font-weight: 600; }
-.users-card table { min-width: 900px; table-layout: fixed; } /* same column widths in every role group, so the groups line up */
-.users-card th:nth-child(1) { width: 20%; }
-.users-card th:nth-child(2) { width: 22%; }
-.users-card th:nth-child(3) { width: 19%; }
-.users-card th:nth-child(4) { width: 8%; }
-.users-card th:nth-child(5) { width: 10%; }
-.users-card th:nth-child(6) { width: 21%; }
+/* Fixed widths for the controls, the rest goes to the user's name and email: nothing can overlap from 900 px up,
+   and the columns line up in every role group. */
+.users-card table { min-width: 900px; table-layout: fixed; }
+.users-card th, .users-card td { padding-left: 12px; padding-right: 12px; }
+.users-card th:nth-child(2) { width: 180px; }
+.users-card th:nth-child(3) { width: 112px; }
+.users-card th:nth-child(4) { width: 122px; }
+.users-card th:nth-child(5) { width: 304px; }
+.user-cell span { display: block; font-weight: 600; }
+.user-cell small { display: block; font-size: 0.9rem; overflow-wrap: anywhere; }
+.status { text-transform: capitalize; }
 .users-card td { padding-top: 12px; padding-bottom: 12px; vertical-align: middle; }
 .users-card td select, .users-card td input { min-height: 40px; }
 .users-card td button { min-height: 40px; padding: 0 14px; margin: 2px 0; background: var(--panel); color: var(--ink); border: 1px solid var(--line); }
@@ -33,13 +37,16 @@
 .users-card td button.danger:active:not(:disabled) { background: #8f1b21; border-color: #8f1b21; color: #fff; }
 .users-card td button.danger:focus-visible { outline-color: var(--high-ink); }
 .row-actions { white-space: nowrap; }
-.users-card td:nth-child(3), .users-card td:nth-child(5) { white-space: nowrap; } /* role menu + Save role, and the date, on one line */
+.users-card td:nth-child(4) { white-space: nowrap; }
+.users-card td .save-role { display: block; margin-top: 8px; }
 .pw-reset { display: inline-block; position: relative; margin-left: 8px; vertical-align: middle; }
 .pw-reset summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
   border-radius: var(--pill); border: 1px solid var(--line); background: var(--panel); font-weight: 700; font-size: 0.9rem; }
 .pw-reset summary::-webkit-details-marker { display: none; }
 .pw-reset[open] summary { background: var(--blue-soft); border-color: var(--blue); }
 .pw-pop { display: flex; gap: 8px; margin-top: 8px; }
+.pw-pop input { flex: 1; min-width: 0; width: 0; }
+.pw-reset[open] { display: block; margin: 8px 0 0; } /* open: the password box gets the full column width */
 .row-message { margin: 6px 0 0; font-size: 0.85rem; font-weight: 600; color: var(--ink-2); white-space: normal; }
 /* Create user dialog over a dark backdrop. */
 .modal-backdrop { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: rgba(16, 19, 23, 0.45); }

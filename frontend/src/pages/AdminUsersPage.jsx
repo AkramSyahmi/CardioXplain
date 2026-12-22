@@ -47,18 +47,20 @@ function UserRow({ user, onUpdated }) {
   const nextStatus = user.status === "active" ? "inactive" : "active";
   return (
     <tr>
-      <td>{user.full_name}</td>
-      <td>{user.email}</td>
+      <td className="user-cell"><span>{user.full_name}</span><small>{user.email}</small></td>
       <td>
         <select aria-label={`Role for ${user.full_name}`} value={role} onChange={(e) => setRole(e.target.value)}>
           <option value="general_user">{ROLE_NAMES.general_user}</option>
           <option value="admin">{ROLE_NAMES.admin}</option>
-        </select>{" "}
-        <button type="button" disabled={busy || role === user.role} onClick={() => update({ role }, "Saved.")}>
-          Save role
-        </button>
+        </select>
+        {/* Appears only after another role is picked, so an unchanged row has nothing to press by mistake. */}
+        {role !== user.role && (
+          <button type="button" className="save-role" disabled={busy} onClick={() => update({ role }, "Saved.")}>
+            Save role
+          </button>
+        )}
       </td>
-      <td>{user.status}</td>
+      <td><span className={user.status === "active" ? "chip chip-low status" : "chip status"}>{user.status}</span></td>
       <td>{formatDate(user.created_at)}</td>
       <td className="row-actions">
         <button type="button" className={user.status === "active" ? "danger" : ""} disabled={busy}
@@ -176,7 +178,7 @@ export default function AdminUsersPage() {
             <div className="table-scroll users-card">
               <table aria-label={group.name}>
                 <thead>
-                  <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+                  <tr><th>User</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr>
                 </thead>
                 <tbody>
                   {group.users.map((u) => <UserRow key={u.user_id} user={u} onUpdated={replaceUser} />)}
