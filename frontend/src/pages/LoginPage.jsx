@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { homeFor, useAuth } from "../auth.jsx";
 import FieldError from "../components/FieldError.jsx";
+import Icon from "../components/Icon.jsx";
 import LoginHeart from "../components/LoginHeart.jsx";
 import logoLight from "../assets/logo-light.png";
 import logo from "../assets/logo-full.png";
@@ -27,6 +28,7 @@ export default function LoginPage() {
   const [fields, setFields] = useState({});
   const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   if (user) return <Navigate to={homeFor(user)} replace />;
 
@@ -39,6 +41,7 @@ export default function LoginPage() {
     setError("");
     setFields({});
     setSuccess("");
+    setShowPassword(false);
   }
 
   async function quickLogin(email, password) {
@@ -91,7 +94,10 @@ export default function LoginPage() {
           </picture>
           <span className="login-sub">XAI-Driven CVD Risk Assessment</span></p>
         <LoginHeart />
-        <p className="login-line">Understand your heart risk and what you can change.</p>
+        <div className="login-story">
+          <p className="login-line">Understand your heart risk and what you can change.</p>
+          <p className="login-more">Explainable AI insights, lifestyle simulations, and daily plans.</p>
+        </div>
       </section>
 
       <section className="login-panel">
@@ -116,24 +122,32 @@ export default function LoginPage() {
             {tab === "register" && (
               <div className="field">
                 <label htmlFor="full_name">Full name</label>
-                <input id="full_name" name="full_name" value={form.full_name} onChange={change} required />
+                <input id="full_name" name="full_name" placeholder="e.g. Ali Ahmad" value={form.full_name} onChange={change} required />
                 <FieldError fields={fields} name="full_name" />
               </div>
             )}
             <div className="field">
               <label htmlFor="email">Email address</label>
-              <input id="email" name="email" type="email" value={form.email} onChange={change} required />
+              <input id="email" name="email" type="email" placeholder="you@example.com" value={form.email} onChange={change} required />
               <FieldError fields={fields} name="email" />
             </div>
             <div className="field">
               <label htmlFor="password">Password</label>
-              <input id="password" name="password" type="password" value={form.password} onChange={change} required />
+              <div className="password-box">
+                <input id="password" name="password" type={showPassword ? "text" : "password"}
+                  placeholder={tab === "signin" ? "Enter your password" : "At least 8 characters"}
+                  value={form.password} onChange={change} required />
+                <button type="button" className="eye" onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}>
+                  <Icon name={showPassword ? "eyeOff" : "eye"} />
+                </button>
+              </div>
               <FieldError fields={fields} name="password" />
             </div>
             {tab === "register" && (
               <div className="field">
                 <label htmlFor="confirm">Confirm password</label>
-                <input id="confirm" name="confirm" type="password" value={form.confirm} onChange={change} required />
+                <input id="confirm" name="confirm" type={showPassword ? "text" : "password"} placeholder="Type it again" value={form.confirm} onChange={change} required />
                 <FieldError fields={fields} name="confirm" />
               </div>
             )}
@@ -141,13 +155,6 @@ export default function LoginPage() {
               {busy ? "Please wait..." : tab === "signin" ? "Sign in" : "Create my account"}
             </button>
           </form>
-          {/* Desktop only (hidden on phones by CSS): a second, plainer way to switch between the two tabs. */}
-          <p className="login-switch">
-            {tab === "signin" ? "New here? " : "Already have an account? "}
-            <button type="button" className="link-button" onClick={() => switchTab(tab === "signin" ? "register" : "signin")}>
-              {tab === "signin" ? "Create an account" : "Sign in instead"}
-            </button>
-          </p>
 
           {import.meta.env.DEV && QUICK_LOGINS.length > 0 && (
             <div className="quick-login">
