@@ -1,12 +1,29 @@
-.trend .card-head h2 { margin: 0; }
-.trend-chart { display: block; width: 100%; height: auto; }
+.trend-box { position: relative; }
+.trend-chart { display: block; width: 100%; touch-action: pan-y; }
 .band-low { fill: #e3f4ea; }
 .band-mod { fill: #fbefcf; }
 .band-high { fill: #fde4e4; }
 .band-label { font-size: 12px; font-weight: 700; fill: var(--ink-2); }
-.trend-line { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.trend-dot { fill: var(--blue); stroke: #fff; stroke-width: 3; }
+.trend-line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.trend-guide { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 4 4; }
+.trend-dot { fill: var(--blue); stroke: #fff; stroke-width: 2.5; }
 .trend-value { font-size: 13px; font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
 .trend-date { font-size: 12px; font-weight: 600; fill: var(--ink-2); }
+/* Result and time of the point under the mouse or finger. */
+.trend-tip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 14px));
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.trend-tip strong { display: block; }
+.trend-hint { margin: 8px 0 0; }
 .chip.trend-up { color: var(--high-ink); background: #fde4e4; }
 .chip.trend-down { color: var(--low-ink); background: #e3f4ea; }
