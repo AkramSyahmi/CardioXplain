@@ -111,7 +111,7 @@
     gap: 28px;
     background: var(--tile);
   }
-  .sidebar-head { display: flex; align-items: center; justify-content: center; } /* logo centred in the sidebar; the arrow sits on the edge, outside this row */
+  .sidebar-head { display: flex; align-items: center; justify-content: center; min-height: 30px; } /* logo centred in the sidebar; the arrow sits on the edge, outside this row */
   .logo { width: 159px; overflow: hidden; transition: width var(--slide) var(--ease); } /* = logo image width at 30px tall */
   .logo img { height: 30px; max-width: none; transition: height var(--slide) var(--ease); }
   .mainnav { flex-direction: column; background: none; box-shadow: none; padding: 0; border-radius: 0; }
@@ -121,11 +121,11 @@
   /* Hide/show arrow: a small round handle on the sidebar edge, level with the logo, so it moves with the edge. */
   .sidebar-toggle {
     position: absolute;
-    top: 23px;
-    right: -18px;
-    width: 32px;
-    height: 32px;
-    min-height: 32px;
+    top: 25px;
+    right: -22px; /* mostly outside the sidebar, so it stays clear of the logo when the sidebar is narrow */
+    width: 28px;
+    height: 28px;
+    min-height: 28px;
     padding: 0;
     align-items: center;
     justify-content: center;
@@ -133,7 +133,7 @@
     border: 1px solid var(--line);
     background: var(--tile);
     color: var(--ink-2);
-    box-shadow: 0 0 0 5px var(--ground); /* clear space between the arrow and the sidebar edge */
+    box-shadow: 0 0 0 4px var(--ground); /* clear space between the arrow and the sidebar edge */
   }
   .sidebar-toggle:hover:not(:disabled) { background: var(--panel); color: var(--ink); }
   /* Who is signed in, above the Sign Out button, under a thin divider. */
@@ -160,8 +160,8 @@
    Labels stay in the page for screen readers; links also show their name as a tooltip on hover. */
 @media (min-width: 1101px) {
   .shell-rail { grid-template-columns: 80px minmax(0, 1fr); }
-  .shell-rail .logo { width: 42px; } /* the whole heart mark (first 206 of 637 px of the image) shows */
-  .shell-rail .logo img { height: 24px; }
+  .shell-rail .logo { width: 35px; } /* the whole heart mark (first 207 of 637 px of the image) shows, centred in the 80 px rail */
+  .shell-rail .logo img { height: 20px; }
   .shell-rail .nav-label, .shell-rail .signout-label, .shell-rail .me-text { opacity: 0; }
   .shell-rail .me-text { padding-left: 0; }
   .shell-rail .signout { width: 44px; }
