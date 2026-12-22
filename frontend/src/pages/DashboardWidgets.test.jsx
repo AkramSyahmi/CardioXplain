@@ -18,7 +18,13 @@ test("risk trend chart shows every assessment in date order and the change", asy
   const chart = await screen.findByRole("img", { name: /Risk over time: 31% on 1 May 2026, 66% on 12 Jun 2026/ });
   expect(chart).toBeInTheDocument();
   const card = screen.getByRole("region", { name: "Your risk over time" });
-  expect(within(card).getByText("Up 35 points since your first assessment")).toBeInTheDocument();
+  expect(within(card).getByText("Same as peak")).toBeInTheDocument();
+  await userEvent.click(within(card).getByRole("button", { name: "First" }));
+  expect(within(card).getByText("+35 pts vs first")).toBeInTheDocument();
+  // Every assessment is dated on the axis, and the bands carry the system's own thresholds (40 and 70).
+  expect(within(card).getByText(/^1 May/)).toBeInTheDocument();
+  expect(within(card).getByText(/^12 Jun/)).toBeInTheDocument();
+  for (const range of ["0–39%", "40–69%", "70%+"]) expect(within(card).getByText(range)).toBeInTheDocument();
 });
 
 test("risk trend with one assessment asks for another one", async () => {
@@ -34,6 +40,10 @@ test("risk drivers card lists the factors that raise the latest risk", async () 
   const card = await screen.findByRole("region", { name: "What's driving your risk" });
   expect(await within(card).findByText("Systolic blood pressure")).toBeInTheDocument();
   expect(within(card).getByText("+15.2%")).toBeInTheDocument();
+  expect(within(card).getByText("140 mmHg")).toBeInTheDocument();
+  expect(within(card).getByText("50 years")).toBeInTheDocument();
+  expect(within(card).getByText("2 factors add 1% or more")).toBeInTheDocument();
+  expect(within(card).getByText("How it's calculated").closest("details")).not.toHaveAttribute("open");
   expect(within(card).getByText("Age")).toBeInTheDocument();
   expect(within(card).queryByText("Physical activity")).not.toBeInTheDocument(); // lowers risk, so not a driver
   expect(within(card).getByRole("link", { name: "See the full explanation" })).toHaveAttribute("href", "/result/9");
@@ -70,4 +80,15 @@ test("today's plan without a plan links to create one", async () => {
   renderApp("/dashboard");
   const card = await screen.findByRole("region", { name: "Today's plan" });
   expect(await within(card).findByRole("link", { name: "Create my plan" })).toHaveAttribute("href", "/plan");
+});
+
+test("tiny effects stay tiny bars, with units, BMI and a calm summary", async () => {
+  const small = { ...RESULT, inputs: { ...RESULT.inputs, bmi: 21.46 }, shap: [
+    { feature: "weight", label: "Weight", value: 68, shap: 0.002 }, { feature: "age", label: "Age", value: 24, shap: -0.2 }] };
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, HISTORY], "GET /history/9": [200, small] });
+  renderApp("/dashboard");
+  const card = await screen.findByRole("region", { name: "What's driving your risk" });
+  expect(await within(card).findByText("68 kg · BMI 21.5 (healthy range)")).toBeInTheDocument();
+  expect(card.querySelector(".driver-bar span").style.width).toBe("4%"); // 0.2 of the 0-5% scale
+  expect(within(card).getByText("No major risk drivers found")).toBeInTheDocument();
 });

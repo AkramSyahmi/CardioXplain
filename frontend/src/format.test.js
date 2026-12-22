@@ -1,4 +1,4 @@
-import { logAction, logDescription, timeBetween } from "./format.js";
+import { bmiRange, logAction, logDescription, pointsVersus, timeBetween } from "./format.js";
 
 test("activity log codes read as plain words", () => {
   expect(logAction("DEACTIVATE_USER")).toBe("User deactivated");
@@ -16,4 +16,10 @@ test("time between two assessments uses the biggest whole unit", () => {
   expect(timeBetween("2026-11-22T01:12:00", "2026-11-22T01:22:00")).toBe("10 minutes");
   expect(timeBetween("2026-11-22T01:00:00", "2026-11-22T02:30:00")).toBe("1 hour");
   expect(timeBetween("2026-05-01T10:00:00", "2026-06-12T08:48:00")).toBe("41 days");
+});
+
+test("points against peak and BMI ranges", () => {
+  expect([-5, 0, 28].map((n) => pointsVersus(n, "peak"))).toEqual(["-5 pts vs peak", "Same as peak", "+28 pts vs peak"]);
+  expect([18.4, 18.5, 24.99, 25, 30].map(bmiRange))
+    .toEqual(["underweight", "healthy range", "healthy range", "overweight", "obese"]);
 });

@@ -1,5 +1,13 @@
-.trend-box { position: relative; }
-.trend-chart { display: block; width: 100%; touch-action: pan-y; }
+.trend-frame { display: flex; }
+.trend-yaxis { flex: none; }
+.trend-box { flex: 1; min-width: 0; overflow-x: auto; }
+.trend-plot { position: relative; }
+.trend-chart { display: block; width: 100%; touch-action: pan-x pan-y; }
+.trend-compare { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.trend-toggle { display: inline-flex; padding: 3px; border-radius: var(--pill); background: var(--panel); }
+.trend-toggle button { min-height: 32px; padding: 0 12px; background: none; color: var(--ink-2); font-size: 0.85rem; font-weight: 600; }
+.trend-toggle button:hover:not(:disabled) { background: none; color: var(--ink); }
+.trend-toggle button[aria-pressed="true"] { background: var(--tile); color: var(--ink); box-shadow: 0 1px 3px rgba(16, 19, 23, 0.16); }
 .band-low { fill: #e3f4ea; }
 .band-mod { fill: #fbefcf; }
 .band-high { fill: #fde4e4; }
@@ -8,7 +16,8 @@
 .trend-guide { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 4 4; }
 .trend-dot { fill: var(--blue); stroke: #fff; stroke-width: 2.5; }
 .trend-value { font-size: 13px; font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
-.trend-date { font-size: 12px; font-weight: 600; fill: var(--ink-2); }
+.trend-axis { font-size: 12px; font-weight: 500; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.trend-grid { stroke: rgba(16, 19, 23, 0.08); stroke-width: 1; }
 /* Result and time of the point under the mouse or finger. */
 .trend-tip {
   position: absolute;
@@ -23,7 +32,7 @@
   white-space: nowrap;
   pointer-events: none;
 }
+.trend-tip-below { transform: translate(-50%, 16px); } /* high points: the box would be cut off above the chart */
 .trend-tip strong { display: block; }
 .trend-hint { margin: 8px 0 0; }
-.chip.trend-up { color: var(--high-ink); background: #fde4e4; }
 .chip.trend-down { color: var(--low-ink); background: #e3f4ea; }

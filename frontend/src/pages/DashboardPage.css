@@ -1,5 +1,4 @@
 .dash-cards { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: stretch; }
-.dash-cards .drivers { align-content: start; } /* extra height goes below, rows keep their spacing */
 .dash-cards .recent:only-child { grid-column: 1 / -1; } /* no assessments yet: nothing sits beside it */
 
 /* Four columns, so the cards line up with the four-column number row at the top. */

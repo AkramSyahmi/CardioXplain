@@ -11,7 +11,7 @@ import RiskDrivers from "../components/RiskDrivers.jsx";
 import RiskTrend from "../components/RiskTrend.jsx";
 import StatTile from "../components/StatTile.jsx";
 import TodayPlan from "../components/TodayPlan.jsx";
-import { formatDate, timeBetween } from "../format.js";
+import { formatDate, pointsVersus, timeBetween } from "../format.js";
 import "./DashboardPage.css";
 import Skeleton from "../components/Skeleton.jsx";
 
@@ -23,7 +23,9 @@ const QUICK_ACTIONS = [
 ];
 
 /** The one number people come for, so it is the only dark tile: score, category in words, and where it sits on the scale. */
-function LatestRisk({ latest }) {
+function LatestRisk({ predictions }) {
+  const latest = predictions[0];
+  const belowPeak = latest ? latest.risk_percent - Math.max(...predictions.map((p) => p.risk_percent)) : 0;
   return (
     <li className="stat stat-main">
       <span className="visually-hidden">Latest risk score: {latest ? `${latest.risk_percent}%` : "-"}</span>
@@ -32,6 +34,7 @@ function LatestRisk({ latest }) {
       <span className="stat-value" aria-hidden="true">
         <span>{latest ? <>{latest.risk_percent}<span className="unit">%</span></> : "-"}</span>
         {latest && <span className={`chip ${categoryClass(latest.risk_category)}`}>{latest.risk_category} risk</span>}
+        {predictions.length > 1 && <span className="peak-pill">{pointsVersus(belowPeak, "peak")}</span>}
       </span>
       {latest && (
         <span className="risk-scale" aria-hidden="true">
@@ -39,7 +42,11 @@ function LatestRisk({ latest }) {
           <b style={{ left: `${latest.risk_percent}%` }} />
         </span>
       )}
-      {latest && <span className="stat-note">Low under 40 · Moderate 40 to 69 · High 70 and above</span>}
+      {latest && (
+        <span className="stat-note scale-labels">
+          <span><b>Low</b> <i>0–39%</i></span> <span><b>Moderate</b> <i>40–69%</i></span> <span><b>High</b> <i>70%+</i></span>
+        </span>
+      )}
     </li>
   );
 }
@@ -71,7 +78,7 @@ export default function DashboardPage() {
 
       {history && (
         <ul className="stats" aria-label="Summary">
-          <LatestRisk latest={latest} />
+          <LatestRisk predictions={predictions} />
           <StatTile label="Total assessments" value={predictions.length}
             note={previous ? `${formatDate(oldest.prediction_date)} to ${formatDate(latest.prediction_date)}`
               : latest ? "Do another later to see your trend" : "None yet"} />

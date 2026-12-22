@@ -68,3 +68,16 @@ export function timeBetween(earlier, later) {
   const count = Math.floor(minutes / size);
   return `${count} ${unit}${count === 1 ? "" : "s"}`;
 }
+
+/** Difference in percentage points: -5 and "peak" -> "-5 pts vs peak". */
+export function pointsVersus(difference, base) {
+  if (difference === 0) return `Same as ${base}`;
+  return `${difference > 0 ? "+" : "-"}${Math.abs(difference)} pts vs ${base}`;
+}
+
+/** BMI group in plain words (WHO adult cut-offs: 18.5, 25, 30). */
+export function bmiRange(bmi) {
+  if (bmi < 18.5) return "underweight";
+  if (bmi < 25) return "healthy range";
+  return bmi < 30 ? "overweight" : "obese";
+}

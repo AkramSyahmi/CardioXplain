@@ -2,48 +2,92 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { apiRequest } from "../api.js";
-import { displayValue } from "../format.js";
+import { bmiRange, displayValue } from "../format.js";
 import "./RiskDrivers.css";
 import Skeleton from "./Skeleton.jsx";
 
+const UNITS = { age: "years", height: "cm", weight: "kg", bmi: "kg/m²", ap_hi: "mmHg", ap_lo: "mmHg" };
+const SCALES = [5, 10, 20, 30, 50, 100];
+const MAJOR = 1; // percentage points; anything smaller is drawn in calm blue
+
+/** Bars run from 0 to 5%, so a tiny effect stays a tiny bar. Only a bigger effect moves the scale up. */
+export function barScale(biggest) {
+  return SCALES.find((top) => biggest <= top) ?? 100;
+}
+
+/** "68 kg · BMI 21.5 (healthy range)", "145 mmHg", "Above normal" */
+function describe({ feature, value }, bmi, estimated) {
+  const text = [displayValue(feature, value), UNITS[feature]].filter((part) => part !== undefined).join(" ");
+  const mark = estimated.includes(feature) ? " (estimated)" : "";
+  if (feature === "bmi") return `${text} (${bmiRange(value)})`;
+  if (bmi && (feature === "weight" || feature === "height")) {
+    return `${text} · BMI ${Number(bmi).toFixed(1)} (${bmiRange(bmi)})`;
+  }
+  return text + mark;
+}
+
+/** Plain-language SHAP note. A native <details>, closed again by Escape or by clicking elsewhere. */
+function HowCalculated() {
+  return (
+    <details className="how"
+      onKeyDown={(event) => { if (event.key === "Escape") event.currentTarget.open = false; }}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}>
+      <summary>How it's calculated</summary>
+      <div className="how-note" tabIndex={-1}>
+        The model starts from the average risk in its training data. Each of your answers then pushes your risk up or
+        down. We measure every push with SHAP, a standard method for explaining AI predictions. This card shows the
+        biggest pushes upward. They show what the model used, not a proven medical cause.
+      </div>
+    </details>
+  );
+}
+
 export default function RiskDrivers({ predictionId }) {
-  const [shap, setShap] = useState(null);
+  const [result, setResult] = useState(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    apiRequest(`/history/${predictionId}`).then((data) => setShap(data.shap ?? [])).catch(() => setFailed(true));
+    apiRequest(`/history/${predictionId}`).then(setResult).catch(() => setFailed(true));
   }, [predictionId]);
 
-  const drivers = (shap ?? []).filter((item) => item.shap > 0).sort((a, b) => b.shap - a.shap).slice(0, 3);
-  const biggest = drivers[0]?.shap ?? 1;
+  const shap = result?.shap ?? [];
+  const raising = shap.filter((item) => item.shap > 0).sort((a, b) => b.shap - a.shap);
+  const drivers = raising.slice(0, 3);
+  const scale = barScale((drivers[0]?.shap ?? 0) * 100);
+  const major = raising.filter((item) => item.shap * 100 >= MAJOR).length;
 
   return (
     <section className="card drivers" aria-labelledby="drivers-heading">
       <div className="card-head">
         <h2 id="drivers-heading">What's driving your risk</h2>
-        <span className="chip">SHAP</span>
+        <HowCalculated />
       </div>
-      {!shap && !failed && <Skeleton cards={0} />}
-      {(failed || (shap && shap.length === 0)) && <p className="help">No explanation was saved for this result.</p>}
-      {shap && shap.length > 0 && drivers.length === 0 && (
-        <p className="help">None of your answers raised your risk above the average.</p>
-      )}
+      {!result && !failed && <Skeleton cards={0} />}
+      {(failed || (result && shap.length === 0)) && <p className="help">No explanation was saved for this result.</p>}
       {drivers.length > 0 && (
-        <ol className="driver-list">
-          {drivers.map((item) => (
-            <li key={item.feature}>
-              <span className="driver-name">{item.label}<small>{displayValue(item.feature, item.value)}</small></span>
-              <span className="driver-effect">+{(item.shap * 100).toFixed(1)}%</span>
-              <span className="driver-bar" aria-hidden="true">
-                <span style={{ width: `${Math.max(4, (item.shap / biggest) * 100)}%` }} />
-              </span>
-            </li>
-          ))}
-        </ol>
+        <div>
+          <ol className="driver-list">
+            {drivers.map((item) => (
+              <li key={item.feature} className={item.shap * 100 >= MAJOR ? "" : "minor"}>
+                <span className="driver-name">{item.label}
+                  <small>{describe(item, result.inputs?.bmi, result.estimated_fields ?? [])}</small></span>
+                <span className="driver-effect">+{(item.shap * 100).toFixed(1)}%</span>
+                <span className="driver-bar" aria-hidden="true">
+                  <span style={{ width: `${(item.shap * 100 / scale) * 100}%` }} />
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="driver-axis" aria-hidden="true"><span>0%</span><span>{scale / 2}%</span><span>{scale}%</span></p>
+        </div>
       )}
-      <Link className="drivers-link" to={`/result/${predictionId}`}>
-        See the full explanation
-      </Link>
+      <div className="drivers-foot">
+        {shap.length > 0 && (
+          <p>{major === 0 ? "No major risk drivers found"
+            : `${major} factor${major === 1 ? " adds" : "s add"} ${MAJOR}% or more`}</p>
+        )}
+        <Link className="drivers-link" to={`/result/${predictionId}`}>See the full explanation</Link>
+      </div>
     </section>
   );
 }
