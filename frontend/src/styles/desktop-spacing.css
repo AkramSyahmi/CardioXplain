@@ -157,9 +157,18 @@
   /* Row 2, right: today's plan, as tall as the trend card. */
   .dash > .today { grid-area: 3 / 3 / 5 / 4; margin-left: var(--gutter); }
   .dash .today-tasks { gap: 0; }
-  .dash .today-tasks li + li { border-top: 1px solid var(--line-card); }
+  .dash .today-tasks li { border-top: 1px solid transparent; }
+  .dash .today-tasks li:not(.folded) ~ li:not(.folded) { border-top-color: var(--line-card); } /* no line above the first task shown */
   .dash .today-tasks label { padding: 14px 0; border-radius: 0; background: none; box-shadow: none; } /* the icon carries the time of day */
   .dash .today-foot > :is(a, button) { padding: 0 10px; } /* one row at 1280px */
+
+  /* Show All / Show Fewer: each extra task opens to its own height while it fades in and slides down 8px. The card and
+     everything below follow. These are transitions, so a second click turns back from wherever the tasks are.
+     base.css switches all transitions off for people who ask for less motion. */
+  .dash .today-tasks .extra { --unfold: 0.42s cubic-bezier(0.4, 0, 0.15, 1); display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--unfold), border-top-width var(--unfold), visibility var(--unfold); }
+  .dash .today-tasks .extra label { min-height: 0; overflow: clip; overflow-clip-margin: 6px; transition: padding-block var(--unfold), opacity var(--unfold), transform var(--unfold); } /* 6px leaves room for the focus ring */
+  .dash .today-tasks .folded { grid-template-rows: 0fr; border-top-width: 0; visibility: hidden; }
+  .dash .today-tasks .folded label { padding-block: 0; opacity: 0; transform: translateY(-8px); }
 
   /* No tasks to show today (no plan, or it has ended): a short card would leave a big blank, so the trend takes the
      whole row and the plan becomes one line under it. */

@@ -90,6 +90,9 @@ test("today's plan starts short, counts what is hidden and can show every task",
   await userEvent.click(within(card).getByRole("button", { name: "Show All 5" }));
   expect(within(card).getAllByRole("checkbox")).toHaveLength(5);
   expect(within(card).getByText("1 of 5 done")).toBeInTheDocument();
+  await userEvent.click(within(card).getByRole("button", { name: "Show Fewer" }));
+  expect(within(card).getAllByRole("checkbox")).toHaveLength(3); // folded tasks cannot be reached
+  expect(card.querySelectorAll("li[inert]")).toHaveLength(2);
   localStorage.removeItem(key);
 });
 

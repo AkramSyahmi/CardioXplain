@@ -45,8 +45,7 @@ export default function TodayPlan() {
   const done = tasks.filter((task) => ticks.has(task.id)).length;
   // Short view: the next tasks still to do, in the order of the day.
   const next = [...tasks.filter((t) => !doneAtStart.has(t.id)), ...tasks.filter((t) => doneAtStart.has(t.id))].slice(0, PREVIEW);
-  const shown = showAll ? tasks : tasks.filter((task) => next.includes(task));
-  const hiddenToDo = tasks.filter((task) => !shown.includes(task) && !ticks.has(task.id)).length;
+  const hiddenToDo = showAll ? 0 : tasks.filter((task) => !next.includes(task) && !ticks.has(task.id)).length;
 
   function toggle(id) {
     const next = new Set(ticks);
@@ -91,10 +90,14 @@ export default function TodayPlan() {
       {today && (
         <>
           <ul className="today-tasks">
-            {shown.map((task) => {
+            {/* Tasks outside the short view stay on the page, folded, so the desktop can open and close them smoothly. */}
+            {tasks.map((task) => {
               const type = TYPE_NAMES[task.type] ?? task.type;
+              const extra = !next.includes(task);
+              const folded = extra && !showAll;
               return (
-                <li key={task.id} className={`time-${task.block}${ticks.has(task.id) ? " done" : ""}`}>
+                <li key={task.id} inert={folded} aria-hidden={folded || undefined}
+                  className={`time-${task.block}${ticks.has(task.id) ? " done" : ""}${extra ? " extra" : ""}${folded ? " folded" : ""}`}>
                   <label>
                     <input type="checkbox" checked={ticks.has(task.id)} onChange={() => toggle(task.id)}
                       aria-label={`${type}: ${task.task}`} />
