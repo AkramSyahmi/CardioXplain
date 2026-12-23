@@ -10,20 +10,25 @@ import Skeleton from "../components/Skeleton.jsx";
 export default function ResultPage() {
   const { id } = useParams();
   const passed = useLocation().state?.result;
-  const [result, setResult] = useState(passed?.prediction_id === Number(id) ? passed : null);
+  const fromForm = passed?.prediction_id === Number(id);
+  const [result, setResult] = useState(fromForm ? passed : null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (result) return;
-    apiRequest(`/history/${id}`).then(setResult).catch((err) => setError(err.message));
-  }, [id, result]);
+    // The form's result is shown at once. It has no date, so the saved record adds it; if that fails the page still works.
+    let current = true;
+    apiRequest(`/history/${id}`)
+      .then((saved) => current && setResult(fromForm ? { ...passed, prediction_date: saved.prediction_date } : saved))
+      .catch((err) => current && !fromForm && setError(err.message));
+    return () => { current = false; };
+  }, [id, fromForm, passed]);
 
   return (
     <>
       <PageHeader icon="heart" title="Assessment Result"
         lead={<><Link to="/history">My History</Link> › Assessment #{id}
           {result?.prediction_date && <> · {formatDateTime(result.prediction_date)}</>}</>} />
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="form-error">{error}</p>}
       {!result && !error && <Skeleton cards={2} lines={5} />}
       {result && <ResultView result={result} />}
     </>

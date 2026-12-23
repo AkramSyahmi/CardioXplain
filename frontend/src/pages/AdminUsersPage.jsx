@@ -5,7 +5,7 @@ import FieldError from "../components/FieldError.jsx";
 import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import "./AdminPages.css";
-import { formatDate } from "../format.js";
+import { described, formatDate } from "../format.js";
 import Skeleton from "../components/Skeleton.jsx";
 
 const ROLE_NAMES = { admin: "Administrator", general_user: "General User" };
@@ -166,7 +166,7 @@ export default function AdminUsersPage() {
           <span className="go go-light"><Icon name="plus" /></span>Create User
         </button>
       </PageHeader>
-      {loadError && <p role="alert">{loadError}</p>}
+      {loadError && <p role="alert" className="form-error">{loadError}</p>}
       {!users && !loadError && <Skeleton lines={6} />}
       {notice && <p role="status" className="users-notice">{notice}</p>}
       {users && groupByRole(users).map((group) => (
@@ -195,22 +195,22 @@ export default function AdminUsersPage() {
       <section className="card modal" role="dialog" aria-modal="true" aria-labelledby="create-heading" ref={dialog}>
       <h2 id="create-heading">Create a user</h2>
       <p className="help">The new user signs in with the temporary password. Share it with them privately.</p>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{error}</p>}
       <form onSubmit={createUser} noValidate>
         <div className="field-grid">
         <div className="field">
           <label htmlFor="new_full_name">Full name</label>
-          <input id="new_full_name" name="full_name" value={form.full_name} onChange={change} />
+          <input id="new_full_name" name="full_name" value={form.full_name} onChange={change} {...described(fields, "full_name")} />
           <FieldError fields={fields} name="full_name" />
         </div>
         <div className="field">
           <label htmlFor="new_email">Email</label>
-          <input id="new_email" name="email" type="email" value={form.email} onChange={change} />
+          <input id="new_email" name="email" type="email" value={form.email} onChange={change} {...described(fields, "email")} />
           <FieldError fields={fields} name="email" />
         </div>
         <div className="field">
           <label htmlFor="new_role">Role</label>
-          <select id="new_role" name="role" value={form.role} onChange={change}>
+          <select id="new_role" name="role" value={form.role} onChange={change} {...described(fields, "role")}>
             <option value="general_user">{ROLE_NAMES.general_user}</option>
             <option value="admin">{ROLE_NAMES.admin}</option>
           </select>
@@ -218,7 +218,7 @@ export default function AdminUsersPage() {
         </div>
         <div className="field">
           <label htmlFor="new_password">Temporary password</label>
-          <input id="new_password" name="password" type="password" value={form.password} onChange={change} />
+          <input id="new_password" name="password" type="password" value={form.password} onChange={change} {...described(fields, "password")} />
           <FieldError fields={fields} name="password" />
         </div>
         </div>

@@ -127,19 +127,16 @@ Not design-system work. Fix each one with its page.
 
 | Page | Issue | Level |
 |---|---|---|
-| New Assessment | Text says the model uses only Yes/No for lifestyle, but cigarettes per day do change the score (CHANGES.md #29). Corrected on the Result page | High |
 | Dashboard, My History | The list of results does not say which ones used estimated values. `GET /history` needs to return `estimated_fields` | Medium |
 | Dashboard, My History | Smokers' results saved before the smoking adjustment (CHANGES.md #29) keep their old scores, up to 4.8 points lower than today's calculation, so the trend mixes two versions | Medium |
 | Simulator | There is no button to reset the boxes to the assessment's values | Low |
 | Health Action Plan | Ticks are saved only in the browser, so they do not follow the user to another browser or device | Medium |
-| Dashboard | Finished tasks in Today's plan are still crossed out; the plan page no longer does this | Low |
 | Care Navigator | In live tests the AI often says the result is a "10 year" risk. The model has no time period. The instructions in `navigator_reply` need to say so | High |
 | Care Navigator | The AI is not told which values were typical values, so it can guess wrongly about them. It is not given the score, so it says the user has no exact percentage | High |
 | Care Navigator | An answer blocked by the safety filter shows the same message as a service failure ("currently unavailable") | Low |
-| User Management | Error text is not linked to its field for screen readers (`aria-invalid`, `aria-describedby`) | Medium |
-| User Management | A failed submit shows a yellow (warning) box, not an error style | Medium |
 | Backend | The prompt for the written explanation still tells the LLM that the model uses only Yes/No for lifestyle (`risk_narrative` in `llm_service.py`) | High |
-| Result | Right after a new prediction the header has no date, because `POST /predict` does not return `prediction_date`. It shows after a refresh | Low |
+| Backend | The written explanation can call a typical value healthy, for example "a healthy systolic blood pressure (120)" when the user chose "I don't know" | High |
+| Backend | For a real website: `run.py` uses debug mode and there is no limit on failed logins | High |
 | Result on phones | The "You" label can cover part of the total beside it | Medium |
 | Login | No "Forgot password": only an administrator can reset a password. It needs backend work | Medium |
 | Login | Registering with a used email says so, which lets someone check if an email has an account | Low |

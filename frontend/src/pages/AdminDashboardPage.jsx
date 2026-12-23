@@ -103,14 +103,14 @@ export default function AdminDashboardPage() {
 
       <section className="admin-section">
         <h2>Model evaluation</h2>
-        {modelError && <p role="alert">{modelError}</p>}
+        {modelError && <p role="alert" className="form-error">{modelError}</p>}
         {!model && !modelError && <Skeleton lines={5} />}
         {model && <Metrics metrics={model.metrics} training={model.training} />}
       </section>
 
       <section className="admin-section">
         <h2>System usage</h2>
-        {statsError && <p role="alert">{statsError}</p>}
+        {statsError && <p role="alert" className="form-error">{statsError}</p>}
         {stats && (
           <ul className="stats stats-6" aria-label="System usage">
             <StatTile label="Total users" value={stats.total_users} />
@@ -128,7 +128,7 @@ export default function AdminDashboardPage() {
 
       <section className="admin-section card">
         <h2>Recent activity</h2>
-        {logsError && <p role="alert">{logsError}</p>}
+        {logsError && <p role="alert" className="form-error">{logsError}</p>}
         {logs && logs.logs.length === 0 && <p>No activity yet.</p>}
         {logs && logs.logs.length > 0 && (
           <div className="table-scroll">

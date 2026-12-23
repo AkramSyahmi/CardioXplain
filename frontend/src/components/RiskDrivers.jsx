@@ -31,8 +31,8 @@ function HowCalculated() {
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}>
       <summary>How It's Calculated</summary>
       <div className="how-note" tabIndex={-1}>
-        The model starts from the average risk in its training data. Each of your answers then pushes your risk up or
-        down. We measure every push with SHAP, a standard method for explaining AI predictions. This card shows the
+        The model starts from the average estimate for a sample of its training data, not the public. Each of your
+        answers then pushes the estimate up or down. We measure every push with SHAP, a standard method for explaining AI predictions. This card shows the
         biggest pushes upward. They show what the model used, not a proven medical cause.
       </div>
     </details>

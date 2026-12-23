@@ -174,6 +174,7 @@ test("create user dialog shows field errors and can be cancelled", async () => {
   expect(within(dialog).getByLabelText("Full name")).toHaveFocus();
   await userEvent.click(within(dialog).getByRole("button", { name: "Save user" }));
   expect(await within(dialog).findByText("Please enter a valid email address.")).toBeInTheDocument();
+  expect(within(dialog).getByLabelText("Email")).toHaveAccessibleDescription("Please enter a valid email address.");
   await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(open).toHaveFocus();

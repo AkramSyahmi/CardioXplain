@@ -12,7 +12,7 @@
 .today-text { font-weight: 700; min-width: 0; }
 .today-task { display: block; font-size: var(--text-md); line-height: 1.4; } /* never cut short: portion sizes must be readable */
 .today-text small { display: block; font-weight: 600; font-size: var(--text-xs); color: var(--time); }
-.today-tasks li.done .today-text { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--strike); }
+.today-tasks li.done .today-text { color: var(--ink-2); } /* no line through it, same as the Plan page */
 .today-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
 .today-foot > a, .today-foot > button { padding: 0 12px; } /* both fit beside the count at 1280 px */
 .today-foot .help { margin: 0 auto 0 0; }

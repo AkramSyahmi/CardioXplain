@@ -171,7 +171,8 @@ export default function AssessmentPage() {
               help="Activities like brisk walking or cycling. 150 minutes or more a week counts as active (WHO guideline)."
               {...shared} />
           </div>
-          <p className="help">The risk model uses Yes/No for lifestyle; your amounts are used to personalise your advice.</p>
+          <p className="help">Cigarettes per day change the score. For alcohol the model uses only Yes or No, and for exercise only
+            whether you reach 150 minutes a week. Your amounts also personalise the written advice.</p>
         </section>
 
         <div className="submit-row assess-submit">

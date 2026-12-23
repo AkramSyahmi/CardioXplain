@@ -30,7 +30,7 @@ export default function HistoryPage() {
           <span className="go go-light"><Icon name="plus" /></span>New Assessment
         </Link>
       </PageHeader>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="form-error">{error}</p>}
       {!history && !error && <Skeleton lines={6} />}
       {history && history.predictions.length === 0 && (
         <>
