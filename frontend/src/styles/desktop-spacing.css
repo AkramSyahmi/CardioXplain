@@ -154,8 +154,8 @@
   .dash:not(:has(.trend)) .stat-main ~ .stat { border-top: 0; padding-top: var(--inset); }
   .dash:not(:has(.trend)) .stat-main ~ .stat:last-child { grid-column-end: -1; }
 
-  /* Row 2, right: today's plan, as tall as its own tasks. */
-  .dash > .today { grid-area: 3 / 3 / 6 / 4; align-self: start; margin-left: var(--gutter); }
+  /* Row 2, right: today's plan, at least as tall as the trend card, taller when its tasks need it. */
+  .dash > .today { grid-area: 3 / 3 / 6 / 4; margin-left: var(--gutter); }
   .dash .today-tasks { gap: 0; }
   .dash .today-tasks li { border-top: 1px solid transparent; }
   .dash .today-tasks li:not(.folded) ~ li:not(.folded) { border-top-color: var(--line-card); } /* no line above the first task shown */

@@ -90,7 +90,7 @@ Styled after apple.com. The values were measured on apple.com/store on 2026-12-2
 | Hover | grows to 1.01 over 0.3s, only on cards that are links; off when the user asks for less motion |
 | Text | `#1d1d1f`; quieter text `#515154`, darker than Apple's `#6e6e73` so small text is easy to read |
 | Width | content stops at 1680px and is centred, with at least 24px on each side |
-| Trend and today's plan | each card is as tall as its own content; opening the plan never resizes the trend card |
+| Trend and today's plan | the plan is at least as tall as the trend card and grows with its tasks; opening it never resizes the trend card |
 | Sections | 20px between cards, 48px before the quick actions and before the footer |
 | Padding | 24px inside every white card, 32px from 1440px |
 | Buttons on white | grey pill without an outline |
