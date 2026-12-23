@@ -1,5 +1,5 @@
 // UC-700 Use Care Navigator (Figure 3.33). The chat lives only in this page; nothing is stored.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import { Link } from "react-router";
 import { apiRequest } from "../api.js";
@@ -27,7 +27,7 @@ const SPEAKER = { user: "You", assistant: "Navigator", error: "No answer" };
 // LLM replies may use **bold** and lists; only these elements are shown, never raw HTML.
 const REPLY_ELEMENTS = ["p", "strong", "em", "ul", "ol", "li", "h1", "h2", "h3", "h4"];
 // A heading inside a reply becomes a bold line, so it does not mix with the page's own headings.
-const BoldLine = ({ children }) => <p><strong>{children}</strong></p>;
+const BoldLine = ({ children }) => <p className="reply-heading"><strong>{children}</strong></p>;
 const REPLY_COMPONENTS = { h1: BoldLine, h2: BoldLine, h3: BoldLine, h4: BoldLine };
 
 export default function NavigatorPage() {
@@ -57,6 +57,29 @@ export default function NavigatorPage() {
     box.scrollTop += question.getBoundingClientRect().top - box.getBoundingClientRect().top;
     scrolledTo.current = box.scrollTop;
   }, [messages, busy, desktop]);
+
+  // Desktop: the question box grows with the text, and the page moves with it, so the last answer is not covered.
+  const dockHeight = useRef(0);
+  // The position before the text changed. Reading it later is too late: a page that got shorter has already been moved.
+  const scrollBefore = useRef(0);
+  useEffect(() => {
+    const remember = () => { scrollBefore.current = window.scrollY; };
+    window.addEventListener("scroll", remember, { passive: true });
+    return () => window.removeEventListener("scroll", remember);
+  }, []);
+  useLayoutEffect(() => {
+    if (!desktop) return;
+    if (!CSS.supports?.("field-sizing", "content")) { // e.g. older Firefox: the CSS cannot do it there
+      input.current.style.height = "auto";
+      input.current.style.height = `${input.current.scrollHeight}px`;
+    }
+    const height = dock.current.offsetHeight;
+    const grown = height - dockHeight.current;
+    dockHeight.current = height;
+    if (busy || !path.current || !grown) return;
+    path.current = { from: path.current.from + grown, to: path.current.to + grown };
+    window.scrollTo({ top: scrollBefore.current + grown, behavior: "instant" });
+  }, [question, busy, desktop]);
 
   // Desktop: the page scrolls, not a box. Show the newest question and its answer above the question box;
   // a long answer stops with its question at the top, so it is read from the first line.

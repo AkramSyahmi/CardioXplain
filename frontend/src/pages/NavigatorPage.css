@@ -93,24 +93,28 @@
   /* Suggested questions: cards at the start, small pills under the latest answer after that. */
   .ideas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
   .ideas-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .page > main .ideas button { width: 100%; height: 100%; min-height: 84px; padding: 16px 20px; border: 0; border-radius: var(--r-lg); background: var(--tile); color: var(--ink); font-size: 1.05rem; font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; text-align: left; text-wrap: balance; box-shadow: var(--card-shadow); transition: box-shadow var(--glide), transform var(--glide); }
-  .page > main .ideas button:hover { background: var(--tile); box-shadow: var(--card-shadow-hover); transform: scale(1.01); }
+  .page > main .ideas button { width: 100%; height: 100%; min-height: 84px; padding: 16px 20px; border: 0; border-radius: var(--r-lg); background: var(--tile); color: var(--ink); font-size: 1.05rem; font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; text-align: left; text-wrap: balance; box-shadow: var(--card-shadow); transition: background-color var(--glide), color var(--glide), box-shadow var(--glide), transform var(--glide); }
+  .page > main .ideas button:hover { background: var(--tile); color: var(--blue); box-shadow: var(--card-shadow-hover); transform: translateY(-2px); }
   .page > main .ideas button:active { transform: scale(0.985); }
   .is-started .ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; animation: nav-rise 0.5s 0.3s var(--settle) backwards; }
   .page > main .is-started .ideas button { min-height: 44px; padding: 8px 16px; border-radius: var(--pill); font-size: 0.95rem; box-shadow: none; }
-  .page > main .is-started .ideas button:hover { background: var(--panel-hover); transform: none; }
+  .page > main .is-started .ideas button:hover { background: var(--blue-soft); color: var(--blue-dark); transform: none; }
 
   /* Conversation */
   .nav-talk { margin: 32px 0 auto; }
-  .is-started .nav-talk { margin-top: 0; }
-  .navigator .messages { gap: 20px; }
+  .is-started .nav-talk { width: 100%; max-width: 760px; margin: 0 auto auto; } /* a comfortable line length; the question box stays wider */
+  .navigator .messages { gap: 24px; }
+  .navigator .msg:not(.msg-user) + .msg-user { margin-top: 20px; } /* each question starts a new group */
   .navigator .msg { padding: 14px 20px; border-radius: 24px; font-size: 1.0625rem; line-height: 1.6; }
   .navigator .msg-user { max-width: 75%; border-bottom-right-radius: 8px; font-weight: 500; transform-origin: 100% 100%; animation: nav-send 0.4s var(--settle); }
-  .navigator .msg-assistant { max-width: min(100%, 74ch); padding: 20px 24px; border-bottom-left-radius: 8px; background: var(--tile); box-shadow: var(--card-shadow); animation: nav-rise 0.5s var(--settle); }
+  .navigator .msg-assistant { max-width: 100%; padding: 0; border-radius: 0; background: none; color: var(--ink); font-size: 1.125rem; line-height: 1.65; letter-spacing: -0.006em; text-wrap: pretty; animation: nav-rise 0.5s var(--settle); }
   .navigator .msg-error { animation: nav-rise 0.5s var(--settle); }
-  .navigator .msg p, .navigator .msg :is(ul, ol) { margin: 0 0 12px; }
+  .navigator .msg p, .navigator .msg :is(ul, ol) { margin: 0 0 16px; }
+  .navigator .msg .reply-heading { margin: 28px 0 8px; font-size: 1.3rem; line-height: 1.3; letter-spacing: -0.025em; }
+  .navigator .msg .visually-hidden + .reply-heading { margin-top: 0; }
   .navigator .msg :is(p, ul, ol):last-child { margin-bottom: 0; }
-  .navigator .msg :is(ul, ol) { padding-left: 24px; }
+  .navigator .msg :is(ul, ol) { padding-left: 26px; }
+  .navigator .msg li { padding-left: 4px; }
   .navigator .msg li + li { margin-top: 8px; }
   .navigator .msg li::marker { color: var(--ink-2); font-weight: 600; }
   /* The parts of an answer follow each other in, under a second in all. */
@@ -120,9 +124,9 @@
   .msg-assistant > :nth-child(5) { --turn: 0.3s; }
   .msg-assistant > :nth-child(n + 6) { --turn: 0.4s; }
 
-  .navigator .msg-busy { display: flex; align-items: center; gap: 14px; padding: 14px 20px; font-size: 1rem; font-style: normal; font-weight: 500; }
+  .navigator .msg-busy { display: flex; align-items: center; gap: 12px; min-height: 30px; color: var(--ink-2); font-size: 1rem; font-style: normal; font-weight: 500; }
   .typing { display: flex; gap: 5px; }
-  .typing i { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); animation: nav-typing 1.2s ease-in-out infinite; }
+  .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); animation: nav-typing 1.2s ease-in-out infinite; }
   .typing i:nth-child(2) { animation-delay: 0.15s; }
   .typing i:nth-child(3) { animation-delay: 0.3s; }
 
@@ -132,7 +136,7 @@
   .navigator .ask { padding: 8px; border-color: transparent; border-radius: 34px; box-shadow: var(--card-shadow-hover); }
   .navigator .ask:hover { border-color: var(--line-2); }
   .navigator .ask:has(textarea:focus-visible) { border-color: transparent; outline-width: 2px; outline-offset: 0; }
-  .navigator .ask textarea { min-height: 50px; max-height: 160px; padding: 12px 8px 12px 18px; background: none; font-size: 1.0625rem; }
+  .navigator .ask textarea { min-height: 50px; max-height: min(248px, 32vh); padding: 12px 8px 12px 18px; background: none; font-size: 1.0625rem; }
   .page > main button.send { display: grid; place-items: center; flex: none; width: 50px; min-height: 50px; padding: 0; border-radius: 50%; }
   .page > main button.send.is-empty { background: var(--panel-hover); color: var(--ink-2); }
   .page > main button.send.is-busy { opacity: 1; background: var(--blue-soft); cursor: progress; }
@@ -158,5 +162,5 @@
 @keyframes nav-rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes nav-send { from { opacity: 0; transform: translateY(12px) scale(0.94); } }
 @keyframes nav-fade { from { opacity: 0; } }
-@keyframes nav-typing { 0%, 60%, 100% { opacity: 0.3; transform: none; } 30% { opacity: 1; transform: translateY(-4px); } }
+@keyframes nav-typing { 0%, 60%, 100% { opacity: 0.3; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
 @keyframes nav-spin { to { transform: rotate(360deg); } }
