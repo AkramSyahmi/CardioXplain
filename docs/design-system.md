@@ -5,7 +5,7 @@ Change something only when it clearly helps usability, accessibility, hierarchy,
 
 Every shared value lives in `frontend/src/styles/tokens.css`. This page explains when to use which.
 
-**On desktop, the dashboard is the model for every page after login.** See "Desktop look" below. Sizes and greys listed elsewhere on this page are the base values, used by phones, tablets, the sidebar and the login page.
+**On desktop, the dashboard is the model for every page after login.** See "Desktop look" below. Sizes and greys listed elsewhere on this page are the base values, used by phones, tablets and the login page.
 
 ## What must stay
 
@@ -82,7 +82,7 @@ Numbers in tables and metrics use equal-width digits.
 
 ## Desktop look (every page after login)
 
-Styled after apple.com. The values were measured on apple.com/store on 2026-12-23. They apply from 1101px, inside the page content only, so the sidebar, the login page and its quick-login box do not change.
+Styled after apple.com. The values were measured on apple.com/store on 2026-12-23. They apply from 1101px, inside the page content only, so the login page and its quick-login box do not change. The sidebar sets the same greys itself (`.topbar` in `Layout.css`).
 
 | Part | Value | Token |
 |---|---|---|
@@ -236,7 +236,10 @@ Everything is in `styles/motion.css`. Use a token and a shared animation before 
 Every page after login is: sidebar, page header, content, footer. `Layout.jsx` draws the sidebar and footer, so pages never add their own.
 
 - **Sidebar:** 248px, or 80px with icons only (user's choice, and always at 1101-1279px). The menu icons, avatar and Sign Out icon share one vertical line 40px from the left. That line is also the middle of the narrow sidebar, so nothing moves sideways when it narrows.
-- **Rows:** menu links and Sign Out are 48px high with 14px side padding, a 20px icon and a 10px gap.
+- **Surface:** off-white `#fbfbfd`, between the grey page and the white cards. Hover and the profile area use `--quiet`, a see-through grey.
+- **Groups:** Overview (Dashboard, New Assessment, My History) and Health Tools (What-If Simulator, Health Action Plan, Care Navigator). Admins have one group, Administration. With icons only, a short line replaces the second group's name.
+- **Rows:** menu links are 44px high and Sign Out is 40px, with a 20px icon and a 12px gap. Text is weight 500; the current page is 600 on the black pill.
+- **Profile:** avatar, name, role and Sign Out share one soft surface. The avatar is pale blue with dark blue initials.
 - **Hide/show arrow:** 28px, centred on the sidebar edge, with a 40px click area. It must stay clear of the logo mark in the narrow sidebar.
 - **Name:** up to two lines, then cut. The full name is in the tooltip.
 - **Short windows (620px high or less):** the menu scrolls inside the sidebar, so Sign Out is always reachable.

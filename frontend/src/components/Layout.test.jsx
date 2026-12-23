@@ -14,6 +14,15 @@ test("current page link is marked and every link stays available", async () => {
   expect(screen.getByRole("button", { name: "Sign Out" })).toBeInTheDocument();
 });
 
+test("the menu is grouped into Overview and Health Tools", async () => {
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, { predictions: [], message: "No assessments yet." }] });
+  renderApp("/dashboard");
+  const nav = await screen.findByRole("navigation", { name: "Main" });
+  const names = (group) => within(within(nav).getByRole("group", { name: group })).getAllByRole("link").map((link) => link.textContent);
+  expect(names("Overview")).toEqual(["Dashboard", "New Assessment", "My History"]);
+  expect(names("Health Tools")).toEqual(["What-If Simulator", "Health Action Plan", "Care Navigator"]);
+});
+
 test("clicking the logo goes to the user's home page", async () => {
   mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, { predictions: [], message: "No assessments yet." }] });
   renderApp("/navigator");

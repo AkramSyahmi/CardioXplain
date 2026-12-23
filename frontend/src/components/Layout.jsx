@@ -6,17 +6,24 @@ import useMedia from "../useMedia.js";
 import Icon from "./Icon.jsx";
 import "./Layout.css";
 
+// Menu groups: [name, links]. The names show on desktop only; the phone tab bar has icons only.
 const USER_LINKS = [
-  ["/dashboard", "Dashboard", "home"],
-  ["/assessment", "New Assessment", "plus"],
-  ["/history", "My History", "list"],
-  ["/simulator", "What-If Simulator", "gauge"],
-  ["/plan", "Health Action Plan", "calendar"],
-  ["/navigator", "Care Navigator", "chat"],
+  ["Overview", [
+    ["/dashboard", "Dashboard", "home"],
+    ["/assessment", "New Assessment", "plus"],
+    ["/history", "My History", "list"],
+  ]],
+  ["Health Tools", [
+    ["/simulator", "What-If Simulator", "gauge"],
+    ["/plan", "Health Action Plan", "calendar"],
+    ["/navigator", "Care Navigator", "chat"],
+  ]],
 ];
 const ADMIN_LINKS = [
-  ["/admin", "Model Performance", "chart"],
-  ["/admin/users", "User Management", "user"],
+  ["Administration", [
+    ["/admin", "Model Performance", "chart"],
+    ["/admin/users", "User Management", "user"],
+  ]],
 ];
 
 // The user's "hide menu" choice is remembered in this browser only (private windows may not allow it).
@@ -37,7 +44,7 @@ export default function Layout({ children }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const how = useNavigationType();
-  const links = user.role === "admin" ? ADMIN_LINKS : USER_LINKS;
+  const groups = user.role === "admin" ? ADMIN_LINKS : USER_LINKS;
   const [hidden, setHidden] = useState(savedHidden);
   // Small laptops always get the icon-only sidebar, so the page keeps its width.
   const narrow = useMedia("(min-width: 1101px) and (max-width: 1279px)");
@@ -80,13 +87,18 @@ export default function Layout({ children }) {
           )}
         </div>
         <nav className="mainnav" aria-label="Main">
-          {links.map(([to, label, icon]) => (
-            // end: "/admin" is not also active on "/admin/users".
-            // title: a tooltip when the narrow sidebar shows icons only.
-            <NavLink key={to} to={to} end title={label}>
-              <Icon name={icon} />
-              <span className="nav-label">{label}</span>
-            </NavLink>
+          {groups.map(([group, links]) => (
+            <div key={group} className="nav-group" role="group" aria-label={group}>
+              <span className="nav-title" aria-hidden="true">{group}</span>
+              {links.map(([to, label, icon]) => (
+                // end: "/admin" is not also active on "/admin/users".
+                // title: a tooltip when the narrow sidebar shows icons only.
+                <NavLink key={to} to={to} end title={label}>
+                  <Icon name={icon} />
+                  <span className="nav-label">{label}</span>
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="me">

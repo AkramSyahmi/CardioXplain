@@ -140,7 +140,7 @@
 @media (min-width: 1440px) { :root { --card-gap: 20px; } }
 
 /* The signed-in desktop look, set by the dashboard and shared by every page after login (values measured on apple.com).
-   It is set on the page content only, so the sidebar, the login page and its quick-login box keep the values above. */
+   It is set on the page content only, so the login page and its quick-login box keep the values above. The sidebar sets its own greys in Layout.css. */
 @media (min-width: 1101px) {
   :root:has(.shell, .not-found) { --ground: #f5f5f7; --page-pad: 24px; --content: 1680px; } /* content never gets wider than this */
   .page > main, .not-found {

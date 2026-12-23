@@ -24,6 +24,8 @@
 .logo img { display: block; width: auto; height: 40px; }
 
 .mainnav { display: flex; gap: 4px; background: var(--tile); padding: 5px; border-radius: var(--pill); box-shadow: var(--shadow); }
+.nav-group { display: contents; } /* phones: one row of icons, no groups */
+.nav-title { display: none; }
 .mainnav a {
   display: flex;
   align-items: center;
@@ -91,6 +93,9 @@
     transition: grid-template-columns var(--move);
   }
   .topbar {
+    /* The page's greys (tokens.css), on a surface between the grey page and the white cards. */
+    --ink: #1d1d1f; --ink-2: #515154; --nav-text: #515154; --line: #e8e8ed;
+    --quiet: rgba(0, 0, 0, 0.045); /* hover and the profile area: always a little darker than the sidebar */
     position: sticky;
     top: 0;
     z-index: 5;
@@ -103,16 +108,22 @@
     align-items: stretch;
     justify-content: flex-start;
     gap: 28px;
-    background: var(--tile);
+    background: #fbfbfd;
   }
   .sidebar-head { display: flex; align-items: center; min-height: 30px; padding-left: 14px; transition: padding var(--move); } /* logo starts where the menu icons start */
   .logo { width: 159px; overflow: hidden; transition: width var(--move); } /* = logo image width at 30px tall */
   .logo img { height: 30px; max-width: none; transition: height var(--move); }
-  .mainnav { flex-direction: column; background: none; box-shadow: none; padding: 0; border-radius: 0; }
-  .mainnav a { min-height: var(--h-lg); padding: 0 14px; gap: 10px; overflow: hidden; transition: background-color var(--glide), color var(--glide), transform var(--glide); }
+  .mainnav { flex-direction: column; gap: 20px; background: none; box-shadow: none; padding: 0; border-radius: 0; }
+  .nav-group { position: relative; display: flex; flex-direction: column; gap: 2px; }
+  .nav-title { display: block; padding: 0 14px 6px; color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; line-height: 20px; white-space: nowrap; transition: opacity var(--glide) 0.08s; }
+  /* Icons only: a short line takes the place of the second group's name, so the icons do not move. */
+  .nav-group + .nav-group::before { content: ""; position: absolute; top: 9px; left: 14px; width: 20px; height: 1px; background: var(--line-button); opacity: 0; transition: opacity var(--glide); }
+  .mainnav a[aria-current="page"] { font-weight: 600; }
+  .mainnav a { min-height: var(--h-md); padding: 0 14px; gap: 12px; font-weight: 500; overflow: hidden; transition: background-color var(--glide), color var(--glide), transform var(--glide); }
+  .mainnav a:not([aria-current="page"]):hover { background: var(--quiet); }
   .mainnav a:active { transform: scale(0.98); }
   .mainnav a .icon, .signout .icon { flex: none; } /* icons never squeeze when the sidebar narrows */
-  .nav-label, .signout-label { transition: opacity var(--quick); }
+  .nav-label, .signout-label { transition: opacity var(--glide) 0.08s; } /* showing: the sidebar opens first, then the words */
   /* Hide/show arrow: a small round handle centred on the sidebar edge, level with the logo, so it moves with the edge
      and stays clear of the logo mark when the sidebar is narrow. */
   .sidebar-toggle {
@@ -126,20 +137,21 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    border: 1px solid var(--line-button);
+    border: 0;
     background: var(--tile);
     color: var(--ink-2);
-    transition: background-color var(--glide), color var(--glide), transform var(--glide);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.1); /* it floats over the edge */
+    transition: color var(--glide), box-shadow var(--glide), transform var(--glide);
   }
   .sidebar-toggle .icon { transition: rotate var(--move); }
   .shell-rail .sidebar-toggle .icon { rotate: 180deg; } /* the arrow turns with the edge */
   .sidebar-toggle::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; } /* 40px area to click */
-  .sidebar-toggle:hover:not(:disabled) { background: var(--panel); color: var(--ink); }
-  /* Who is signed in, above the Sign Out button, under a thin divider. */
-  .me { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px 0; }
-  .avatar { margin-left: 2px; }
-  .me-text { position: static; width: auto; height: auto; margin: 0; padding-left: 10px; clip: auto; align-self: center; white-space: normal; transition: opacity var(--quick); }
-  .me-name, .me-text small { display: block; width: 160px; } /* fixed, so the name does not wrap again while the sidebar narrows */
+  .sidebar-toggle:hover:not(:disabled) { background: var(--tile); color: var(--ink); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.16); }
+  /* Who is signed in and the Sign Out button, together on one soft surface. */
+  .me { margin-top: auto; padding: 12px 4px 4px; border-radius: 24px; background: var(--quiet); display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 6px 0; }
+  .avatar { --round: 36px; margin-left: 2px; background: #dbe5ff; color: var(--blue-dark); font-size: 0.85rem; font-weight: 700; }
+  .me-text { position: static; width: auto; height: auto; margin: 0; padding-left: 8px; clip: auto; align-self: center; white-space: normal; transition: opacity var(--glide) 0.08s; }
+  .me-name, .me-text small { display: block; width: 156px; } /* fixed, so the name does not wrap again while the sidebar narrows */
   /* Long names use two lines before they are cut; the full name is in the tooltip. */
   .me-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--text-label); font-weight: 600; line-height: 1.3; }
   .me-text small { font-size: var(--text-sm); }
@@ -148,23 +160,23 @@
     background: transparent; /* quiet, so the current page stays the strongest item in the sidebar */
     color: var(--ink-2);
     grid-column: 1 / -1;
-    width: 216px;
-    min-height: var(--h-lg);
-    padding: 0 0 0 14px; /* same row size, icon and label position as the menu */
+    width: 208px;
+    min-height: var(--h-compact);
+    padding: 0 0 0 10px; /* icon and label on the same lines as the menu */
     justify-content: flex-start;
-    gap: 10px;
+    gap: 12px;
     font-size: var(--text-label);
-    font-weight: 600;
+    font-weight: 500;
     overflow: hidden;
     transition: width var(--move), background-color var(--glide), color var(--glide), transform var(--glide);
   }
-  .signout:hover:not(:disabled) { background: #fdeef0; color: var(--error-ink); }
+  .signout:hover:not(:disabled) { background: var(--error-soft); color: var(--error-ink); }
 }
 
 /* Very short windows: the menu scrolls inside the sidebar, so Sign Out can always be reached. */
 @media (min-width: 1101px) and (max-height: 620px) {
   .mainnav { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 6px; margin: -6px; } /* padding: room for the focus ring */
-  .mainnav a, .me { flex: none; }
+  .nav-group, .me { flex: none; }
 }
 
 /* Icon-only sidebar: chosen with "Hide menu", and always on small laptops (1101-1279 px) so the page keeps its width.
@@ -174,9 +186,11 @@
   .shell-rail .sidebar-head { padding-left: 6.5px; }
   .shell-rail .logo { width: 35px; } /* the whole heart mark (first 207 of 637 px of the image) shows, centred in the 80 px rail */
   .shell-rail .logo img { height: 20px; }
-  .shell-rail .nav-label, .shell-rail .signout-label, .shell-rail .me-text { opacity: 0; }
+  .shell-rail :is(.nav-title, .nav-label, .signout-label, .me-text) { opacity: 0; transition: opacity 0.12s; } /* hiding: the words go first */
+  .shell-rail .nav-group + .nav-group::before { opacity: 1; }
+  .shell-rail .nav-title { overflow: hidden; }
   .shell-rail .me-text { padding-left: 0; }
-  .shell-rail .signout { width: 48px; }
+  .shell-rail .signout { width: 40px; }
 }
 @media (min-width: 1101px) and (prefers-reduced-motion: reduce) {
   .mainnav a:active, .topbar button:active:not(:disabled) { transform: none; }
