@@ -58,6 +58,7 @@ Used to update Chapter 3 and explain changes in Chapter 4.
 | 51 | 2026-12-23 | Small refinements to the desktop dashboard: no blank area in Today's plan, content stops at 1440px, better table column widths, darker small text, larger quick action titles and icons, and the same padding in every white card. | Easier to read, especially on large screens. The layout is unchanged. | Dashboard screenshot |
 | 52 | 2026-12-23 | Desktop dashboard spacing: side space grows with the window, tasks in Today's plan sit at their natural distance, and the navy risk panel is shorter with quieter factor numbers. | More fits on one screen and the risk score stands out more. The layout is unchanged. | Dashboard screenshot |
 | 53 | 2026-12-23 | Show All and Show Fewer in Today's plan now open and close smoothly on desktop (0.42 seconds). There is no movement for people who ask their device for less motion. | It is easier to see which tasks were added and the page does not jump. | None |
+| 54 | 2026-12-23 | The desktop dashboard is wider (up to 1680px, was 1440px). Today's plan is now as tall as its own tasks, so opening it no longer stretches the risk chart card. | Large screens are used better and there is no blank area inside the chart card. | Dashboard screenshot |
 
 ## Report fixes to do
 

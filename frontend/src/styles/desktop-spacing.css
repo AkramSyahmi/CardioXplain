@@ -53,7 +53,7 @@
      row 4  quick actions, one card each
    Everything is under .dash or main:has(.dash), so other pages keep their look. */
 @media (min-width: 1101px) {
-  :root:has(.dash) { --page-pad: clamp(24px, 2vw, 40px); --ground: #f5f5f7; --content: 1440px; } /* wider than this, table rows get hard to follow */
+  :root:has(.dash) { --page-pad: 24px; --ground: #f5f5f7; --content: 1680px; } /* wider than this, table rows get hard to follow */
   main:has(.dash) {
     --ink: #1d1d1f; --ink-2: #515154; --chart-label: #515154; /* 7:1 on the grey page */
     --on-dark-2: #c5ccd6;
@@ -85,7 +85,7 @@
   .dash:not(:has(.stat-main)) { margin-top: 28px; } /* loading or error: only the quick actions show */
   .dash:has(.stat-main) {
     grid-template-columns: repeat(2, calc((100% - var(--gutter)) * 7 / 24)) minmax(0, 1fr);
-    grid-template-rows: auto var(--gutter) auto 1fr;
+    grid-template-rows: auto var(--gutter) auto auto 1fr; /* the last one is empty: it takes the extra height of a long plan, so the trend card keeps its size */
   }
   /* The navy panel and the trend card each hold two parts, so their surface is drawn behind both. */
   .dash:has(.stat-main)::before, .dash:has(.stat-main)::after { content: ""; z-index: -1; border-radius: var(--r-xl); box-shadow: var(--card-shadow); }
@@ -154,8 +154,8 @@
   .dash:not(:has(.trend)) .stat-main ~ .stat { border-top: 0; padding-top: var(--inset); }
   .dash:not(:has(.trend)) .stat-main ~ .stat:last-child { grid-column-end: -1; }
 
-  /* Row 2, right: today's plan, as tall as the trend card. */
-  .dash > .today { grid-area: 3 / 3 / 5 / 4; margin-left: var(--gutter); }
+  /* Row 2, right: today's plan, as tall as its own tasks. */
+  .dash > .today { grid-area: 3 / 3 / 6 / 4; align-self: start; margin-left: var(--gutter); }
   .dash .today-tasks { gap: 0; }
   .dash .today-tasks li { border-top: 1px solid transparent; }
   .dash .today-tasks li:not(.folded) ~ li:not(.folded) { border-top-color: var(--line-card); } /* no line above the first task shown */
