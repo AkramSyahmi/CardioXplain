@@ -95,7 +95,7 @@ Styled after apple.com. The values were measured on apple.com/store on 2026-12-2
 | Quiet areas and buttons | `#f5f5f7`; `#e8e8ed` on hover | `--panel`, `--panel-hover` |
 | Dividers | 1px `#e8e8ed` | `--line` |
 | Page title | 3rem, with one line of 1.3rem text under it and no icon | |
-| Card title (`h2`) | 1.4rem, 1.5rem from 1440px ("In plain words" is always 1.5rem) | `--h2` |
+| Card title (`h2`) | 1.4rem, 1.5rem from 1440px ("In plain words" is always 27px) | `--h2` |
 | Small text | 0.9rem to 1rem | `--text-xs` to `--text-label` |
 | Hover and press | 0.3s; a press shrinks to 0.98. Off when the user asks for less motion | `--glide` |
 | Width | content stops at 1680px and is centred, with at least 24px on each side | `--content`, `--page-pad` |

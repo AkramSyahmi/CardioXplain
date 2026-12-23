@@ -84,7 +84,7 @@
   /* In plain words: the largest text on the page after the score */
   .result-wide .narrative { display: flex; flex-direction: column; }
   .result-wide .narrative .lead { max-width: 60ch; font-size: 1.25rem; font-weight: 500; line-height: 1.6; letter-spacing: -0.01em; text-wrap: pretty; }
-  .result-wide .narrative h2 { font-size: 1.5rem; } /* 24px on small desktops too, to stay above the large first sentence */
+  .result-wide .narrative h2 { font-size: 1.6875rem; } /* 27px: clearly above the large first sentence */
   .result-wide .story { max-width: 70ch; margin-bottom: 20px; font-size: 1.0625rem; font-weight: 500; line-height: 1.55; text-wrap: pretty; }
   .result-wide .story p { margin: 0; }
   .result-wide .story p + p { margin-top: 10px; }

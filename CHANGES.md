@@ -95,6 +95,7 @@ Used to update Chapter 3 and explain changes in Chapter 4.
 | 88 | 2026-12-24 | Desktop footer: small muted text, attribution and medical disclaimer above a thin line, name, tagline and country below it. | The footer now matches the finished pages and lines up with the cards | Chapter 4 (user interface) |
 | 89 | 2026-12-24 | Desktop sidebar: the logo grows to 105% on hover instead of fading. | The fade was too weak to notice | Chapter 4 (user interface) |
 | 90 | 2026-12-24 | Result page: the "In plain words" heading is 24px at every desktop width. | On smaller desktops it was almost the same size as the sentence under it | Chapter 4 (user interface) |
+| 91 | 2026-12-24 | Result page: the "In plain words" heading is 27px on desktop. | At 24px it was still close to the 22px sentence under it | Chapter 4 (user interface) |
 
 ## Report fixes to do
 
