@@ -48,7 +48,10 @@ export default function HistoryPage() {
               </button>
             )}
           </div>
-          <div className="history-side"><RiskTrend predictions={history.predictions} /></div>
+          <div className="history-side">
+            <RiskTrend predictions={history.predictions} note="The line only joins separate assessments. A score can also
+              change because you gave different answers or typical values were used, not only because your health changed." />
+          </div>
         </div>
       )}
     </>

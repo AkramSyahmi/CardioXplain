@@ -29,7 +29,7 @@ test("shows stats from history", async () => {
   expect(screen.getByRole("note")).toHaveTextContent(/please see a doctor or clinic/);
   const rows = within(screen.getByRole("table")).getAllByRole("row");
   expect(rows).toHaveLength(3); // header + 2
-  expect(within(rows[1]).getByRole("link", { name: "View" })).toHaveAttribute("href", "/result/9");
+  expect(within(rows[1]).getByRole("link", { name: /^View result of/ })).toHaveAttribute("href", "/result/9");
   expect(screen.getByRole("link", { name: /^New Assessment Check your heart risk/ })).toHaveAttribute("href", "/assessment");
   expect(screen.getByText(/not a medical diagnosis/)).toBeInTheDocument();
 });

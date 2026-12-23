@@ -35,8 +35,9 @@ function axisTicks({ lo, hi }) {
   return ticks;
 }
 
+// simulated: the values are a What-If scenario, not the user's own result.
 // riskPercent: the backend's whole percent (rounded down), so the total always matches the gauge.
-export default function ShapLedger({ shap, riskScore, riskPercent = percent(riskScore), estimated = [] }) {
+export default function ShapLedger({ shap, riskScore, riskPercent = percent(riskScore), estimated = [], simulated = false }) {
   const { baseline, rows, scale } = ledgerRows(shap, riskScore);
   const pos = (x) => ((x - scale.lo) / (scale.hi - scale.lo)) * 100;
   const axis = axisTicks(scale);
@@ -47,7 +48,7 @@ export default function ShapLedger({ shap, riskScore, riskPercent = percent(risk
     <div className="ledger">
       <p className="ledger-intro">
         The chart starts at the model baseline ({percent(baseline)}%), the average estimate for a sample of its training
-        data, not the public. Each factor then moves it up or down in percentage points (pts), to your {riskPercent}%.
+        data, not the public. Each factor then moves it up or down in percentage points (pts), to {simulated ? "the simulated" : "your"} {riskPercent}%.
       </p>
       <ol className="ledger-rows">
         {rows.map((row) => {
@@ -80,10 +81,10 @@ export default function ShapLedger({ shap, riskScore, riskPercent = percent(risk
         })}
         <li className="ledger-row ledger-total">
           <span className="ledger-icon"><Icon name="heart" /></span>
-          <span className="ledger-name">Your estimate<small>baseline + all pushes</small></span>
+          <span className="ledger-name">{simulated ? "Simulated estimate" : "Your estimate"}<small>baseline + all pushes</small></span>
           <span className="ledger-bar" aria-hidden="true">
             {start}
-            <span className="ledger-you" style={{ left: `${pos(riskScore)}%` }} />
+            <span className="ledger-you" data-label={simulated ? "What if" : "You"} style={{ left: `${pos(riskScore)}%` }} />
           </span>
           <span className="ledger-effect">{riskPercent}%</span>
         </li>

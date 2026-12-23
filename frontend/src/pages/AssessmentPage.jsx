@@ -5,7 +5,7 @@ import { apiRequest } from "../api.js";
 import FieldError from "../components/FieldError.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import Icon from "../components/Icon.jsx";
-import { estimatedNames, formatDate } from "../format.js";
+import { described, estimatedNames, formatDate } from "../format.js";
 
 const NUMBER_FIELDS = ["age", "height", "weight", "ap_hi", "ap_lo", "cholesterol", "gluc",
   "cigarettes_per_day", "drinks_per_week", "activity_minutes"];
@@ -26,12 +26,6 @@ function bmiOf(form) {
   const height = Number(form.height) / 100;
   const weight = Number(form.weight);
   return height > 0 && weight > 0 ? (weight / (height * height)).toFixed(2) : null;
-}
-
-/** Links a box to its error and help text for screen readers. */
-function described(fields, name, ...helpIds) {
-  return { "aria-invalid": Boolean(fields[name]),
-    "aria-describedby": [fields[name] && `${name}-error`, ...helpIds].filter(Boolean).join(" ") || undefined };
 }
 
 /** help: text under this box. helpId: a text shared with the box beside it. */

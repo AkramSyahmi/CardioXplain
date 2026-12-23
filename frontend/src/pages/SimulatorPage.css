@@ -6,7 +6,15 @@
 .sim-result > h2 { margin: 0; }
 .card.compare { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
 .compare-side { display: grid; justify-items: center; gap: 4px; min-width: 0; }
-.compare-caption { margin: 0; font-weight: 700; }
+.compare-caption { margin: 0 0 8px; font-size: var(--text-label); font-weight: 700; }
+.compare > .fixed-values, .compare > .help { grid-column: 1 / -1; justify-self: center; justify-content: center; margin: 0; text-align: center; }
+.compare > .help { max-width: 76ch; }
+.sim-result > h2:focus { outline: none; } /* focused by the page, not reachable with Tab */
+.sim-form .help.changed { color: var(--blue); font-weight: 600; }
+.sim-form .segmented + .help { margin-top: 0; }
+.sim-result > [role="status"]:empty { margin-top: calc(-1 * var(--card-gap)); } /* no double gap while there is no message */
+.outdated { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 16px; border-radius: var(--r-md); background: var(--warning-soft); font-weight: 600; }
+.outdated .icon { flex: none; }
 .compare-arrow { --round: 52px; background: var(--ink); color: #fff; }
 .delta { grid-column: 1 / -1; justify-self: center; margin: 8px 0 0; padding: 10px 18px; border-radius: var(--pill); background: var(--tile); font-weight: 700; text-align: center; }
 .delta-down { background: var(--change-lower-soft); color: var(--change-lower-ink); }
@@ -15,7 +23,7 @@
 @media (min-width: 1101px) {
   .sim-explain { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } /* explanation text beside the factors chart */
 }
-.plan-button { justify-self: start; min-height: var(--h-xl); padding: 0 28px; margin-top: 18px; }
+.plan-button { justify-self: start; min-height: var(--h-xl); padding: 0 22px; margin-top: 18px; }
 
 @media (max-width: 1100px) {
   .sim-form { grid-template-columns: minmax(0, 1fr); }

@@ -16,11 +16,18 @@ test("history lists all past results newest first", async () => {
   const rows = within(await screen.findByRole("table")).getAllByRole("row");
   expect(rows).toHaveLength(8); // header + all 7, not just 5
   expect(within(rows[1]).getByText("50%")).toBeInTheDocument();
-  expect(within(rows[1]).getByRole("link", { name: "View" })).toHaveAttribute("href", "/result/20");
-  expect(within(rows[7]).getByRole("link", { name: "View" })).toHaveAttribute("href", "/result/14");
+  expect(within(rows[1]).getByRole("link", { name: "View result of 12 Jun 2026, 08:48" })).toHaveAttribute("href", "/result/20");
+  expect(within(rows[7]).getByRole("link", { name: /^View/ })).toHaveAttribute("href", "/result/14");
   expect(screen.queryByRole("button", { name: /delete|edit/i })).not.toBeInTheDocument();
   expect(screen.queryByRole("columnheader", { name: "#" })).not.toBeInTheDocument(); // database id means nothing to users
   expect(screen.getByRole("heading", { name: "Your risk over time" })).toBeInTheDocument();
+});
+
+test("a failed load shows the error, not an empty history", async () => {
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [500, { error: "Something went wrong." }] });
+  renderApp("/history");
+  expect(await screen.findByText("Something went wrong.")).toBeInTheDocument();
+  expect(screen.queryByText(/No prediction history/)).not.toBeInTheDocument();
 });
 
 test("history shows empty message", async () => {

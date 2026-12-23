@@ -10,10 +10,10 @@ export default function HistoryTable({ predictions }) {
     <table className="history-table">
       <thead>
         <tr>
-          <th>Date</th>
-          <th>Risk score</th>
-          <th>Category</th>
-          <th>Details</th>
+          <th scope="col">Date</th>
+          <th scope="col">Risk score</th>
+          <th scope="col">Category</th>
+          <th scope="col">Details</th>
         </tr>
       </thead>
       <tbody>
@@ -23,7 +23,9 @@ export default function HistoryTable({ predictions }) {
             <td>{p.risk_percent}%</td>
             <td><span className={`chip ${categoryClass(p.risk_category)}`}>{p.risk_category}</span></td>
             <td>
-              <Link to={`/result/${p.prediction_id}`}>View</Link>
+              <Link to={`/result/${p.prediction_id}`}>
+                View <span className="visually-hidden">result of {formatDateTime(p.prediction_date)}</span>
+              </Link>
             </td>
           </tr>
         ))}

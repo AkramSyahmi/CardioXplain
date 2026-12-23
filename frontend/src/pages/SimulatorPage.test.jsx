@@ -25,9 +25,9 @@ test("simulator prefills from latest assessment", async () => {
   renderApp("/simulator");
   expect(await screen.findByLabelText("Weight (kg)")).toHaveValue(92);
   expect(screen.getByLabelText("Cigarettes per day")).toHaveValue(20);
-  expect(screen.getByLabelText("Moderate exercise (minutes per week)")).toHaveValue(60);
+  expect(screen.getByLabelText("Moderate exercise (min/week)")).toHaveValue(60);
   expect(screen.getByText(/Blood pressure: 140\/90/)).toBeInTheDocument();
-  expect(screen.getByText("These stay fixed in the simulator.")).toBeInTheDocument();
+  expect(screen.getByText("From your assessment. The simulator does not change these.")).toBeInTheDocument();
 });
 
 test("simulator marks values the user did not know as estimated", async () => {
@@ -53,17 +53,52 @@ test("simulator without assessment shows message", async () => {
 test("simulator sends only changed fields and shows before and after", async () => {
   const fetchMock = api({ "POST /simulation": [200, SIMULATION] });
   renderApp("/simulator");
-  const minutes = await screen.findByLabelText("Moderate exercise (minutes per week)");
+  const minutes = await screen.findByLabelText("Moderate exercise (min/week)");
   await userEvent.clear(minutes);
   await userEvent.type(minutes, "200");
   await userEvent.click(screen.getByRole("button", { name: "Simulate" }));
-  expect(await screen.findByText("Before: 87% (High)")).toBeInTheDocument();
-  expect(screen.getByText("After: 82% (High)")).toBeInTheDocument();
-  expect(screen.getByText("Your estimated risk would be 4.6 percentage points lower.")).toBeInTheDocument();
+  expect(await screen.findByRole("img", { name: "Risk gauge: 87 percent, High risk" })).toBeInTheDocument();
+  expect(screen.getByRole("img", { name: "Risk gauge: 82 percent, High risk" })).toBeInTheDocument();
+  expect(screen.getByText("The model's estimate is 4.6 percentage points lower in this scenario.")).toBeInTheDocument();
+  expect(screen.getByText(/percentages are rounded down/)).toBeInTheDocument(); // 87 - 82 looks like 5
+  expect(screen.getByText("Moderate exercise (min/week): 60 to 200")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Simulation result" })).toHaveFocus();
   expect(screen.getByText(SIMULATION.narrative.text)).toBeInTheDocument();
   expect(screen.getByRole("table", { name: "Factor contributions" })).toBeInTheDocument();
   const sent = JSON.parse(fetchMock.mock.calls.find(([url, o]) => url === "/api/simulation" && o.method === "POST")[1].body);
   expect(sent).toEqual({ activity_minutes: 200 });
+});
+
+test("a result is marked as outdated until its own values are back or simulated again", async () => {
+  api({ "POST /simulation": [200, SIMULATION] });
+  renderApp("/simulator");
+  const weight = await screen.findByLabelText("Weight (kg)");
+  expect(weight).toHaveAccessibleDescription("Same as your assessment");
+  await userEvent.clear(weight);
+  expect(weight).toHaveAccessibleDescription("Empty: 92 will be used");
+  await userEvent.type(weight, "85");
+  expect(weight).toHaveAccessibleDescription("Changed from 92");
+  await userEvent.click(screen.getByRole("button", { name: "Simulate" }));
+  await screen.findByText("Weight (kg): 92 to 85");
+  expect(screen.queryByText(/You changed the values/)).not.toBeInTheDocument();
+  await userEvent.type(weight, "{Backspace}4");
+  expect(screen.getByText(/You changed the values after this simulation/)).toBeInTheDocument();
+  await userEvent.type(weight, "{Backspace}5");
+  expect(screen.queryByText(/You changed the values/)).not.toBeInTheDocument();
+});
+
+test("a rejected value is linked to its box", async () => {
+  api({ "POST /simulation": [400, { error: "Please correct the highlighted fields.", fields: { weight: "Weight must be between 30 and 200 kg." } }] });
+  renderApp("/simulator");
+  const weight = await screen.findByLabelText("Weight (kg)");
+  await userEvent.clear(weight);
+  await userEvent.type(weight, "5");
+  await userEvent.click(screen.getByRole("button", { name: "Simulate" }));
+  await screen.findByText("Please correct the highlighted fields.");
+  expect(weight).toBeInvalid();
+  expect(weight).toHaveAccessibleDescription(/Weight must be between 30 and 200 kg/);
+  expect(weight).toHaveValue(5);
+  expect(screen.queryByRole("heading", { name: "Simulation result" })).not.toBeInTheDocument();
 });
 
 test("simulator asks for a change before simulating", async () => {
@@ -77,7 +112,7 @@ test("simulator asks for a change before simulating", async () => {
 test("simulator passes values to health plan", async () => {
   api({ "POST /simulation": [200, SIMULATION], "GET /action-plan": [404, { error: "No health action plan yet." }] });
   renderApp("/simulator");
-  const minutes = await screen.findByLabelText("Moderate exercise (minutes per week)");
+  const minutes = await screen.findByLabelText("Moderate exercise (min/week)");
   await userEvent.clear(minutes);
   await userEvent.type(minutes, "200");
   await userEvent.click(screen.getByRole("button", { name: "Simulate" }));
@@ -93,7 +128,7 @@ test("simulator shows Yes/No for an old assessment without amounts", async () =>
   expect(await screen.findByRole("radio", { name: "Smoking: Yes" })).toBeChecked();
   await userEvent.click(screen.getByRole("radio", { name: "Physical activity: Yes" }));
   await userEvent.click(screen.getByRole("button", { name: "Simulate" }));
-  await screen.findByText("Before: 87% (High)");
+  expect(await screen.findByText("Physical activity: No to Yes")).toBeInTheDocument();
   const sent = JSON.parse(fetchMock.mock.calls.find(([url, o]) => url === "/api/simulation" && o.method === "POST")[1].body);
   expect(sent).toEqual({ active: 1 });
 });

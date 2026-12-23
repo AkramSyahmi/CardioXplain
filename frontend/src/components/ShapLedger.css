@@ -33,7 +33,8 @@
   background: var(--ink);
 }
 .ledger-you::after {
-  content: "You";
+  content: attr(data-label);
+  white-space: nowrap;
   position: absolute;
   top: -24px;
   left: 50%;

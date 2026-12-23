@@ -129,8 +129,10 @@ Not design-system work. Fix each one with its page.
 |---|---|---|
 | New Assessment | Text says the model uses only Yes/No for lifestyle, but cigarettes per day do change the score (CHANGES.md #29). Corrected on the Result page | High |
 | Dashboard, My History | The list of results does not say which ones used estimated values. `GET /history` needs to return `estimated_fields` | Medium |
-| Simulator, User Management | Error text is not linked to its field for screen readers (`aria-invalid`, `aria-describedby`) | Medium |
-| Simulator, User Management | A failed submit shows a yellow (warning) box, not an error style | Medium |
+| Dashboard, My History | Smokers' results saved before the smoking adjustment (CHANGES.md #29) keep their old scores, up to 4.8 points lower than today's calculation, so the trend mixes two versions | Medium |
+| Simulator | There is no button to reset the boxes to the assessment's values | Low |
+| User Management | Error text is not linked to its field for screen readers (`aria-invalid`, `aria-describedby`) | Medium |
+| User Management | A failed submit shows a yellow (warning) box, not an error style | Medium |
 | Backend | The prompt for the written explanation still tells the LLM that the model uses only Yes/No for lifestyle (`risk_narrative` in `llm_service.py`) | High |
 | Result | Right after a new prediction the header has no date, because `POST /predict` does not return `prediction_date`. It shows after a refresh | Low |
 | Result on phones | The "You" label can cover part of the total beside it | Medium |

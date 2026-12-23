@@ -103,6 +103,12 @@ export function estimatedNames(fields) {
   return names.join(", ").replace(/, ([^,]*)$/, " and $1");
 }
 
+/** Links a form box to its error and help text for screen readers. */
+export function described(fields, name, ...helpIds) {
+  return { "aria-invalid": Boolean(fields[name]),
+    "aria-describedby": [fields[name] && `${name}-error`, ...helpIds].filter(Boolean).join(" ") || undefined };
+}
+
 /** BMI group in plain words (WHO adult cut-offs: 18.5, 25, 30). */
 export function bmiRange(bmi) {
   if (bmi < 18.5) return "underweight";

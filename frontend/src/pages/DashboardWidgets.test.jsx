@@ -18,9 +18,9 @@ test("risk trend chart shows every assessment in date order and the change", asy
   const chart = await screen.findByRole("img", { name: /Risk over time: 31% on 1 May 2026, 66% on 12 Jun 2026/ });
   expect(chart).toBeInTheDocument();
   const card = screen.getByRole("region", { name: "Your risk over time" });
-  expect(within(card).getByText("Same as highest")).toBeInTheDocument();
-  await userEvent.click(within(card).getByRole("button", { name: "First" }));
   expect(within(card).getByText("35 pts above first")).toBeInTheDocument();
+  await userEvent.click(within(card).getByRole("button", { name: "Highest" }));
+  expect(within(card).getByText("Same as highest")).toBeInTheDocument();
   // Every assessment is dated on the axis, and the bands carry the system's own thresholds (40 and 70).
   expect(within(card).getByText(/^1 May/)).toBeInTheDocument();
   expect(within(card).getByText(/^12 Jun/)).toBeInTheDocument();

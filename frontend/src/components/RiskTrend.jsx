@@ -25,15 +25,15 @@ export function pickLabels(percents, x) {
   return picked;
 }
 
-/** The latest result against the highest or the first one. Green only when it is really lower. */
+/** The latest result against the first or the highest one. It can never be above the highest, so that is never green. */
 function Compare({ percents }) {
-  const [base, setBase] = useState("highest");
+  const [base, setBase] = useState("first");
   const difference = percents.at(-1) - (base === "highest" ? Math.max(...percents) : percents[0]);
   return (
     <div className="trend-compare">
-      <span className={difference < 0 ? "chip trend-down" : "chip"} role="status">{pointsVersus(difference, base)}</span>
+      <span className={base === "first" && difference < 0 ? "chip trend-down" : "chip"} role="status">{pointsVersus(difference, base)}</span>
       <div className="trend-toggle" role="group" aria-label="Compare the latest result with">
-        {[["highest", "Highest"], ["first", "First"]].map(([key, name]) => (
+        {[["first", "First"], ["highest", "Highest"]].map(([key, name]) => (
           <button key={key} type="button" aria-pressed={base === key} onClick={() => setBase(key)}>{name}</button>
         ))}
       </div>
@@ -41,7 +41,8 @@ function Compare({ percents }) {
   );
 }
 
-export default function RiskTrend({ predictions }) {
+/** note: one more line under a chart with two or more results. */
+export default function RiskTrend({ predictions, note }) {
   const points = [...predictions].reverse(); // oldest first
   const box = useRef(null);
   const [boxWidth, setBoxWidth] = useState(640);
@@ -156,6 +157,7 @@ export default function RiskTrend({ predictions }) {
           {width > boxWidth && " Scroll it sideways for older ones."}
         </p>
       )}
+      {points.length > 1 && note && <p className="help trend-hint">{note}</p>}
     </section>
   );
 }
