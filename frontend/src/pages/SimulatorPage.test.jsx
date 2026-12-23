@@ -160,6 +160,19 @@ describe("desktop", () => {
     expect(screen.queryByRole("heading", { name: "Simulation result" })).not.toBeInTheDocument();
   });
 
+  test("an unchanged estimate says so, and general health advice has its own paragraph", async () => {
+    api({ "POST /simulation": [200, { ...SIMULATION, simulated: { ...SIMULATION.simulated, risk_score: 0.87, risk_percent: 87 }, change_percent_points: 0,
+      narrative: { text: "The estimate stays the same. The exercise change had no effect. Separately from this estimate, exercise is good for you. "
+        + "This is a simulation, not a guarantee. Please talk to a healthcare professional.", source: "llm" } }] });
+    renderApp("/simulator");
+    fireEvent.change(await screen.findByRole("slider", { name: /^Moderate exercise/ }), { target: { value: "100" } });
+    fireEvent.click(screen.getByRole("button", { name: "Simulate" }));
+    expect(await screen.findByText("0.0")).toBeInTheDocument();
+    expect(screen.getByText("The model's estimate stays the same in this scenario.")).toBeInTheDocument();
+    expect(screen.getByText("The exercise change had no effect.")).toBeInTheDocument();
+    expect(screen.getByText(/^Separately from this estimate/)).toBeInTheDocument();
+  });
+
   test("the real value is sent even while the number is still counting", async () => {
     const fetchMock = api({ "POST /simulation": [200, SIMULATION] });
     renderApp("/simulator");

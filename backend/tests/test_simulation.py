@@ -106,3 +106,56 @@ def test_simulation_saves_nothing_new(client, user_headers, assessed):
 
 def test_simulation_admin_is_forbidden(client, admin_headers):
     assert client.get("/api/simulation", headers=admin_headers).status_code == 403
+
+
+@pytest.fixture
+def assessed_amounts(client, user_headers, fake_llm, valid_input):
+    body = {k: v for k, v in valid_input.items() if k not in ("smoke", "alco", "active")}
+    body.update(cigarettes_per_day=50, drinks_per_week=3, activity_minutes=60)
+    assert client.post("/api/predict", json=body, headers=user_headers).status_code == 201
+
+
+@pytest.mark.parametrize("change, reason", [
+    ({"activity_minutes": 140}, "both amounts are below that"),
+    ({"drinks_per_week": 1}, "whether you drink or not"),
+    ({"cigarettes_per_day": 40}, "40 or more cigarettes a day count the same"),
+])
+def test_explanation_says_when_the_model_ignores_a_change(client, user_headers, assessed_amounts, fake_llm, change, reason):
+    body = simulate(client, user_headers, change).get_json()
+    assert body["change_percent_points"] == 0  # the sentence must be true for the real model
+    prompt = fake_llm.calls[-1]["messages"][-1]["content"]
+    assert "had no effect on the estimate" in prompt and reason in prompt and "stays the same" in prompt
+    fake_llm.fail = True
+    assert reason in simulate(client, user_headers, change).get_json()["narrative"]["text"]
+
+
+def test_explanation_says_when_a_yes_no_value_switches(client, user_headers, assessed_amounts, fake_llm):
+    simulate(client, user_headers, {"activity_minutes": 150, "drinks_per_week": 0})
+    prompt = fake_llm.calls[-1]["messages"][-1]["content"]
+    assert "Exercise now reaches the 150 minutes" in prompt and "from Yes to No" in prompt
+    assert "had no effect on the estimate" not in prompt
+    assert "which change mattered most" in prompt
+    assert "Physical activity: No -> Yes" not in prompt  # the minutes already say it
+
+
+def test_a_used_change_without_a_difference_is_explained(app, fake_llm):
+    from app.services.llm_service import simulation_narrative
+    same = {"risk_score": 0.8, "risk_category": "High"}
+    with app.app_context():
+        simulation_narrative(same, same, {"alco": (1, 0), "drinks_per_week": (3, 0)}, 0.0)
+    assert "made no difference to the estimate" in fake_llm.calls[-1]["messages"][-1]["content"]
+
+
+def test_explanation_gets_the_exact_difference(client, user_headers, assessed_amounts, fake_llm):
+    body = simulate(client, user_headers, {"cigarettes_per_day": 0}).get_json()
+    prompt = fake_llm.calls[-1]["messages"][-1]["content"]
+    assert f"{abs(body['change_percent_points'])} percentage points lower" in prompt
+
+
+def test_a_tiny_difference_is_not_called_the_same(app, fake_llm):
+    from app.services.llm_service import simulation_narrative
+    fake_llm.fail = True
+    with app.app_context():
+        text, _ = simulation_narrative({"risk_score": 0.7001, "risk_category": "High"},
+                                       {"risk_score": 0.6999, "risk_category": "Moderate"}, {"weight": (82, 81.9)}, 0.0)
+    assert "less than 0.1 percentage points" in text and "stays the same" not in text

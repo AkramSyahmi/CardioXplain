@@ -160,7 +160,10 @@ def risk_narrative(risk_score, category, top, estimated=(), values=None):
 def _describe_changes(changes):
     from ml.features import FEATURE_LABELS
     lines = []
+    amounts = {"smoke": "cigarettes_per_day", "alco": "drinks_per_week", "active": "activity_minutes"}
     for name, (before, after) in changes.items():
+        if amounts.get(name) in changes:
+            continue  # one change, not two: the amount says it
         if name in ("smoke", "alco", "active"):
             before, after = YES_NO[before], YES_NO[after]
         else:  # show 92.0 as 92; an amount missing in an old record shows as "not recorded"
@@ -170,26 +173,81 @@ def _describe_changes(changes):
     return "\n".join(lines)
 
 
-def simulation_narrative(original, simulated, changes):
+def _model_effects(changes):
+    """What the model does with each change: (used, ignored), as sentences (UC-500).
+
+    Exercise and alcohol are Yes/No for the model (CHANGES.md #24), so many changed amounts cannot move the
+    estimate. When an amount does switch its Yes/No value, that field is in changes too.
+    """
+    from app.services.ml_service import MAX_CIGARETTES
+    used, ignored = [], []
+    if "active" in changes:
+        reached = "now reaches" if changes["active"][1] else "no longer reaches"
+        used.append(f"Exercise {reached} the 150 minutes a week that the model checks for.")
+    elif "activity_minutes" in changes:
+        side = "at or above" if changes["activity_minutes"][1] >= 150 else "below"
+        ignored.append("The exercise change had no effect on the estimate, because the model only checks whether you "
+                       f"reach 150 minutes a week, and both amounts are {side} that.")
+    if "alco" in changes:
+        used.append("The model only checks whether you drink alcohol or not, and this changed from "
+                    f"{YES_NO[changes['alco'][0]]} to {YES_NO[changes['alco'][1]]}.")
+    elif "drinks_per_week" in changes:
+        ignored.append("The alcohol change had no effect on the estimate, because the model only checks whether you "
+                       "drink or not, not how much.")
+    cigarettes = changes.get("cigarettes_per_day")
+    if cigarettes and cigarettes[0] is not None and min(cigarettes) >= MAX_CIGARETTES:
+        ignored.append(f"The smoking change had no effect on the estimate, because {MAX_CIGARETTES} or more cigarettes "
+                       "a day count the same.")
+    elif cigarettes or "smoke" in changes:
+        used.append("The smoking change was used in the estimate.")
+    if "weight" in changes:
+        used.append("The weight change was used in the estimate, also through BMI.")
+    return used, ignored
+
+
+def simulation_narrative(original, simulated, changes, points):
     """Explain how a What-If lifestyle change affects the predicted risk (UC-500 step 9).
 
-    original/simulated: {"risk_score", "risk_category"}; changes: {field: (before, after)}.
-    Returns (text, source).
+    original/simulated: {"risk_score", "risk_category"}; changes: {field: (before, after)};
+    points: the exact difference in percentage points, as shown on the page. Returns (text, source).
     """
     before = f"{original['risk_category']} ({_percent(original['risk_score'])}%)"
     after = f"{simulated['risk_category']} ({_percent(simulated['risk_score'])}%)"
-    system = ("You are a health assistant that explains how lifestyle changes may affect a "
-              "cardiovascular disease risk estimate, for a general audience. " + SAFETY_RULES)
+    if points:
+        difference = f"The model's estimate is {abs(points)} percentage points {'lower' if points < 0 else 'higher'}."
+    elif original["risk_score"] == simulated["risk_score"]:
+        difference = "The model's estimate stays the same."
+    else:
+        difference = "The model's estimate changes by less than 0.1 percentage points."
+    used, ignored = _model_effects(changes)
+    if used and original["risk_score"] == simulated["risk_score"]:
+        ignored.append("The model did check the other changes, but for these values they made no difference to the estimate."
+                       if ignored else "The model did check this, but for these values it made no difference to the estimate.")
+    system = ("You are a health assistant that explains what a risk model did in a what-if simulation, "
+              "for a general audience. " + SAFETY_RULES)
     prompt = (
         f"Risk before the change: {before}\n"
         f"Risk after the simulated change: {after}\n"
+        f"Exact difference: {difference} The two percentages above are rounded down, so they can look equal or "
+        "further apart. The exact difference is the correct one.\n"
         f"Lifestyle changes simulated:\n{_describe_changes(changes)}\n"
-        "Write one short paragraph (about 60-100 words) in simple language explaining how these "
-        "changes affect the estimated risk. Make clear this is a simulation, not a guarantee, "
-        "and recommend the user consult a healthcare professional."
+        "What the model did with them:\n" + "\n".join(f"- {line}" for line in used + ignored) + "\n"
+        "Write 60-110 words of plain text in simple language, in this order:\n"
+        "1. One sentence with the result, using the exact difference. Name the risk category once if it did not change.\n"
+        "2. What the model did with each change, using only the facts above. If a change had no effect, say so and "
+        "say why. "
+        + ("Do not say or guess which change mattered most, because that was not measured. " if len(used) > 1 else "")
+        + "Do not give medical reasons for the difference.\n"
+        "3. One sentence that starts with \"Separately from this estimate,\" about the general health value of the "
+        "healthy habits involved. Never say this benefit is part of the simulated result, and never praise a change "
+        "to a less healthy habit.\n"
+        "4. Say that this is a simulation, not a guarantee.\n"
+        "5. Recommend talking to a healthcare professional.\n"
+        "If a healthier change made the estimate higher, or a less healthy one made it lower, say this is a pattern in "
+        "the model's data and not health advice. Do not mention any time period for the risk."
     )
-    fallback = (f"Your simulated risk is {after}, compared with {before} before the change. "
-                "This is a simulation only. " + DISCLAIMER)
+    fallback = (f"Your simulated risk is {after}, compared with {before} before the change. {difference} "
+                + "".join(f"{line} " for line in ignored) + "This is a simulation only. " + DISCLAIMER)
     try:
         text = chat(system, [{"role": "user", "content": prompt}])
     except LLMUnavailable:

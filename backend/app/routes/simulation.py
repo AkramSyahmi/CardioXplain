@@ -66,11 +66,12 @@ def simulate():
         simulated["shap"], simulated["shap_error"] = None, SHAP_ERROR
     changed = {name: (original_inputs[name], values[name])
                for name in CHANGEABLE if values[name] != original_inputs[name]}
-    narrative, source = simulation_narrative(original, simulated, changed)
+    points = round((simulated_score - original_score) * 100, 1)
+    narrative, source = simulation_narrative(original, simulated, changed, points)
 
     # Nothing is stored except the log (UC-500 post-condition).
     log_event("SIMULATE", f"prediction_id={prediction.prediction_id}", user_id=g.user.user_id)
     db.session.commit()
     return jsonify(original=original, simulated=simulated,
-                   change_percent_points=round((simulated_score - original_score) * 100, 1),
+                   change_percent_points=points,
                    narrative={"text": narrative, "source": source}, disclaimer=DISCLAIMER)

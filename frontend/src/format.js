@@ -136,7 +136,12 @@ export function groupNarrative(text) {
   const advice = sentences.slice(end);
   if (!factors.length || !advice.length) return null;
   const paragraphs = [];
-  for (let i = 0; i < factors.length; i += 2) paragraphs.push(factors.slice(i, i + 2).join(" "));
+  let count = 2;
+  for (const sentence of factors) {
+    // Two sentences each. In the simulator, general health advice never shares one with what the model did.
+    if (count === 2 || sentence.startsWith("Separately")) { paragraphs.push(sentence); count = 1; }
+    else { paragraphs[paragraphs.length - 1] += ` ${sentence}`; count = 2; }
+  }
   const groups = { opening, factors: paragraphs, advice: advice.join(" ") };
   // A bold phrase cut in two would show its stars.
   const cut = [opening, ...paragraphs, groups.advice].some((part) => (part.match(/\*/g) ?? []).length % 2 || part.split("**").length % 2 === 0);

@@ -51,21 +51,21 @@ function changesFrom(form, inputs) {
     .map((name) => [name, Number(form[name])]));
 }
 
-function changeSentence(points) {
-  if (points === 0) return "The model's estimate stays the same in this scenario.";
+function changeSentence(points, same = true) {
+  if (points === 0) return `The model's estimate ${same ? "stays the same" : "changes by less than 0.1 percentage points"} in this scenario.`;
   return `The model's estimate is ${Math.abs(points)} percentage points ${points < 0 ? "lower" : "higher"} in this scenario.`;
 }
 
 /** Desktop: the API's exact difference as a large number. It counts on the same sweep as the gauge and ends on that value. */
-function Difference({ points }) {
+function Difference({ points, same }) {
   const number = useRef(null);
   const done = useMovingNumber(number, 0, 100) / 100;
   const shown = Math.abs(done === 1 ? points : points * done).toFixed(1);
   return (
     <p className={`risk-diff ${points < 0 ? "is-lower" : points > 0 ? "is-higher" : ""}`}>
-      <span className="visually-hidden">{changeSentence(points)}</span>
+      <span className="visually-hidden">{changeSentence(points, same)}</span>
       <strong ref={number} aria-hidden="true">{shown === "0.0" ? "" : points < 0 ? "−" : "+"}{shown}</strong>
-      <span aria-hidden="true">percentage points<small>{points === 0 ? "The model's estimate stays the same" : `${points < 0 ? "Lower" : "Higher"} model estimate`} in this scenario</small></span>
+      <span aria-hidden="true">percentage points<small>{points === 0 ? (same ? "The model's estimate stays the same" : "The model's estimate changes by less than 0.1") : `${points < 0 ? "Lower" : "Higher"} model estimate`} in this scenario</small></span>
     </p>
   );
 }
@@ -357,7 +357,7 @@ export default function SimulatorPage() {
               <RiskGauge percent={simulation.simulated.risk_percent} category={simulation.simulated.risk_category} size="small"
                 {...(desktop && { size: "large", detailed: true, from: simulation.original.risk_percent })} />
             </div>
-            {desktop ? <><Difference points={points} /><ChangedValues inputs={inputs} changes={sentChanges} /></> : <>
+            {desktop ? <><Difference points={points} same={simulation.original.risk_score === simulation.simulated.risk_score} /><ChangedValues inputs={inputs} changes={sentChanges} /></> : <>
             <p className={`delta ${points < 0 ? "delta-down" : points > 0 ? "delta-up" : ""}`}>{changeSentence(points)}</p>
             <ul className="fixed-values" aria-label="Values changed in this scenario">
               {Object.entries(sentChanges).map(([name, value]) => (
