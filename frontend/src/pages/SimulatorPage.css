@@ -40,12 +40,12 @@
   /* Fixed values: one row of six facts */
   .sim-fixed { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: 16px 24px; margin: 0; }
   .sim-fixed dt { color: var(--ink-2); font-size: var(--text-md); font-weight: 500; }
-  .sim-fixed dd { margin: 4px 0 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+  .sim-fixed dd { margin: 4px 0 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .sim-fixed .est { display: block; margin-top: 2px; font-size: var(--text-md); letter-spacing: 0; }
 
   /* Sliders */
   .sim-key { display: flex; align-items: center; gap: 8px; }
-  .sim-key i { flex: none; width: 3px; height: 16px; border-radius: 2px; background: var(--ink); }
+  .sim-key i { flex: none; width: 4px; height: 18px; border-radius: 2px; background: var(--ink); }
   .sim-sliders { --field-line: #8f949b; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 64px; }
   .sim-sliders .field { margin: 0; padding: 20px 0; border-top: 1px solid var(--line); }
   .sim-controls .sim-note { max-width: none; margin: 0; padding-top: 20px; border-top: 1px solid var(--line); }
@@ -56,8 +56,10 @@
   .sim-actions p { flex: 1; margin: 0; font-size: 1.05rem; font-weight: 600; }
   .sim-actions button { min-height: 60px; padding: 0 32px; font-size: 1.1rem; }
   .sim-actions button[type="submit"] { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: 240px; font-size: 1.15rem; }
+  /* Working: the button keeps its size and colour, the word fades over and a thin ring turns beside it. */
   .sim-actions button[type="submit"]:disabled { opacity: 1; background: var(--blue-dark); cursor: progress; }
-  .sim-actions button[type="submit"]:disabled::before { content: ""; width: 18px; height: 18px; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; border-radius: 50%; animation: form-spin 0.9s linear infinite; }
+  .sim-actions button[type="submit"]:disabled span { animation: sim-word 0.3s ease-out; }
+  .sim-actions button[type="submit"]:disabled::before { content: ""; width: 20px; height: 20px; border-radius: 50%; background: conic-gradient(transparent 10%, #fff); mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); animation: form-spin 0.9s linear infinite, sim-word 0.3s ease-out; }
 
   /* Result */
   .sim-wide > [role="status"]:empty { position: absolute; } /* still announced, but takes no row */
@@ -75,3 +77,7 @@
   .sim-wide .narrative .lead { max-width: 76ch; font-size: 1.15rem; font-weight: 500; line-height: 1.6; text-wrap: pretty; }
   .sim-wide .exact { margin-top: 12px; }
 }
+@media (min-width: 1101px) and (prefers-reduced-motion: reduce) {
+  .sim-actions button[type="submit"]:disabled::before { display: none; } /* a ring that does not turn looks stuck; the word says it */
+}
+@keyframes sim-word { from { opacity: 0; } }

@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { setToken } from "../api.js";
 import { RESULT, USER, mockApi, renderApp } from "../test/helpers.jsx";
@@ -142,10 +142,10 @@ describe("desktop", () => {
     renderApp("/simulator");
     const box = await screen.findByLabelText("Cigarettes per day");
     const slider = screen.getByRole("slider", { name: "Cigarettes per day, slider" });
-    expect(box).toHaveAccessibleDescription("Your assessment: 20");
+    expect(box).toHaveAccessibleDescription("Your assessment: 20 No change");
     expect(screen.getByRole("button", { name: "Reset" })).toBeDisabled();
     fireEvent.change(slider, { target: { value: "5" } });
-    expect(box).toHaveValue(5);
+    await waitFor(() => expect(box).toHaveValue(5)); // the number counts to it
     expect(box).toHaveAccessibleDescription("Your assessment: 20 −15 per day");
     await userEvent.click(screen.getByRole("button", { name: "Simulate" }));
     expect(await screen.findByRole("img", { name: "Risk gauge: 82 percent, High risk" })).toBeInTheDocument();
@@ -153,8 +153,18 @@ describe("desktop", () => {
     const sent = JSON.parse(fetchMock.mock.calls.find(([url, o]) => url === "/api/simulation" && o.method === "POST")[1].body);
     expect(sent).toEqual({ cigarettes_per_day: 5 });
     await userEvent.click(screen.getByRole("button", { name: "Reset" }));
-    expect(box).toHaveValue(20);
+    await waitFor(() => expect(box).toHaveValue(20));
     expect(screen.queryByRole("heading", { name: "Simulation result" })).not.toBeInTheDocument();
+  });
+
+  test("the real value is sent even while the number is still counting", async () => {
+    const fetchMock = api({ "POST /simulation": [200, SIMULATION] });
+    renderApp("/simulator");
+    fireEvent.change(await screen.findByRole("slider", { name: /^Cigarettes/ }), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Simulate" }));
+    await screen.findByRole("heading", { name: "Simulation result" });
+    const sent = JSON.parse(fetchMock.mock.calls.find(([url, o]) => url === "/api/simulation" && o.method === "POST")[1].body);
+    expect(sent).toEqual({ cigarettes_per_day: 5 });
   });
 
   test("a typed value past the end of the slider is kept and the slider grows to the API's limit", async () => {
@@ -175,9 +185,9 @@ describe("desktop", () => {
     const slider = screen.getByRole("slider", { name: /^Weight/ });
     expect(slider).toHaveAttribute("min", "20"); // the API's limit
     fireEvent.change(slider, { target: { value: "85" } });
-    expect(box).toHaveValue(85);
+    await waitFor(() => expect(box).toHaveValue(85));
     fireEvent.change(slider, { target: { value: "92" } });
-    expect(box).toHaveValue(92.3);
+    await waitFor(() => expect(box).toHaveValue(92.3));
     expect(screen.getByText("Cholesterol").parentElement).toHaveTextContent("Estimated");
     expect(screen.getByText("Glucose").parentElement).not.toHaveTextContent("Estimated");
   });

@@ -203,7 +203,7 @@ export default function SimulatorPage() {
       {!form && !loadError && <Skeleton cards={2} lines={4} />}
 
       {form && desktop && (
-        <form className="sim-wide sim-controls" onSubmit={simulate} noValidate>
+        <form className="sim-wide sim-controls" onSubmit={simulate} aria-busy={busy} noValidate>
           <section className="card" aria-labelledby="fixed-heading">
             <div className="card-head">
               <h2 id="fixed-heading">Your fixed values</h2>
@@ -237,7 +237,7 @@ export default function SimulatorPage() {
             <div className="sim-actions">
               <p>{changed === 0 ? "Move a slider or type a number to start." : `${changed} value${changed === 1 ? "" : "s"} changed`}</p>
               <button type="button" className="btn btn-light" onClick={reset} disabled={busy || !edited}>Reset</button>
-              <button type="submit" disabled={busy}>{busy ? "Simulating..." : "Simulate"}</button>
+              <button type="submit" disabled={busy}><span key={busy}>{busy ? "Simulating..." : "Simulate"}</span></button>
             </div>
           </section>
         </form>
