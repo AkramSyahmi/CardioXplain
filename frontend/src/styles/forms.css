@@ -3,7 +3,7 @@
 .field label { font-weight: 700; }
 .field input:not([type="checkbox"]):not([type="radio"]), .field select { width: 100%; }
 .field input:disabled { background: var(--panel); color: var(--ink-3); border-color: var(--line); }
-.help { font-size: 0.85rem; color: var(--ink-2); line-height: 1.45; }
+.help { font-size: var(--text-sm); color: var(--ink-2); line-height: 1.45; }
 
 .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
 .field-wide { grid-column: 1 / -1; }
@@ -18,10 +18,12 @@
   margin: 0;
   padding: 0;
   background: none;
-  color: var(--high-ink);
-  font-size: 0.88rem;
+  color: var(--error-ink);
+  font-size: var(--text-md);
   font-weight: 600;
 }
+/* The message says "highlighted fields", so the field itself is marked too. */
+.field:has(.field-error) :is(input, select) { border-color: var(--error-ink); }
 .field-error .icon { flex: none; margin-top: 1px; }
 
 /* "I don't know" and similar options shown as a tappable chip. */
@@ -30,7 +32,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
+  min-height: var(--h-md);
   padding: 0 16px;
   border-radius: var(--pill);
   background: var(--panel);
@@ -49,7 +51,7 @@
   align-items: center;
   justify-content: center;
   min-width: 88px;
-  min-height: 44px;
+  min-height: var(--h-md);
   padding: 0 18px;
   border-radius: var(--pill);
   background: var(--tile);
@@ -62,28 +64,23 @@
 .segmented label:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
 .segmented .field-error { width: 100%; }
 
-.assessment-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; align-items: stretch; }
+.assessment-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--card-gap); align-items: stretch; }
 .assessment-form > :nth-child(n + 3) { grid-column: 1 / -1; }
 @media (max-width: 1100px) {
   .assessment-form { grid-template-columns: minmax(0, 1fr); }
 }
-.form-section { margin-bottom: 16px; }
+.form-section { margin-bottom: var(--card-gap); }
 .form-section h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .step-num {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
+  --round: 36px;
   background: var(--ink);
   color: #fff;
-  font-size: 0.95rem;
-  flex: none;
+  font-size: var(--text-label);
 }
 .bmi-note { display: inline-flex; gap: 6px; align-items: baseline; padding: 8px 14px; border-radius: var(--pill); background: var(--blue-soft); font-weight: 700; margin: 0; }
 
 .submit-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.submit-row button { min-height: 52px; padding: 0 28px; }
+.submit-row button { min-height: var(--h-xl); padding: 0 28px; }
 
 @media (max-width: 720px) {
   .field-grid { grid-template-columns: minmax(0, 1fr); }

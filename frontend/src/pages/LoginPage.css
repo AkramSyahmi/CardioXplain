@@ -15,8 +15,8 @@
 .login-tabs button:hover:not(:disabled) { background: var(--tile); color: var(--ink); }
 .login-tabs button[aria-selected="true"] { background: var(--night); color: #fff; }
 
-.login-status { padding: 12px 16px; border-radius: var(--r-md); background: #e3f4ea; color: var(--low-ink); font-weight: 600; }
-.login-submit { width: 100%; min-height: 52px; margin-top: 4px; }
+.login-status { padding: 12px 16px; border-radius: var(--r-md); background: var(--success-soft); color: var(--success-ink); font-weight: 600; }
+.login-submit { width: 100%; min-height: var(--h-xl); margin-top: 4px; }
 .login-note { margin: 18px 0 0; }
 .login-switch { display: none; }
 .quick-login { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: var(--r-md); }
@@ -24,7 +24,7 @@
 .quick-login button { min-height: 36px; padding: 0 14px; background: var(--panel); color: var(--ink); }
 .quick-login button:hover:not(:disabled) { background: var(--blue-soft); }
 .link-button { min-height: 0; padding: 0; background: none; color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.link-button:hover:not(:disabled) { background: none; color: #1442cc; }
+.link-button:hover:not(:disabled) { background: none; color: var(--blue-dark); }
 
 @media (max-width: 820px) {
   .login-tabs button { padding: 0 8px; }
@@ -53,7 +53,7 @@
   .login-heart-3d model-viewer:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: var(--r-lg); }
   .login-line { margin: 20px 0 0; max-width: 440px; font-size: 1.4rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
   .login-line span { display: block; }
-  .login-more { margin: 14px 0 0; max-width: 380px; color: #c9cfd6; font-size: 1rem; font-weight: 400; line-height: 1.55; text-wrap: balance; }
+  .login-more { margin: 14px 0 0; max-width: 380px; color: var(--on-dark); font-size: 1rem; font-weight: 400; line-height: 1.55; text-wrap: balance; }
 
   .login-panel { display: grid; align-content: center; min-width: 0; padding: 48px clamp(32px, 4vw, 64px); }
   .login-switch { display: block; margin: 20px 0 0; text-align: center; color: var(--ink-2); font-weight: 600; }

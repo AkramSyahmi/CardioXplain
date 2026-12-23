@@ -2,7 +2,8 @@
 import "./RiskGauge.css";
 
 const TICKS = 51;
-const STOPS = [[0, [47, 174, 107]], [0.4, [230, 163, 30]], [0.7, [240, 100, 60]], [1, [229, 72, 77]]];
+// Same colours as --risk-low, --risk-mod and --risk-high in tokens.css (numbers here, because they are blended below).
+export const STOPS = [[0, [47, 174, 107]], [0.4, [230, 163, 30]], [0.7, [240, 100, 60]], [1, [229, 72, 77]]];
 const CHIP = { Low: "chip-low", Moderate: "chip-mod", High: "chip-high" };
 
 export function categoryClass(category) {

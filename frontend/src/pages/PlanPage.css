@@ -1,7 +1,7 @@
-.plan-create { margin-bottom: 20px; position: relative; overflow: hidden; }
+.plan-create { margin-bottom: var(--card-gap); position: relative; overflow: hidden; }
 .plan-create-body > .chip { margin-bottom: 12px; }
 .plan-new { margin: 20px 0 0; padding-top: 12px; padding-bottom: 12px; }
-.plan-new summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--blue); }
+.plan-new summary { cursor: pointer; min-height: var(--h-md); display: flex; align-items: center; font-weight: 700; color: var(--blue); }
 .plan-new[open] summary { margin-bottom: 12px; }
 .plan-length { display: flex; flex-wrap: wrap; gap: 10px; }
 .plan-length legend { width: 100%; }

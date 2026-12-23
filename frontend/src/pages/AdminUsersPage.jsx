@@ -60,7 +60,7 @@ function UserRow({ user, onUpdated }) {
           </button>
         )}
       </td>
-      <td><span className={user.status === "active" ? "chip chip-low status" : "chip status"}>{user.status}</span></td>
+      <td><span className={user.status === "active" ? "chip chip-active status" : "chip status"}>{user.status}</span></td>
       <td>{formatDate(user.created_at)}</td>
       <td className="row-actions">
         <button type="button" className={user.status === "active" ? "danger" : ""} disabled={busy}

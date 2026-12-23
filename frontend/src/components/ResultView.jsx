@@ -57,6 +57,8 @@ function LifestyleSummary({ inputs }) {
 /** Table of every factor's SHAP contribution (also used by the What-If simulator). */
 export function ShapTable({ shap, estimated = [] }) {
   return (
+    // Scrolls inside its box on phones, like the other tables.
+    <div className="table-scroll">
     <table aria-label="Factor contributions">
       <thead>
         <tr>
@@ -80,6 +82,7 @@ export function ShapTable({ shap, estimated = [] }) {
         ))}
       </tbody>
     </table>
+    </div>
   );
 }
 

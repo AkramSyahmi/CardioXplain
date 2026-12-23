@@ -1,5 +1,5 @@
 
-.chat-layout { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 16px; align-items: start; }
+.chat-layout { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--card-gap); align-items: start; }
 .chat { display: grid; grid-template-rows: auto 1fr auto; gap: 14px; min-height: min(640px, 70vh); }
 .chat h2 { margin: 0; }
 
@@ -12,12 +12,12 @@
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
-.msg > strong { display: block; font-size: 0.78rem; margin-bottom: 2px; }
+.msg > strong { display: block; font-size: var(--text-xs); margin-bottom: 2px; }
 .msg-assistant { justify-self: start; background: var(--panel); border-bottom-left-radius: 6px; white-space: normal; }
 .msg-assistant > strong { color: var(--ink-2); }
 .msg-user { justify-self: end; background: var(--blue); color: #fff; border-bottom-right-radius: 6px; }
-.msg-user > strong { color: #dfe6ff; }
-.msg-error { justify-self: start; background: #fde4e4; color: var(--high-ink); }
+.msg-user > strong { color: var(--on-blue-2); }
+.msg-error { justify-self: start; background: var(--error-soft); color: var(--error-ink); }
 .msg-error [role="alert"] { background: none; padding: 0; color: inherit; }
 .msg p { margin: 0 0 8px; }
 .msg p:last-child, .msg ul:last-child, .msg ol:last-child { margin-bottom: 0; }
@@ -27,12 +27,12 @@
 .ask { display: flex; gap: 8px; padding: 6px; border: 1px solid var(--field-line); border-radius: var(--pill); background: var(--tile); }
 .ask:hover { border-color: var(--ink); }
 .ask input { flex: 1; min-width: 0; border: 0; border-radius: var(--pill); background: var(--tile); }
-.ask button { min-height: 48px; padding: 0 24px; }
+.ask button { min-height: var(--h-lg); padding: 0 24px; }
 
 .suggestions { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .suggestions button {
   width: 100%;
-  min-height: 48px;
+  min-height: var(--h-lg);
   padding: 10px 16px;
   border-radius: var(--r-md);
   background: var(--tile);

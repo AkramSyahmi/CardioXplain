@@ -1,30 +1,30 @@
-.stats { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.stats { list-style: none; margin: 0 0 var(--card-gap); padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--card-gap); }
 .stat { background: var(--tile); border-radius: var(--r-lg); padding: 20px; display: grid; gap: 14px; align-content: space-between; min-height: 130px; min-width: 0; }
 .stat.sage { background: var(--sage); }
-.stat-label { font-weight: 700; font-size: 0.95rem; }
-.stat-value { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat-label { font-weight: 700; font-size: var(--text-label); }
+.stat-value { font-size: var(--text-metric); font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .stat-value .unit { font-size: 0.5em; }
 .stat-value .stat-text { font-size: 0.72em; letter-spacing: -0.02em; }
 .stat-value .chip { font-size: 1rem; letter-spacing: 0; padding: 8px 16px; }
-.stat-note { font-size: 0.9rem; line-height: 1.4; color: var(--ink-2); }
-.stat-main .stat-note { color: #a7b0bb; }
+.stat-note { font-size: var(--text-md); line-height: 1.4; color: var(--ink-2); }
+.stat-main .stat-note { color: var(--on-dark-2); }
 
 /* Dashboard: the latest risk leads (same dark card as the result page), the two facts beside it stay quiet. */
 .stat-main, .sk-tiles > .sk-tile:first-child:nth-last-child(3) { grid-column: span 2; } /* half the row; the other two take a quarter each */
 .stat-main { background: var(--slate) border-box; border-color: transparent; color: #fff; }
 .stat-main .stat-value { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; font-size: 3.2rem; }
-.stat-main .stat-value .unit { color: #a7b0bb; }
+.stat-main .stat-value .unit { color: var(--on-dark-2); }
 .risk-scale { position: relative; display: grid; grid-template-columns: 40fr 30fr 30fr; gap: 3px; height: 8px; margin: 4px 0; }
 /* Same three columns as the bar, so each label starts under its own part. */
 .scale-labels { display: grid; grid-template-columns: 40fr 30fr 30fr; gap: 3px; margin-top: -8px; }
 .scale-labels i { font-style: normal; white-space: nowrap; }
 .scale-labels b { color: #fff; font-weight: 600; }
-.stat-main .peak-pill { padding: 6px 12px; border: 1px solid #3a424d; border-radius: var(--pill); color: #d5dae1; font-size: 0.9rem; font-weight: 600; letter-spacing: 0; }
+.stat-main .peak-pill { padding: 6px 12px; border: 1px solid #3a424d; border-radius: var(--pill); color: var(--on-dark); font-size: var(--text-md); font-weight: 600; letter-spacing: 0; }
 .risk-scale i { border-radius: 4px; }
-.scale-low { background: var(--lower); }
-.scale-mod { background: var(--mod); }
-.scale-high { background: var(--raise); }
-.risk-scale b { position: absolute; top: -5px; width: 6px; height: 18px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 3px #172136; } /* same tone as the card around it */
+.scale-low { background: var(--risk-low); }
+.scale-mod { background: var(--risk-mod); }
+.scale-high { background: var(--risk-high); }
+.risk-scale b { position: absolute; top: -5px; width: 6px; height: 18px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 3px var(--slate-mid); } /* same tone as the card around it */
 
 @media (max-width: 1100px) {
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

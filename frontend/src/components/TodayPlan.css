@@ -4,16 +4,16 @@
 .today-empty { display: grid; gap: 14px; justify-items: start; color: var(--ink-2); }
 .today-empty p { margin: 0; max-width: 46ch; }
 .today-status { display: grid; gap: 6px; }
-.today-progress { display: block; height: 5px; border-radius: var(--pill); background: #d9dee5; overflow: hidden; } /* track visible at 0 done too */
-.today-progress span { display: block; height: 100%; border-radius: var(--pill); background: var(--lower); transition: width 0.3s; }
+.today-progress { display: block; height: 5px; border-radius: var(--pill); background: var(--line-2); overflow: hidden; } /* track visible at 0 done too */
+.today-progress span { display: block; height: 100%; border-radius: var(--pill); background: var(--success); transition: width 0.3s; }
 .today-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .today-tasks label { display: grid; grid-template-columns: 20px 30px minmax(0, 1fr); gap: 10px; align-items: center;
   padding: 9px 12px; border-radius: var(--r-md); background: var(--panel); cursor: pointer;
   box-shadow: inset 3px 0 0 var(--time-line); } /* same time-of-day colours as the Plan page */
 .today-tasks input { width: 20px; height: 20px; margin: 0; }
-.today-icon { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--time-soft); color: var(--time); }
+.today-icon { --round: 30px; background: var(--time-soft); color: var(--time); }
 .today-text { font-weight: 700; min-width: 0; }
-.today-task { display: block; font-size: 0.9rem; line-height: 1.4; } /* never cut short: portion sizes must be readable */
-.today-text small { display: block; font-weight: 600; font-size: 0.8rem; color: var(--time); }
-.today-tasks li.done .today-text { color: var(--ink-2); text-decoration: line-through; text-decoration-color: #9aa3ad; }
+.today-task { display: block; font-size: var(--text-md); line-height: 1.4; } /* never cut short: portion sizes must be readable */
+.today-text small { display: block; font-weight: 600; font-size: var(--text-xs); color: var(--time); }
+.today-tasks li.done .today-text { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--strike); }
 .today-link { justify-self: start; }

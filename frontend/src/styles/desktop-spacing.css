@@ -2,53 +2,38 @@
    Loaded last (after every page and component stylesheet) so these values win. */
 
 @media (min-width: 1101px) {
-  /* 1. Readable small text for users aged 35-54: nothing below about 13.5 px. */
-  .help { font-size: 0.9rem; }
-  .tile-sub, .ledger-name small, .driver-name small, .today-text small, .name small { font-size: 0.85rem; }
-  .task ol { font-size: 0.9rem; }
-  .disclaimer { font-size: 0.9rem; }
-  .ledger-axis-track { font-size: 0.82rem; }
-  .gauge-scale { font-size: 0.85rem; }
+  /* 1. Readable small text for users aged 35-54 (small captions grow through --text-xs in tokens.css). */
+  .help { font-size: var(--text-md); }
 
   /* 2. SHAP chart: wider name column so "Systolic blood pressure" stays on one line on laptops. */
   .ledger { --cols: 44px minmax(170px, 1.3fr) minmax(0, 2fr) 74px; }
 
-  /* 5. Dashboard: more room under the heading row before the number tiles. */
-
-  /* 6. Form fields: label, box and help text a little further apart; more space between fields. */
+  /* 3. Form fields: label, box and help text a little further apart; more space between fields. */
   .field { gap: 8px; margin-bottom: 22px; }
   .field .help { margin-top: -4px; }
 
-  /* Hierarchy: smaller page titles, semi-bold labels; card titles bold and big numbers extra-bold stay the focus. */
+  /* 4. Hierarchy: smaller page titles, semi-bold labels; card titles bold and big numbers extra-bold stay the focus. */
   h1 { font-size: clamp(2.2rem, 2.2vw, 2.6rem); letter-spacing: -0.035em; }
   .stat-label, .tile-top, .field label, th, .ledger-name, .driver-name, .today-text, .task-text, .compare-caption { font-weight: 600; }
 
-  /* 7. One distance from a card's title to its content everywhere. */
+  /* 5. One distance from a card's title to its content everywhere. */
   .card-head, .card-title, .form-section h2 { margin-bottom: 16px; }
 }
 
-/* 3. Laptops: one explore button per row, so long labels never wrap into the arrow. */
+/* 6. Laptops: one explore button per row, so long labels never wrap into the arrow. */
 @media (min-width: 1101px) and (max-width: 1599px) {
   .explore { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* 4. Wide screens: 20 px between cards instead of 16 px. */
-@media (min-width: 1440px) {
-  .result, .result-col, .dash-cards, .stats, .actions, .sim-form, .sim-explain, .admin-tables { gap: 20px; }
-  .assessment-form { column-gap: 20px; }
-  .form-section, .plan-week, .admin-section, .stats { margin-bottom: 20px; }
-}
-
-/* 5. Ideas kept from the Kaggle-style preview (2026-11-15): thin card edges, lighter supporting text,
-   outlined secondary buttons. */
+/* 7. Lighter supporting text, outlined suggestion buttons. */
 @media (min-width: 1101px) {
   .page-lead { font-weight: 400; }
   .tile-sub, .plan-generated { font-weight: 500; }
   .suggestions button { box-shadow: none; border: 1px solid var(--line); }
-  .suggestions button:hover:not(:disabled) { border-color: #c9ced6; }
+  .suggestions button:hover:not(:disabled) { border-color: var(--line-button); }
 }
 
-/* 6. Laptops: tighter history columns, so the View link never gets cut off. */
+/* 8. Laptops: tighter history columns, so the View link never gets cut off. */
 @media (min-width: 1101px) and (max-width: 1365px) {
   table.history-table { min-width: 0; }
   .history-table th, .history-table td { padding-left: 10px; padding-right: 10px; }

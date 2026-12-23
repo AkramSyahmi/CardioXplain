@@ -1,0 +1,136 @@
+/* CardioXplain design tokens: every shared colour, size and radius. How to use them: docs/design-system.md.
+   The dev-only quick-login box on the login page reads --panel, --ink, --ink-2, --line, --blue-soft and --r-md.
+   Changing one of those values changes that box too. */
+:root {
+  /* Surfaces */
+  --ground: #f5f7fa;  /* page */
+  --tile: #ffffff;    /* cards, fields */
+  --panel: #f5f6f8;   /* quiet area inside a card */
+  --night: #0f1216;   /* black menu item, login panel, phone tab bar */
+  --night-2: #1b2027; /* hover on --night */
+  --slate: linear-gradient(135deg, #0f172a, #1e293b); /* dark risk cards (dashboard and result page) */
+  --slate-mid: #172136; /* flat tone of --slate, for the ring around the risk marker */
+
+  /* Text */
+  --ink: #101317;
+  --ink-2: #5b636e;
+  --ink-3: #646c78;
+  --on-dark: #d5dae1;   /* text on --night and --slate */
+  --on-dark-2: #a7b0bb; /* quieter text there */
+  --on-blue-2: #dfe6ff; /* quieter text on --blue */
+  --strike: #9aa3ad;    /* line through a finished task */
+
+  /* Lines */
+  --line: #e2e6eb;
+  --line-2: #d5dae1;     /* line on the grey page, empty progress track */
+  --line-button: #c9ced6; /* edge of white buttons */
+  --field-line: #868f9c; /* edge of anything you can fill in or tick: 3.3:1 on white (WCAG 1.4.11 needs 3:1) */
+  --hairline: 1px solid rgba(15, 23, 42, 0.06); /* edge of white cards */
+
+  /* Brand and actions */
+  --blue: #2155f5;
+  --blue-dark: #1442cc; /* hover */
+  --blue-soft: #e5ecff;
+
+  /* Pastels: quick actions and admin tiles. Decoration only, they carry no health meaning. */
+  --sky: #cfe6f3;
+  --sage: #dceccf;
+  --butter: #f7e7a8;
+  --lavender: #e2daf6;
+
+  /* Menu */
+  --nav-text: var(--ink-2);
+  --nav-hover: var(--panel);
+  --nav-active: var(--night);
+  --nav-active-text: #fff;
+
+  /* The groups below share some values on purpose but mean different things. Use the one that matches the meaning. */
+
+  /* 1. System messages */
+  --info-soft: var(--blue-soft);
+  --success: #2fae6b;
+  --success-ink: #17703f;
+  --success-soft: #e3f4ea;
+  --warning-soft: #fbf3d6;
+  --error-ink: #b4232a;
+  --error-soft: #fde4e4;
+  --error-line: #f3b4b6;
+  --error-dark: #8f1b21; /* pressed Deactivate button */
+
+  /* 2. Risk category (Low 0-39, Moderate 40-69, High 70+, decided by the backend).
+        RiskGauge.jsx repeats the three plain colours for its gradient; RiskGauge.test.jsx checks they match. */
+  --risk-low: #2fae6b;
+  --risk-low-ink: #17703f;
+  --risk-low-soft: #e3f4ea;
+  --risk-mod: #e6a31e;
+  --risk-mod-ink: #8a5a00;
+  --risk-mod-soft: #fbefcf;
+  --risk-high: #f0643c;
+  --risk-high-ink: #b4232a;
+  --risk-high-soft: #fde4e4;
+
+  /* 3. SHAP: which way a factor moved the model's estimate. Not "good" or "error". */
+  --xai-up: #f0643c;
+  --xai-up-ink: #c4401c;
+  --xai-up-soft: #ffb59c;
+  --xai-down: #2fae6b;
+  --xai-down-ink: #17703f;
+  --xai-down-soft: #9fe0bd;
+  --xai-minor: #7f9cf8;    /* effect under 1 point */
+  --xai-baseline: #b3bac3; /* dashed starting line */
+
+  /* 4. An estimate compared with an earlier one (trend, simulator) */
+  --change-lower-ink: #17703f;
+  --change-lower-soft: #e3f4ea;
+  --change-higher-ink: #b4232a;
+  --change-higher-soft: #fde4e4;
+
+  /* 5. A value that was estimated, not measured */
+  --estimated-ink: #8a5a00;
+  --estimated-soft: #fbf3d6;
+  --estimated-icon: #e6a31e; /* on the dark card */
+
+  /* Charts */
+  --chart-line: var(--ink);
+  --chart-point: var(--blue);
+  --chart-label: var(--ink-2);
+  --chart-grid: rgba(16, 19, 23, 0.08);
+
+  /* Type: headings are set on h1-h4 in base.css */
+  --font: "Manrope Variable", "Segoe UI", system-ui, sans-serif;
+  --text-xs: 0.82rem; /* captions, axis labels; 0.85rem on desktop */
+  --text-sm: 0.85rem; /* chips, legends */
+  --text-md: 0.9rem;  /* supporting text, table headings */
+  --text-label: 0.95rem;
+  --text-lead: 1.1rem;
+  --text-metric: 2.2rem;
+
+  /* Space: these three change with the screen, so they live in one place */
+  --page-pad: 32px;
+  --card-gap: 16px; /* between cards; 20px from 1440px */
+  --card-pad: 24px;
+
+  /* Control heights */
+  --h-sm: 36px;      /* small links inside cards */
+  --h-compact: 40px; /* table rows */
+  --h-md: 44px;      /* default button, touch size */
+  --h-lg: 48px;      /* fields and main buttons */
+  --h-xl: 52px;      /* form submit */
+
+  /* Radius */
+  --r-xl: 32px; /* cards */
+  --r-lg: 24px; /* small tiles, tables */
+  --r-md: 18px; /* fields, notices */
+  --r-sm: 10px; /* chart bars, tooltip */
+  --r-xs: 8px;
+  --pill: 999px; /* buttons, menu, chips */
+
+  /* Depth and motion */
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px rgba(15, 23, 42, 0.035);
+  --shadow: 0 1px 0 #fff inset, 0 18px 40px -24px rgba(16, 19, 23, 0.25);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (max-width: 720px) { :root { --page-pad: 16px; } }
+@media (min-width: 1101px) { :root { --text-xs: 0.85rem; } } /* nothing under 13.5px for users aged 35-54 */
+@media (min-width: 1440px) { :root { --card-gap: 20px; } }

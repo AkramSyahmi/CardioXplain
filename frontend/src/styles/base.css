@@ -1,38 +1,6 @@
-/* Design tokens and base styles (direction A, docs/design/style-preview.html). */
+/* Base styles and shared classes. Values come from tokens.css. */
+@import "./tokens.css";
 @import "./forms.css";
-:root {
-  --ground: #f5f7fa;
-  --panel: #f5f6f8;
-  --tile: #ffffff;
-  --ink: #101317;
-  --ink-2: #5b636e;
-  --ink-3: #646c78;
-  --line: #e2e6eb;
-  --field-line: #868f9c; /* edge of anything you can fill in or tick: 3.3:1 on white (WCAG 1.4.11 needs 3:1) */
-  --blue: #2155f5;
-  --blue-soft: #e5ecff;
-  --sky: #cfe6f3;
-  --sage: #dceccf;
-  --butter: #f7e7a8;
-  --lavender: #e2daf6;
-  --hairline: 1px solid rgba(15, 23, 42, 0.06);
-  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px rgba(15, 23, 42, 0.035);
-  --slate: linear-gradient(135deg, #0f172a, #1e293b); /* dark risk cards (dashboard and result page) */
-  --night: #0f1216;
-  --night-2: #1b2027;
-  --raise: #f0643c;
-  --lower: #2fae6b;
-  --mod: #e6a31e;
-  --low-ink: #17703f;
-  --mod-ink: #8a5a00;
-  --high-ink: #b4232a;
-  --r-xl: 32px;
-  --r-lg: 24px;
-  --r-md: 18px;
-  --pill: 999px;
-  --shadow: 0 1px 0 #fff inset, 0 18px 40px -24px rgba(16, 19, 23, 0.25);
-  --font: "Manrope Variable", "Segoe UI", system-ui, sans-serif;
-}
 
 * { box-sizing: border-box; }
 
@@ -50,7 +18,7 @@ body {
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
 /* Full width up to 1920px (fills normal screens; stays centred on very large monitors). */
-main { max-width: 1920px; margin: 0 auto; padding: 8px 32px 48px; }
+main { max-width: 1920px; margin: 0 auto; padding: 8px var(--page-pad) 48px; }
 @media (min-width: 1101px) {
   main { padding-top: 32px; } /* room between the menu and the page title */
 }
@@ -65,21 +33,21 @@ small { color: var(--ink-2); }
 .page-lead { color: var(--ink-2); font-weight: 600; max-width: 70ch; margin-bottom: 20px; }
 
 a { color: var(--blue); font-weight: 600; text-underline-offset: 3px; }
-a:hover { color: #1442cc; }
+a:hover { color: var(--blue-dark); }
 
 button {
   font: inherit;
   font-weight: 700;
-  min-height: 44px;
+  min-height: var(--h-md);
   padding: 0 20px;
   border: 0;
   border-radius: var(--pill);
   background: var(--blue);
   color: #fff;
   cursor: pointer;
-  transition: background-color 0.2s, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: background-color 0.2s, transform 0.2s var(--ease);
 }
-button:hover:not(:disabled) { background: #1442cc; }
+button:hover:not(:disabled) { background: var(--blue-dark); }
 /* Every button and button-like link gives the same small press. */
 button:active:not(:disabled), .btn:active, .action:active { transform: scale(0.98); }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -91,7 +59,7 @@ input, select, textarea {
   border: 1px solid var(--field-line);
   border-radius: var(--r-md);
   padding: 0 14px;
-  min-height: 48px;
+  min-height: var(--h-lg);
   max-width: 100%;
   transition: border-color 0.15s;
 }
@@ -121,22 +89,23 @@ table {
   border-radius: var(--r-lg);
   overflow: hidden;
   margin-bottom: 16px;
+  font-variant-numeric: tabular-nums;
 }
 th, td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { background: var(--panel); font-size: 0.9rem; color: var(--ink-2); font-weight: 700; }
+th { background: var(--panel); font-size: var(--text-md); color: var(--ink-2); font-weight: 700; }
 tr:last-child td { border-bottom: 0; }
 .history-table td { vertical-align: middle; } /* the category chip is taller than the text */
 /* Links inside cards look like small outlined buttons, the quiet version of .btn-light. */
 .history-table a, .card-head > a, .drivers-link, .today-link, .how summary {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: var(--h-sm);
   padding: 0 14px;
-  border: 1px solid #c9ced6;
+  border: 1px solid var(--line-button);
   border-radius: var(--pill);
   background: var(--tile);
   color: var(--ink);
-  font-size: 0.88rem;
+  font-size: var(--text-md);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -160,7 +129,7 @@ tbody tr:last-child th { border-bottom: 0; }
 .table-scroll table { min-width: 520px; }
 
 [role="alert"] {
-  background: #fbf3d6;
+  background: var(--warning-soft);
   color: var(--ink);
   border-radius: var(--r-md);
   padding: 12px 16px;
@@ -171,7 +140,7 @@ ul, ol { padding-left: 20px; }
 /* Utility classes shared by components and pages. */
 /* White cards on the light page: a hairline edge and a very soft shadow keep them readable as cards. */
 .card, .stat, .tile { border: var(--hairline); box-shadow: var(--card-shadow); }
-.card { background: var(--tile); border-radius: var(--r-xl); padding: 24px; min-width: 0; }
+.card { background: var(--tile); border-radius: var(--r-xl); padding: var(--card-pad); min-width: 0; }
 .card-dark { background: var(--slate) border-box; border-color: transparent; color: #fff; }
 /* Time of day in the health plan: sunrise amber, daytime teal, dusk purple. Ink colours pass 4.5:1 on white and on their tint. */
 .time-morning { --time: #8a5a00; --time-soft: #fff3cf; --time-line: #f0c95a; }
@@ -184,38 +153,48 @@ ul, ol { padding-left: 20px; }
   gap: 7px;
   padding: 6px 13px;
   border-radius: var(--pill);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   background: var(--panel);
   color: var(--ink);
 }
-.chip-low, .chip-mod, .chip-high { white-space: nowrap; }
-.chip-low::before, .chip-mod::before, .chip-high::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.chip-low { color: var(--low-ink); background: #e3f4ea; }
-.chip-mod { color: var(--mod-ink); background: #fbefcf; }
-.chip-high { color: var(--high-ink); background: #fde4e4; }
+.chip-low, .chip-mod, .chip-high, .chip-active { white-space: nowrap; }
+.chip-low::before, .chip-mod::before, .chip-high::before, .chip-active::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chip-low { color: var(--risk-low-ink); background: var(--risk-low-soft); }
+.chip-mod { color: var(--risk-mod-ink); background: var(--risk-mod-soft); }
+.chip-high { color: var(--risk-high-ink); background: var(--risk-high-soft); }
+.chip-active { color: var(--success-ink); background: var(--success-soft); } /* account status, not a risk category */
 
 .btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
+  min-height: var(--h-lg);
   padding: 0 22px;
   border-radius: var(--pill);
   font-weight: 700;
   text-decoration: none;
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s;
+  transition: transform 0.2s var(--ease), background-color 0.2s;
 }
 .btn-primary { background: var(--blue); color: #fff; }
-.btn-primary:hover { background: #1442cc; color: #fff; }
+.btn-primary:hover { background: var(--blue-dark); color: #fff; }
 /* Secondary: always outlined, so it still reads as a button on a white card. */
-.btn-light { background: var(--tile); color: var(--ink); border: 1px solid #c9ced6; }
+.btn-light { background: var(--tile); color: var(--ink); border: 1px solid var(--line-button); }
 .btn-light:hover:not(:disabled) { background: var(--panel); color: var(--ink); border-color: var(--field-line); }
+/* Icon or number in a circle. --round changes the size. */
+.page-icon, .title-icon, .tile-icon, .ledger-icon, .action-icon, .slot-icon, .today-icon, .avatar, .step-num, .compare-arrow, .not-found-icon, .go {
+  width: var(--round, 44px);
+  height: var(--round, 44px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
 /* Round arrow inside pill buttons and cards. */
-.go { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; flex: none; }
+.go { --round: 40px; background: var(--blue); color: #fff; }
 .go.go-light { background: #fff; color: var(--blue); } /* white circle inside a blue button */
 
-.big-num { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.big-num { font-size: var(--text-metric); font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .unit { font-size: 0.38em; font-weight: 600; color: var(--ink-3); letter-spacing: 0; margin-left: 4px; }
 
 
@@ -232,7 +211,7 @@ ul, ol { padding-left: 20px; }
 }
 
 @media (max-width: 720px) {
-  main { padding: 8px 16px 32px; }
+  main { padding-bottom: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
-.plan-week { margin-bottom: 16px; }
+.plan-week { margin-bottom: var(--card-gap); }
 
 .day-bar { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 6px; margin-bottom: 8px; }
 .day-pill {
@@ -11,24 +11,24 @@
   border-radius: var(--r-md);
   background: var(--panel);
   color: var(--ink-2);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   text-decoration: none;
 }
 .day-pill b { font-size: 1.15rem; color: var(--ink); }
 .day-pill { border: 0; cursor: pointer; min-height: 0; }
 .day-pill:hover:not(:disabled) { background: var(--blue-soft); }
-.day-pill[aria-pressed="true"] { background: var(--blue); color: #dfe6ff; }
+.day-pill[aria-pressed="true"] { background: var(--blue); color: var(--on-blue-2); }
 .day-pill[aria-pressed="true"] b { color: #fff; }
 
 .plan-day { padding: 18px 0 8px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
 .plan-day-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .plan-day-head h3 { margin: 0; }
-.plan-day-date { margin: 0 0 2px; font-size: 0.9rem; font-weight: 600; color: var(--ink-2); }
+.plan-day-date { margin: 0 0 2px; font-size: var(--text-md); font-weight: 600; color: var(--ink-2); }
 
 .slot { display: grid; grid-template-columns: 44px 112px minmax(0, 1fr); gap: 14px; padding: 12px 0; }
 .slot h4 { margin: 10px 0 0; font-size: 1rem; color: var(--time); }
-.slot-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--time-soft); color: var(--time); }
+.slot-icon { background: var(--time-soft); color: var(--time); }
 
 .tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .task { background: var(--panel); border-radius: var(--r-md); padding: 12px 14px; box-shadow: inset 3px 0 0 var(--time-line, transparent); } /* thin time-of-day line on the left */
@@ -42,19 +42,19 @@
   border-radius: var(--pill);
   background: var(--tile);
   color: var(--ink-2);
-  font-size: 0.82rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   vertical-align: 1px;
 }
 .steps { margin-left: 36px; }
-.steps summary { width: fit-content; padding: 6px 0; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: var(--blue); }
-.steps summary:hover { color: #1442cc; text-decoration: underline; text-underline-offset: 3px; }
-.task ol { margin: 2px 0 4px; padding-left: 18px; color: var(--ink-2); font-size: 0.88rem; }
-.task.done .task-text { color: var(--ink-2); text-decoration: line-through; text-decoration-color: #9aa3ad; }
+.steps summary { width: fit-content; padding: 6px 0; cursor: pointer; font-size: var(--text-md); font-weight: 600; color: var(--blue); }
+.steps summary:hover { color: var(--blue-dark); text-decoration: underline; text-underline-offset: 3px; }
+.task ol { margin: 2px 0 4px; padding-left: 18px; color: var(--ink-2); font-size: var(--text-md); }
+.task.done .task-text { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--strike); }
 .task.done .tag { text-decoration: none; }
 
 @media (max-width: 720px) {
   .slot { grid-template-columns: 40px minmax(0, 1fr); gap: 10px 12px; }
-  .slot-icon { width: 40px; height: 40px; }
+  .slot-icon { --round: 40px; }
   .slot .tasks { grid-column: 1 / -1; }
 }
