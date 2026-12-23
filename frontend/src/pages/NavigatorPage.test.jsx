@@ -39,7 +39,7 @@ test("suggested question is sent on click", async () => {
   const api = mockApi({ "GET /auth/me": [200, { user: USER }], "POST /navigator": [200, { reply: "Sure.", disclaimer: "" }] });
   renderApp("/navigator");
   const suggestions = await screen.findByRole("list", { name: "Suggested questions" });
-  expect(within(suggestions).getAllByRole("button")).toHaveLength(7);
+  expect(within(suggestions).getAllByRole("button")).toHaveLength(6);
   await userEvent.click(within(suggestions).getByRole("button", { name: "How do I lower my blood pressure?" }));
   expect(await screen.findByText("Sure.")).toBeInTheDocument();
   expect(sentBodies(api)[0].message).toBe("How do I lower my blood pressure?");
@@ -52,7 +52,7 @@ test("send disabled while waiting", async () => {
   renderApp("/navigator");
   await screen.findByLabelText("Your question");
   await ask("Hello");
-  expect(screen.getByText("Thinking...")).toBeInTheDocument();
+  expect(screen.getByText("Preparing an answer...")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
 });
 
@@ -69,6 +69,58 @@ test("navigator shows unavailable message and keeps the question", async () => {
   await screen.findByLabelText("Your question");
   await ask("What is cholesterol?");
   expect(await screen.findByText(UNAVAILABLE)).toBeInTheDocument();
-  expect(screen.getByText("What is cholesterol?")).toBeInTheDocument();
+  expect(within(screen.getByRole("log")).getByText("What is cholesterol?")).toBeInTheDocument();
+  expect(screen.getByLabelText("Your question")).toHaveValue("What is cholesterol?"); // ready to send again
   expect(screen.getByText(/Educational only/)).toBeInTheDocument();
+});
+
+test("a question that failed is not repeated in the history", async () => {
+  let n = 0;
+  const api = mockApi({
+    "GET /auth/me": [200, { user: USER }],
+    "POST /navigator": () => (++n === 1 ? [503, { error: UNAVAILABLE }] : [200, { reply: "Now it works", disclaimer: "" }]),
+  });
+  renderApp("/navigator");
+  await screen.findByLabelText("Your question");
+  await ask("What is BMI?");
+  await screen.findByText(UNAVAILABLE);
+  await userEvent.click(screen.getByRole("button", { name: "Send" }));
+  expect(await screen.findByText("Now it works")).toBeInTheDocument();
+  expect(sentBodies(api)[1]).toEqual({ message: "What is BMI?", history: [] });
+});
+
+test("Enter sends and Shift+Enter starts a new line", async () => {
+  const api = mockApi({ "GET /auth/me": [200, { user: USER }], "POST /navigator": [200, { reply: "Sure.", disclaimer: "" }] });
+  renderApp("/navigator");
+  await userEvent.type(await screen.findByLabelText("Your question"), "Line one{Shift>}{Enter}{/Shift}Line two{Enter}");
+  expect(await screen.findByText("Sure.")).toBeInTheDocument();
+  expect(sentBodies(api)).toEqual([{ message: "Line one\nLine two", history: [] }]);
+});
+
+test("the page says which result the assistant uses", async () => {
+  const latest = { prediction_id: 7, prediction_date: "2026-11-17T09:00:00", risk_category: "Moderate" };
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, { predictions: [latest] }] });
+  renderApp("/navigator");
+  expect(await screen.findByText("Using your latest result, 17 Nov 2026")).toBeInTheDocument();
+  expect(screen.getByText(/your exact score, older results/)).toBeInTheDocument();
+  expect(screen.getByText(/in Malaysia, or your local emergency number/)).toBeInTheDocument();
+});
+
+test("without a result only general questions are suggested", async () => {
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, { predictions: [], message: "none" }] });
+  renderApp("/navigator");
+  expect(await screen.findByRole("link", { name: "Start an assessment" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /my result|my doctor/ })).not.toBeInTheDocument();
+  expect(screen.queryByText(/Using your latest result/)).not.toBeInTheDocument();
+});
+
+test("a heading in a reply is shown as bold text, and links and HTML are not", async () => {
+  mockApi({ "GET /auth/me": [200, { user: USER }],
+    "POST /navigator": [200, { reply: "## Salt\n\nEat less. [site](http://x.test) <img src=x>", disclaimer: "" }] });
+  renderApp("/navigator");
+  await screen.findByLabelText("Your question");
+  await ask("Salt?");
+  expect((await screen.findByText("Salt")).tagName).toBe("STRONG");
+  expect(screen.queryByRole("link", { name: "site" })).not.toBeInTheDocument();
+  expect(document.querySelector(".msg img")).toBeNull();
 });

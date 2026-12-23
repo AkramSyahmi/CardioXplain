@@ -133,6 +133,9 @@ Not design-system work. Fix each one with its page.
 | Simulator | There is no button to reset the boxes to the assessment's values | Low |
 | Health Action Plan | Ticks are saved only in the browser, so they do not follow the user to another browser or device | Medium |
 | Dashboard | Finished tasks in Today's plan are still crossed out; the plan page no longer does this | Low |
+| Care Navigator | In live tests the AI often says the result is a "10 year" risk. The model has no time period. The instructions in `navigator_reply` need to say so | High |
+| Care Navigator | The AI is not told which values were typical values, so it can guess wrongly about them. It is not given the score, so it says the user has no exact percentage | High |
+| Care Navigator | An answer blocked by the safety filter shows the same message as a service failure ("currently unavailable") | Low |
 | User Management | Error text is not linked to its field for screen readers (`aria-invalid`, `aria-describedby`) | Medium |
 | User Management | A failed submit shows a yellow (warning) box, not an error style | Medium |
 | Backend | The prompt for the written explanation still tells the LLM that the model uses only Yes/No for lifestyle (`risk_narrative` in `llm_service.py`) | High |

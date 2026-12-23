@@ -1,11 +1,13 @@
 
 .chat-layout { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--card-gap); align-items: start; }
-.chat { display: grid; grid-template-rows: auto 1fr auto; gap: 14px; min-height: min(640px, 70vh); }
+.chat { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 14px; min-height: min(640px, 70vh); }
+.chat-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
 .chat h2 { margin: 0; }
 
-.messages { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; align-content: start; max-height: 60vh; overflow-y: auto; }
+.chat-log { max-height: 60vh; overflow-y: auto; border-radius: var(--r-md); }
+.messages { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; align-content: start; }
 .msg {
-  max-width: 80%;
+  max-width: min(80%, 76ch);
   padding: 12px 16px;
   border-radius: 20px;
   line-height: 1.55;
@@ -22,12 +24,35 @@
 .msg p { margin: 0 0 8px; }
 .msg p:last-child, .msg ul:last-child, .msg ol:last-child { margin-bottom: 0; }
 .msg ul, .msg ol { margin: 4px 0 8px; padding-left: 20px; }
+.msg ul { list-style: disc; }
+.msg li + li { margin-top: 4px; }
 .msg-busy { color: var(--ink-2); font-style: italic; }
+.chat-facts { max-width: 76ch; padding: 0 16px; color: var(--ink-2); font-size: var(--text-label); line-height: 1.5; }
+.chat-facts p { margin: 0 0 6px; }
+.chat-facts b { color: var(--ink); }
 
-.ask { display: flex; gap: 8px; padding: 6px; border: 1px solid var(--field-line); border-radius: var(--pill); background: var(--tile); }
+.ask { display: flex; gap: 8px; padding: 6px; border: 1px solid var(--field-line); border-radius: 31px; background: var(--tile); } /* a pill at one line, rounded corners when it grows */
 .ask:hover { border-color: var(--ink); }
-.ask input { flex: 1; min-width: 0; border: 0; border-radius: var(--pill); background: var(--tile); }
-.ask button { min-height: var(--h-lg); padding: 0 24px; }
+.ask:has(textarea:focus-visible) { outline: 3px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+/* Grows with the text up to 5 lines. Browsers without field-sizing keep one line that scrolls. */
+.ask textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--h-lg);
+  max-height: 144px;
+  border: 0;
+  border-radius: 24px;
+  line-height: 1.5;
+  resize: none;
+  field-sizing: content;
+}
+.ask textarea:focus-visible { outline: none; }
+.ask button { align-self: flex-end; min-height: var(--h-lg); padding: 0 24px; }
+.chat-note { margin: 0; }
+.chat-note b { color: var(--ink); }
+
+.emergency { display: flex; gap: 10px; margin: 16px 0 0; padding: 12px 16px; border-radius: var(--r-md); background: var(--error-soft); line-height: 1.45; }
+.emergency .icon { flex: none; margin-top: 1px; color: var(--error-ink); }
 
 .suggestions { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .suggestions button {
@@ -43,6 +68,16 @@
 }
 .suggestions button:hover:not(:disabled) { background: var(--blue-soft); }
 
+/* Desktop: the chat ends 32px above the bottom of the window, so the question box is always in view.
+   192px = page header, its margins and that 32px. */
+@media (min-width: 1101px) {
+  .chat-layout { align-items: stretch; }
+  .chat { height: calc(100dvh - 192px); min-height: 480px; max-height: 860px; }
+  .chat-log { max-height: none; }
+  .chat-side { display: flex; flex-direction: column; gap: 12px; }
+  .chat-side h2 { margin: 0; }
+  .emergency { margin-top: auto; }
+}
 @media (max-width: 1100px) {
   .chat-layout { grid-template-columns: minmax(0, 1fr); }
 }
