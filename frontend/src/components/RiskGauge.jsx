@@ -37,7 +37,7 @@ export default function RiskGauge({ percent, category, size = "large", detailed 
       const line = { x1, y1, x2, y2 };
       return (
         <g key={i} className="gauge-tick">
-          <line className="gauge-track" {...line} />
+          <line className="gauge-track" style={{ "--tone": tickColour(t) }} {...line} />
           {on && <line className="gauge-lit" style={{ "--t": t }} stroke={tickColour(t)} {...line} />}
         </g>
       );

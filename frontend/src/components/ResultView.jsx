@@ -67,7 +67,7 @@ function MainPushes({ shap, estimated }) {
   const line = (name, item) => item && (
     <li>
       {name}: <b>{item.label}</b> ({valueWithUnit(item.feature, item.value)}
-      {estimated.includes(item.feature) && ", estimated"}), {effectText(item.shap)}
+      {estimated.includes(item.feature) && <>, <span className="est">estimated</span></>}), {effectText(item.shap)}
     </li>
   );
   return <ul className="main-pushes">{line("Biggest push up", biggest(1))}{line("Biggest push down", biggest(-1))}</ul>;
@@ -93,7 +93,7 @@ export function ShapTable({ shap, estimated = [] }) {
             <td>{item.label}</td>
             <td>
               {valueWithUnit(item.feature, item.value)}
-              {estimated.includes(item.feature) && " (estimated)"}
+              {estimated.includes(item.feature) && <span className="est"> (estimated)</span>}
             </td>
             <td>{effectText(item.shap)}</td>
             <td>{effectWord(item.shap)}</td>
@@ -161,13 +161,20 @@ function Prose({ children }) {
 }
 
 /** The saved explanation. Desktop groups its sentences under short headings; the words and their order never change. */
-function Narrative({ text, desktop }) {
+function Narrative({ text, desktop, estimated }) {
   const groups = desktop ? groupNarrative(text) : null;
-  if (!groups) return <div className="lead"><Prose>{text}</Prose></div>;
+  // The saved text can name an assumed value like a real one, so the assumed values are listed beside it.
+  const assumed = desktop && estimated.length > 0 && (
+    <p role="note" className="story-assumed">
+      <Icon name="alert" /><span><strong>Estimated, not measured:</strong> {typicalValues(estimated)}.</span>
+    </p>
+  );
+  if (!groups) return <><div className="lead"><Prose>{text}</Prose></div>{assumed}</>;
   return (
     <div className="story">
       <div className="story-opening"><Prose>{groups.opening}</Prose></div>
       <h3>What affected it</h3>
+      {assumed}
       <Prose>{groups.factors.join("\n\n")}</Prose>
       <h3>What to do next</h3>
       <Prose>{groups.advice}</Prose>
@@ -244,7 +251,7 @@ export default function ResultView({ result }) {
     <section className="card narrative" aria-labelledby="story-heading">
       <h2 id="story-heading" className="card-title"><span className="title-icon"><Icon name="chat" /></span>In plain words</h2>
       {result.narrative ? (
-        <Narrative text={result.narrative.text} desktop={desktop} />
+        <Narrative text={result.narrative.text} desktop={desktop} estimated={estimated} />
       ) : <p>No narrative was saved for this result.</p>}
       {/* The ready-made text already ends with it. */}
       {!result.narrative?.text.includes(result.disclaimer) && <p className="disclaimer"><em>{result.disclaimer}</em></p>}

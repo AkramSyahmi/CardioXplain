@@ -34,7 +34,8 @@
 .gauge-detailed .gauge-scale { font-size: var(--text-md); font-weight: 500; }
 .gauge-mark { fill: var(--on-dark-2); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .gauge-detailed line { stroke-width: 6; stroke-linecap: round; }
-.gauge-track { stroke: rgba(255, 255, 255, 0.22); }
+/* Segments past the score: their own colour, softened with grey so they never look lit. */
+.gauge-track { stroke: color-mix(in srgb, var(--tone) 60%, #8b93a1); opacity: 0.66; }
 /* One number, --sweep, runs from 0 to the score. It turns the marker and lights each tick as the marker passes. */
 @property --sweep { syntax: "<number>"; inherits: true; initial-value: 0; }
 .gauge-detailed svg { --sweep: var(--score); animation: gauge-sweep 1.2s 0.1s cubic-bezier(0.4, 0, 0.1, 1) backwards; }

@@ -142,7 +142,7 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - `<RiskGauge detailed>` marks 40 and 70 outside the arc and shows the score as a white bar. One CSS number, `--sweep`, moves the bar and lights the segments together.
 - `groupNarrative` in `format.js` groups the saved explanation by sentence and keeps every word. A short text, or one with its own headings or lists, is shown as it is.
 - `<ActionCards>` inside a `.dash-actions` section gives the same large links as the dashboard.
-- An estimated tile stays white. Its icon and the words "Estimated value" are amber.
+- An estimated tile stays white. Its icon and the words "Estimated value" are amber. SHAP rows and the exact table use the same amber (`.est`), and "In plain words" lists the values that were not measured.
 
 ## Components
 

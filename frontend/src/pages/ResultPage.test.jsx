@@ -53,7 +53,7 @@ test("estimated result shows a warning and marks estimated factors", async () =>
   const warning = (await screen.findByText(/Estimated result/)).closest("p");
   expect(warning).toHaveTextContent("120/80 mmHg");
   const row = within(screen.getByRole("table", { name: "Factor contributions" })).getAllByRole("row")[1];
-  expect(within(row).getByText("120 mmHg (estimated)")).toBeInTheDocument();
+  expect(within(row).getAllByRole("cell")[1]).toHaveTextContent("120 mmHg (estimated)");
 });
 
 test("result without estimated fields shows no warning", async () => {
@@ -102,6 +102,7 @@ test("desktop: the score comes first, then its meaning, the numbers, the chart a
   const names = within(screen.getByRole("main")).getAllByRole("region").map((part) => part.getAttribute("aria-label") ?? document.getElementById(part.getAttribute("aria-labelledby")).textContent);
   expect(names).toEqual(["Risk score", "In plain words", "Your inputs", "What moved your risk", "Explore your results. Choose what to do next."]);
   expect(screen.getByText("Estimated result.")).toBeInTheDocument();
+  expect(within(screen.getByRole("region", { name: "In plain words" })).getByRole("note")).toHaveTextContent("Estimated, not measured: blood pressure 120/80 mmHg.");
   expect(screen.getByText("Less reliable at your age.")).toBeInTheDocument();
   expect(screen.getByText(RESULT.disclaimer)).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /^What-If Lifestyle Simulator/ })).toHaveAttribute("href", "/simulator");

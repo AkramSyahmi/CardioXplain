@@ -56,13 +56,13 @@ export default function ShapLedger({ shap, riskScore, riskPercent = percent(risk
           const word = effectWord(row.shap);
           const tone = { "Raises estimate": "up", "Lowers estimate": "down" }[word] ?? "none";
           return (
-            <li key={row.feature} className="ledger-row">
+            <li key={row.feature} className={estimated.includes(row.feature) ? "ledger-row ledger-estimated" : "ledger-row"}>
               <span className="ledger-icon"><Icon name={ICONS[row.feature] ?? "dots"} /></span>
               <span className="ledger-name">
                 {row.label}
                 <small>
                   {valueWithUnit(row.feature, row.value)}
-                  {estimated.includes(row.feature) && " (estimated)"}
+                  {estimated.includes(row.feature) && <span className="est"> (estimated)</span>}
                 </small>
               </span>
               <span className="ledger-bar" aria-hidden="true">

@@ -84,11 +84,17 @@
   /* In plain words: the largest text on the page after the score */
   .result-wide .narrative { display: flex; flex-direction: column; }
   .result-wide .narrative .lead { max-width: 60ch; font-size: 1.25rem; font-weight: 500; line-height: 1.6; letter-spacing: -0.01em; text-wrap: pretty; }
-  .result-wide .story { max-width: 62ch; margin-bottom: 24px; font-size: 1.1rem; font-weight: 500; line-height: 1.55; text-wrap: pretty; }
+  .result-wide .story { max-width: 70ch; margin-bottom: 28px; font-size: 1.0625rem; font-weight: 500; line-height: 1.6; text-wrap: pretty; }
   .result-wide .story p { margin: 0; }
-  .result-wide .story p + p { margin-top: 10px; }
-  .result-wide .story-opening { font-size: 1.4rem; font-weight: 600; line-height: 1.35; letter-spacing: -0.02em; }
-  .result-wide .story h3 { margin: 22px 0 4px; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; }
+  .result-wide .story p + p { margin-top: 12px; }
+  .result-wide .story-opening { font-size: 1.375rem; font-weight: 600; line-height: 1.4; letter-spacing: -0.018em; }
+  .result-wide .story h3 { margin: 26px 0 6px; font-size: 1.0625rem; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+
+  /* Amber = a typical value stood in for a measurement. Always with the word "estimated". */
+  .result-wide .narrative .story-assumed { display: flex; gap: 10px; margin: 8px 0 12px; padding: 10px 14px; border-radius: var(--r-md); background: var(--estimated-soft); color: var(--estimated-ink); font-size: var(--text-md); line-height: 1.5; }
+  .result-wide .story-assumed .icon { flex: none; margin-top: 2px; }
+  .result-wide .est { color: var(--estimated-ink); font-weight: 700; }
+  .result-wide .ledger-estimated .ledger-icon { background: var(--estimated-soft); color: var(--estimated-ink); }
   .result-wide .disclaimer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); font-weight: 500; }
   .result-wide .disclaimer em { font-style: normal; }
 

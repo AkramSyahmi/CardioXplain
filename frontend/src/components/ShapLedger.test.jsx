@@ -20,7 +20,7 @@ test("ledger says direction in words and marks estimated values", () => {
   render(<ShapLedger shap={SHAP} riskScore={0.563} estimated={["ap_hi"]} />);
   expect(screen.getByText("+12.4 pts")).toBeInTheDocument();
   expect(screen.getByText("Lowers estimate")).toBeInTheDocument();
-  expect(screen.getByText(/120 mmHg \(estimated\)/)).toBeInTheDocument();
+  expect(screen.getByText("(estimated)").parentElement).toHaveTextContent("120 mmHg (estimated)");
   expect(screen.getByText(/starts at the model baseline \(47%\)/)).toBeInTheDocument();
 });
 
