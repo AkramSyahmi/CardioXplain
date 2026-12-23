@@ -3,9 +3,12 @@
   .history-count { display: none; } /* the first tile says it */
   .history-overview .stat { min-height: 0; padding: 24px; gap: 10px; align-content: start; }
   .history-overview .stat-label { color: var(--ink-2); font-weight: 500; }
-  .history-overview .stat-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 0; }
+  .history-overview .stat-value { font-size: 2.6rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 0; }
   .history-overview .stat-value .chip { align-self: center; margin-left: 12px; padding: 6px 14px; }
   .history-list { margin-top: var(--card-gap); }
+}
+@media (min-width: 1101px) and (max-width: 1365px) {
+  .history-overview .stat-value .chip { margin-left: 8px; padding: 4px 10px; font-size: 0.9rem; } /* "Moderate" stays beside its number */
 }
 /* Phones and tablets keep the table only, as before. */
 @media (max-width: 1100px) {

@@ -74,7 +74,7 @@ export default function HistoryPage() {
           {/* Desktop only: phones and tablets keep the table by itself (HistoryPage.css). */}
           <div className="history-overview">
             <Summary predictions={history.predictions} />
-            <RiskTrend fit predictions={history.predictions} note="The line only joins separate assessments. A score can also
+            <RiskTrend tall predictions={history.predictions} note="The line only joins separate assessments. A score can also
               change because you gave different answers or typical values were used, not only because your health changed." />
           </div>
           <section className="card history-list" aria-labelledby="history-heading">

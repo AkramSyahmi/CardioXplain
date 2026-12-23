@@ -17,7 +17,6 @@
 .trend-dot { fill: var(--chart-point); stroke: #fff; stroke-width: 2.5; }
 .trend-value { font-size: 13px; font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
 .trend-axis { font-size: 12px; font-weight: 500; fill: var(--chart-label); font-variant-numeric: tabular-nums; }
-.trend-few { display: none; } /* desktop dashboard only */
 .trend-grid { stroke: var(--chart-grid); stroke-width: 1; }
 /* Result and time of the point under the mouse or finger. */
 .trend-tip {
@@ -36,4 +35,49 @@
 .trend-tip-below { transform: translate(-50%, 16px); } /* high points: the box would be cut off above the chart */
 .trend-tip strong { display: block; }
 .trend-hint { margin: 8px 0 0; }
+.trend-legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 20px; }
+.trend-legend i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; vertical-align: 1px; }
+.trend-legend span { color: var(--ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
+.legend-low { background: var(--risk-low); }
+.legend-mod { background: var(--risk-mod); }
+.legend-high { background: var(--risk-high); }
+.trend-threshold line { stroke-width: 1.5; stroke-dasharray: 6 5; }
+.threshold-mod line { stroke: var(--risk-mod); }
+.threshold-high line { stroke: var(--risk-high); }
 .chip.trend-down { color: var(--change-lower-ink); background: var(--change-lower-soft); }
+
+/* Desktop: the line and its numbers lead; everything else is quiet. base.css switches the movement off for people who ask for less. */
+@media (min-width: 1101px) {
+  .trend .trend-box { overflow: visible; } /* it never scrolls here, and the tooltip's shadow needs the room */
+  .trend .trend-yaxis { overflow: visible; }
+  .trend .trend-legend { margin-top: -8px; }
+  .trend .trend-hint { margin-top: 4px; }
+  .trend :is(.trend-axis, .band-label) { font-size: 13px; }
+  .trend .trend-grid { stroke-dasharray: 2 4; }
+  .trend .trend-threshold line { opacity: 0.65; }
+  .trend .trend-threshold .trend-axis { font-weight: 700; }
+  .trend .trend-line { stroke-width: 3; }
+  .trend .trend-dot { fill: var(--tile); stroke: var(--chart-point); stroke-width: 2.5; transition: r 0.2s ease-out, fill 0.2s ease-out, stroke 0.2s ease-out; }
+  .trend .trend-dot-main { fill: var(--chart-point); stroke: var(--tile); }
+  .trend .trend-value { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .trend .trend-value-latest { font-size: 18px; font-weight: 800; }
+  .trend .trend-chart { animation: trend-in 0.4s ease-out; }
+  .trend .trend-guide { stroke: var(--ink-3); stroke-dasharray: none; opacity: 0.5; transition: transform 0.2s ease-out; }
+
+  .trend .trend-tip { padding: 10px 16px 11px; border-radius: var(--r-md); background: var(--tile); color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; line-height: 1.4; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 6px 20px rgba(0, 0, 0, 0.14); animation: trend-in 0.2s ease-out; transition: left 0.2s ease-out, top 0.2s ease-out, transform 0.2s ease-out, opacity 0.2s ease-out; }
+  .trend .trend-tip strong { color: var(--ink); font-size: 1.15rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .trend .trend-tip-off { opacity: 0; }
+
+  /* First / Highest: two equal halves, and the white pill slides between them. */
+  .trend .trend-toggle { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .trend .trend-toggle::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: calc(50% - 3px); border-radius: var(--pill); background: var(--tile); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); transition: transform var(--glide); }
+  .trend .trend-toggle:has(button:last-child[aria-pressed="true"])::before { transform: translateX(100%); }
+  .trend .trend-toggle button { position: relative; transition: color var(--glide); }
+  .trend .trend-toggle button[aria-pressed="true"] { background: none; box-shadow: none; }
+  .trend .trend-compare .chip { transition: background-color var(--glide), color var(--glide); }
+  .trend .trend-versus { animation: trend-in 0.3s ease-out; }
+}
+@media (min-width: 1101px) and (max-width: 1439px) {
+  .trend .trend-toggle button { padding: 0 8px; } /* the switch stays beside the title */
+}
+@keyframes trend-in { from { opacity: 0; } }
