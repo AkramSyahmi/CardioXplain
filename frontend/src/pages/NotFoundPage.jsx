@@ -9,7 +9,7 @@ export default function NotFoundPage() {
         <span className="not-found-icon" aria-hidden="true"><Icon name="heart" size={40} /></span>
         <h1>Page not found</h1>
         <p>
-          <Link className="btn btn-primary" to="/">Go to the home page</Link>
+          <Link className="btn btn-primary" to="/">Go to the Home Page</Link>
         </p>
       </div>
     </main>

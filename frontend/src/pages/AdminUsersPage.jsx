@@ -56,7 +56,7 @@ function UserRow({ user, onUpdated }) {
         {/* Appears only after another role is picked, so an unchanged row has nothing to press by mistake. */}
         {role !== user.role && (
           <button type="button" className="save-role" disabled={busy} onClick={() => update({ role }, "Saved.")}>
-            Save role
+            Save Role
           </button>
         )}
       </td>
@@ -69,11 +69,11 @@ function UserRow({ user, onUpdated }) {
         </button>
         {/* Password reset stays folded away so each row is one line until it is needed. */}
         <details className="pw-reset">
-          <summary>Set new password</summary>
+          <summary>Set New Password</summary>
           <div className="pw-pop">
             <input type="password" aria-label={`New password for ${user.full_name}`} placeholder="New password"
               value={password} onChange={(e) => setPassword(e.target.value)} />
-            <button type="button" disabled={busy || !password} onClick={resetPassword}>Reset password</button>
+            <button type="button" disabled={busy || !password} onClick={resetPassword}>Reset Password</button>
           </div>
         </details>
         {message && <p role="status" className="row-message">{message}</p>}
@@ -166,7 +166,7 @@ export default function AdminUsersPage() {
           <span className="go go-light"><Icon name="plus" /></span>Create User
         </button>
       </PageHeader>
-      {loadError && <p role="alert" className="form-error">{loadError}</p>}
+      {loadError && <p role="alert" className="form-error"><Icon name="alert" size={18} />{loadError}</p>}
       {!users && !loadError && <Skeleton lines={6} />}
       {notice && <p role="status" className="users-notice">{notice}</p>}
       {users && groupByRole(users).map((group) => (
@@ -224,7 +224,7 @@ export default function AdminUsersPage() {
         </div>
         <div className="modal-actions">
           <button type="button" className="btn btn-light" onClick={closeCreate}>Cancel</button>
-          <button type="submit" disabled={busy}>{busy ? "Saving..." : "Save user"}</button>
+          <button type="submit" disabled={busy}>{busy ? "Saving..." : "Save User"}</button>
         </div>
       </form>
       </section>

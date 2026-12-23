@@ -108,6 +108,7 @@ export default function SimulatorPage() {
   const [estimated, setEstimated] = useState([]);
   const [basedOn, setBasedOn] = useState("");
   const [form, setForm] = useState(null);
+  const [noAssessment, setNoAssessment] = useState("");
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
   const [fields, setFields] = useState({});
@@ -137,7 +138,7 @@ export default function SimulatorPage() {
         setBasedOn(data.prediction_date ?? "");
         setForm(formFrom(data.inputs));
       })
-      .catch((err) => setLoadError(err.message));
+      .catch((err) => (err.status === 404 ? setNoAssessment : setLoadError)(err.message));
   }, []);
 
   function change(event) {
@@ -239,13 +240,14 @@ export default function SimulatorPage() {
         {basedOn && <span className="chip">Based on your latest assessment,  {formatDate(basedOn)}</span>}
       </PageHeader>
 
-      {loadError && (
-        <>
-          <p role="alert">{loadError}</p>
+      {noAssessment && (
+        <div className="empty">
+          <p role="alert">{noAssessment}</p>
           <p><Link className="btn btn-primary" to="/assessment">New Assessment</Link></p>
-        </>
+        </div>
       )}
-      {!form && !loadError && <Skeleton cards={2} lines={4} />}
+      {loadError && <p role="alert" className="form-error"><Icon name="alert" size={18} />{loadError}</p>}
+      {!form && !noAssessment && !loadError && <Skeleton cards={2} lines={4} />}
 
       {form && desktop && (
         <form className="sim-wide sim-controls" onSubmit={simulate} aria-busy={busy} noValidate>

@@ -207,3 +207,23 @@
 @media (min-width: 1700px) {
   .dash .today-task { font-size: 1rem; line-height: 1.5; } /* wider card, larger text */
 }
+
+/* 11. Small parts that every page shares. */
+@media (min-width: 1101px) {
+  /* Nothing to show yet: a white card, like "Recent assessments" on a new user's dashboard. */
+  .empty { padding: var(--card-pad); border-radius: var(--r-xl); background: var(--tile); box-shadow: var(--card-shadow); }
+  .empty p { margin: 0; padding: 0; background: none; font-weight: 500; }
+  .empty p + p { margin-top: 16px; }
+
+  .page > main { overflow-x: clip; } /* the chart needs one frame to follow a window that gets narrower; no scrollbar flashes meanwhile */
+  .page > main .sk-tile { border-radius: var(--r-xl); } /* same corners as the card that takes its place */
+  .history-list .history-table :is(th, td):last-child { text-align: right; } /* as on the dashboard */
+
+  /* Admin pages */
+  main .admin-section:not(.card) + .admin-section:not(.card) { margin-top: 48px; } /* a new part of the page, as above Quick actions */
+  .stats-6 .stat:is(.butter, .sage) { background: var(--tile); } /* a coloured tile would look like a health warning */
+  .stats-6 .stat:is(.butter, .sage) .unit { color: var(--ink-2); }
+  .admin-tables tbody th { font-size: 1rem; } /* on one line with its numbers */
+  .users-card td button { font-size: var(--text-md); }
+  .not-found h1 { margin-bottom: 20px; }
+}

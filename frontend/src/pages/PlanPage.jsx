@@ -204,10 +204,10 @@ export default function PlanPage() {
       </span>
       {!loaded && <Skeleton lines={6} />}
       {noAssessment && (
-        <>
+        <div className="empty">
           <p role="alert">{noAssessment}</p>
           <p><Link className="btn btn-primary" to="/assessment">New Assessment</Link></p>
-        </>
+        </div>
       )}
 
       {loadError && (

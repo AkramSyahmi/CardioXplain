@@ -64,7 +64,7 @@ test("admin can create a user", async () => {
   await userEvent.type(within(dialog).getByLabelText("Email"), "new@mail.com");
   await userEvent.selectOptions(within(dialog).getByLabelText("Role"), "admin");
   await userEvent.type(within(dialog).getByLabelText("Temporary password"), "TempPass1");
-  await userEvent.click(within(dialog).getByRole("button", { name: "Save user" }));
+  await userEvent.click(within(dialog).getByRole("button", { name: "Save User" }));
   // Dialog closes, the page confirms, and the new user is in the right role group.
   expect(await screen.findByText("New Admin was created and added to Administrators.")).toBeInTheDocument();
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -94,7 +94,7 @@ test("admin can change a role and deactivate a user", async () => {
   renderApp("/admin/users");
   let row = (await screen.findByText("ali@mail.com")).closest("tr");
   await userEvent.selectOptions(within(row).getByLabelText("Role for Ali Ahmad"), "admin");
-  await userEvent.click(within(row).getByRole("button", { name: "Save role" }));
+  await userEvent.click(within(row).getByRole("button", { name: "Save Role" }));
   // The user moves to the Administrators group, and the page says so.
   expect(await screen.findByText("Ali Ahmad is now in Administrators.")).toBeInTheDocument();
   const admins = screen.getByRole("table", { name: "Administrators" });
@@ -111,7 +111,7 @@ test("admin can reset a password", async () => {
   renderApp("/admin/users");
   const row = (await screen.findByText("ali@mail.com")).closest("tr");
   await userEvent.type(within(row).getByLabelText("New password for Ali Ahmad"), "NewPass99");
-  await userEvent.click(within(row).getByRole("button", { name: "Reset password" }));
+  await userEvent.click(within(row).getByRole("button", { name: "Reset Password" }));
   expect(await within(row).findByText("Password reset.")).toBeInTheDocument();
   expect(JSON.parse(api.mock.calls.find(([, o]) => o.method === "PATCH")[1].body)).toEqual({ password: "NewPass99" });
 });
@@ -123,15 +123,15 @@ test("activity log shows the latest 10 and can show all", async () => {
   renderApp("/admin");
   const logs = await screen.findByRole("table", { name: "Activity log" });
   expect(within(logs).getAllByRole("row")).toHaveLength(11); // header + 10
-  await userEvent.click(screen.getByRole("button", { name: "Show all 25" }));
+  await userEvent.click(screen.getByRole("button", { name: "Show All 25" }));
   expect(within(logs).getAllByRole("row")).toHaveLength(26);
 });
 
-test("password reset sits behind a Set new password toggle in each row", async () => {
+test("password reset sits behind a Set New Password toggle in each row", async () => {
   adminApi({ "GET /admin/users": [200, USERS] });
   renderApp("/admin/users");
   const row = (await screen.findByText("ali@mail.com")).closest("tr");
-  const toggle = within(row).getByText("Set new password");
+  const toggle = within(row).getByText("Set New Password");
   expect(toggle.closest("details")).not.toHaveAttribute("open");
   await userEvent.click(toggle);
   expect(toggle.closest("details")).toHaveAttribute("open");
@@ -172,7 +172,7 @@ test("create user dialog shows field errors and can be cancelled", async () => {
   await userEvent.click(open);
   const dialog = screen.getByRole("dialog", { name: "Create a user" });
   expect(within(dialog).getByLabelText("Full name")).toHaveFocus();
-  await userEvent.click(within(dialog).getByRole("button", { name: "Save user" }));
+  await userEvent.click(within(dialog).getByRole("button", { name: "Save User" }));
   expect(await within(dialog).findByText("Please enter a valid email address.")).toBeInTheDocument();
   expect(within(dialog).getByLabelText("Email")).toHaveAccessibleDescription("Please enter a valid email address.");
   await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));

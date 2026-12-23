@@ -104,7 +104,7 @@ export default function DashboardPage() {
         <span>For learning only. Your score is an estimate, so please see a doctor or clinic about any health concern.</span>
       </p>
 
-      {error && <p role="alert" className="form-error">{error}</p>}
+      {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{error}</p>}
       {!history && !error && <Skeleton tiles={3} cards={2} />}
 
       {/* Desktop reads top to bottom: the score and why, the trend beside today's plan, recent results, then what to do next.

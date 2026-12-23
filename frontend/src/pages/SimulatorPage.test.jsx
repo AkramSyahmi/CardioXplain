@@ -50,6 +50,14 @@ test("simulator without assessment shows message", async () => {
   expect(within(screen.getByRole("main")).getByRole("link", { name: "New Assessment" })).toHaveAttribute("href", "/assessment");
 });
 
+test("a server error is not shown as a missing assessment", async () => {
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /simulation": [500, { error: "Server problem." }] });
+  renderApp("/simulator");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Server problem.");
+  expect(within(screen.getByRole("main")).queryByRole("link", { name: "New Assessment" })).not.toBeInTheDocument();
+  expect(document.title).toBe("What-If Simulator | CardioXplain");
+});
+
 test("simulator sends only changed fields and shows before and after", async () => {
   const fetchMock = api({ "POST /simulation": [200, SIMULATION] });
   renderApp("/simulator");

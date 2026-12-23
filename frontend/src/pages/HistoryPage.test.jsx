@@ -63,6 +63,6 @@ test("a long history shows the latest 10 and can show all", async () => {
   renderApp("/history");
   const table = await screen.findByRole("table");
   expect(within(table).getAllByRole("row")).toHaveLength(11); // header + 10
-  await userEvent.click(screen.getByRole("button", { name: "Show all 23" }));
+  await userEvent.click(screen.getByRole("button", { name: "Show All 23" }));
   expect(within(table).getAllByRole("row")).toHaveLength(24);
 });

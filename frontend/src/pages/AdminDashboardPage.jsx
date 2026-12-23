@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 const LOG_PREVIEW = 10; // the log can hold 50 rows; the rest are one click away
 import { apiRequest } from "../api.js";
+import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import StatTile from "../components/StatTile.jsx";
 import { formatDateTime, logAction, logDescription } from "../format.js";
@@ -103,14 +104,14 @@ export default function AdminDashboardPage() {
 
       <section className="admin-section">
         <h2>Model evaluation</h2>
-        {modelError && <p role="alert" className="form-error">{modelError}</p>}
+        {modelError && <p role="alert" className="form-error"><Icon name="alert" size={18} />{modelError}</p>}
         {!model && !modelError && <Skeleton lines={5} />}
         {model && <Metrics metrics={model.metrics} training={model.training} />}
       </section>
 
       <section className="admin-section">
         <h2>System usage</h2>
-        {statsError && <p role="alert" className="form-error">{statsError}</p>}
+        {statsError && <p role="alert" className="form-error"><Icon name="alert" size={18} />{statsError}</p>}
         {stats && (
           <ul className="stats stats-6" aria-label="System usage">
             <StatTile label="Total users" value={stats.total_users} />
@@ -128,7 +129,7 @@ export default function AdminDashboardPage() {
 
       <section className="admin-section card">
         <h2>Recent activity</h2>
-        {logsError && <p role="alert" className="form-error">{logsError}</p>}
+        {logsError && <p role="alert" className="form-error"><Icon name="alert" size={18} />{logsError}</p>}
         {logs && logs.logs.length === 0 && <p>No activity yet.</p>}
         {logs && logs.logs.length > 0 && (
           <div className="table-scroll">
@@ -150,7 +151,7 @@ export default function AdminDashboardPage() {
           </div>
         )}
         {logs && !allLogs && logs.logs.length > LOG_PREVIEW && (
-          <button type="button" className="btn btn-light show-more" onClick={() => setAllLogs(true)}>Show all {logs.logs.length}</button>
+          <button type="button" className="btn btn-light show-more" onClick={() => setAllLogs(true)}>Show All {logs.logs.length}</button>
         )}
       </section>
     </>

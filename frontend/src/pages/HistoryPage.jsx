@@ -61,13 +61,13 @@ export default function HistoryPage() {
           <span className="go go-light"><Icon name="plus" /></span>New Assessment
         </Link>
       </PageHeader>
-      {error && <p role="alert" className="form-error">{error}</p>}
+      {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{error}</p>}
       {!history && !error && <Skeleton lines={6} />}
       {history && history.predictions.length === 0 && (
-        <>
+        <div className="empty">
           <p>{history.message}</p>
           <p><Link className="btn btn-primary" to="/assessment">New Assessment</Link></p>
-        </>
+        </div>
       )}
       {history && history.predictions.length > 0 && (
         <>
@@ -82,7 +82,7 @@ export default function HistoryPage() {
             <HistoryTable predictions={showAll ? history.predictions : history.predictions.slice(0, PREVIEW)} />
             {!showAll && history.predictions.length > PREVIEW && (
               <button type="button" className="btn btn-light show-more" onClick={() => setShowAll(true)}>
-                Show all {history.predictions.length}
+                Show All {history.predictions.length}
               </button>
             )}
           </section>

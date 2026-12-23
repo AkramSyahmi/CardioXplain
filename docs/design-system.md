@@ -187,6 +187,12 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - "Privacy and limits" is a native popover. It opens above the emergency line and never covers it.
 - The dots mean "working". The words "Preparing an answer..." are always beside them.
 
+## Messages and empty pages
+
+- Something failed: `<p role="alert" className="form-error">` with the `alert` icon. Never offer New Assessment for a server error; only a 404 means there is no assessment.
+- Nothing to show yet: `<div className="empty">` with one sentence and one button. On desktop it is a white card.
+- `PageHeader` also sets the browser tab title.
+
 ## Motion (desktop)
 
 Everything is in `styles/motion.css`. Use a token and a shared animation before writing a new one. Phones keep their own short transitions.
