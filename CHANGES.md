@@ -96,6 +96,7 @@ Used to update Chapter 3 and explain changes in Chapter 4.
 | 89 | 2026-12-24 | Desktop sidebar: the logo grows to 105% on hover instead of fading. | The fade was too weak to notice | Chapter 4 (user interface) |
 | 90 | 2026-12-24 | Result page: the "In plain words" heading is 24px at every desktop width. | On smaller desktops it was almost the same size as the sentence under it | Chapter 4 (user interface) |
 | 91 | 2026-12-24 | Result page: the "In plain words" heading is 27px on desktop. | At 24px it was still close to the 22px sentence under it | Chapter 4 (user interface) |
+| 92 | 2026-12-24 | Result page: the "In plain words" heading is brand blue on desktop. | The plain explanation is the part most users should read first | Chapter 4 (user interface) |
 
 ## Report fixes to do
 
