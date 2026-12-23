@@ -1,10 +1,9 @@
 // "What's driving your risk": the top SHAP factors that raise the latest result (XAI on the dashboard).
 import { Link } from "react-router";
-import { bmiRange, displayValue } from "../format.js";
+import { bmiRange, valueWithUnit } from "../format.js";
 import "./RiskDrivers.css";
 import Skeleton from "./Skeleton.jsx";
 
-const UNITS = { age: "years", height: "cm", weight: "kg", bmi: "kg/m²", ap_hi: "mmHg", ap_lo: "mmHg" };
 const SCALES = [5, 10, 20, 30, 50, 100];
 const MAJOR = 1; // percentage points; anything smaller is drawn in calm blue
 
@@ -15,7 +14,7 @@ export function barScale(biggest) {
 
 /** "68 kg · BMI 21.5 (healthy range)", "178 cm", "Above normal". bmi is left out when BMI has its own row. */
 function describe({ feature, value }, bmi, estimated) {
-  const text = [displayValue(feature, value), UNITS[feature]].filter((part) => part !== undefined).join(" ");
+  const text = valueWithUnit(feature, value);
   const mark = estimated.includes(feature) ? " (estimated)" : "";
   if (feature === "bmi") return `${text} (${bmiRange(value)})`;
   if (bmi && feature === "weight") {

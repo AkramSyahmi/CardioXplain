@@ -127,20 +127,18 @@ Not design-system work. Fix each one with its page.
 
 | Page | Issue | Level |
 |---|---|---|
-| Result, New Assessment | Text says the model uses only Yes/No for lifestyle, but cigarettes per day do change the score (CHANGES.md #29) | High |
-| Result, Simulator | "Average person" and "average risk in the data" describe the training data, where about half the people have CVD, not the public | High |
-| Result, Simulator | SHAP effects are percentage points but are written as "%" (the dashboard already says "pts") | Medium |
+| New Assessment | Text says the model uses only Yes/No for lifestyle, but cigarettes per day do change the score (CHANGES.md #29). Corrected on the Result page | High |
 | Dashboard, My History | The list of results does not say which ones used estimated values. `GET /history` needs to return `estimated_fields` | Medium |
 | Simulator, User Management | Error text is not linked to its field for screen readers (`aria-invalid`, `aria-describedby`) | Medium |
 | Simulator, User Management | A failed submit shows a yellow (warning) box, not an error style | Medium |
+| Backend | The prompt for the written explanation still tells the LLM that the model uses only Yes/No for lifestyle (`risk_narrative` in `llm_service.py`) | High |
+| Result | Right after a new prediction the header has no date, because `POST /predict` does not return `prediction_date`. It shows after a refresh | Low |
 | Result on phones | The "You" label can cover part of the total beside it | Medium |
-| Result | Exact numbers can show "-0.0%, Lowers risk" while the chart shows "0.0%" | Low |
 | Login | No "Forgot password": only an administrator can reset a password. It needs backend work | Medium |
 | Login | Registering with a used email says so, which lets someone check if an email has an account | Low |
 | Login | No privacy page, although health inputs are sent to DeepSeek for the written advice | Medium |
 | Tablet | Logo and Sign Out sit together in the middle of the top bar | Low |
 | Dashboard and others | The Back button returns near the top, because the page is still loading when the browser restores the scroll position | Low |
-| Result at 1280px | The percent labels under the SHAP chart sit very close together | Low |
 
 ## Clinical wording: what the code supports
 

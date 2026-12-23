@@ -32,6 +32,26 @@ export function displayValue(feature, value) {
   return value;
 }
 
+const UNITS = { age: "years", height: "cm", weight: "kg", bmi: "kg/m²", ap_hi: "mmHg", ap_lo: "mmHg" };
+
+/** The value with its unit: "120 mmHg", "58 years", "Normal". */
+export function valueWithUnit(feature, value) {
+  return [displayValue(feature, value), UNITS[feature]].filter((part) => part !== undefined).join(" ");
+}
+
+/** A SHAP effect in percentage points: 0.041 -> "+4.1 pts". Anything that rounds to 0.0 has no sign. */
+export function effectText(shap) {
+  const points = Math.abs(shap * 100).toFixed(1);
+  if (points === "0.0") return "0.0 pts";
+  return `${shap < 0 ? "−" : "+"}${points} pts`;
+}
+
+/** The direction in words, by the same rounding. */
+export function effectWord(shap) {
+  if (effectText(shap) === "0.0 pts") return "No effect";
+  return shap > 0 ? "Raises estimate" : "Lowers estimate";
+}
+
 const LOG_ACTIONS = {
   LOGIN: "Signed in", LOGIN_FAILED: "Sign-in failed", REGISTER: "Registered", PREDICT: "Risk assessment",
   SIMULATE: "What-If simulation", NAVIGATOR: "Care Navigator question", HEALTH_PLAN: "Health plan created",

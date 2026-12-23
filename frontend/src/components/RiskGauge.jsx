@@ -51,8 +51,8 @@ export default function RiskGauge({ percent, category, size = "large" }) {
         <p className="gauge-read" aria-hidden="true">{percent}<span className="unit">%</span></p>
       </div>
       <figcaption>
-        <span className="gauge-scale" aria-hidden="true">Low under 40 · Moderate · High 70+</span>
         <span className={`chip ${categoryClass(category)}`}>{category} risk</span>
+        <span className="gauge-scale" aria-hidden="true">Low 0–39% · Moderate 40–69% · High 70%+</span>
       </figcaption>
     </figure>
   );

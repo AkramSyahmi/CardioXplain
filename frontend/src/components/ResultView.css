@@ -15,11 +15,15 @@
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  margin: 20px 0 0;
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
   background: rgba(255, 255, 255, 0.08);
   color: var(--on-dark);
   font-size: var(--text-label);
 }
+.risk-card .estimate + .estimate { margin-top: 12px; }
+.risk-meaning { margin: 16px auto 0; max-width: 56ch; text-align: center; font-size: var(--text-md); line-height: 1.5; color: var(--on-dark); }
 .risk-card .estimate strong { color: #fff; }
 .risk-card .estimate .icon { color: var(--estimated-icon); flex: none; margin-top: 2px; }
 
@@ -35,10 +39,13 @@
 .tile-icon { --round: 40px; background: var(--panel); }
 .tile .big-num { font-size: 2rem; overflow-wrap: anywhere; }
 .tile-sub { font-size: var(--text-xs); font-weight: 600; color: var(--ink-2); }
-.meter { display: flex; gap: 3px; height: 24px; }
+.meter { display: flex; gap: 3px; height: 12px; }
 .meter span { flex: 1; border-radius: 3px; background: rgba(16, 19, 23, 0.12); }
 .meter span.on { background: var(--ink); }
 .lifestyle { margin: 0 4px; font-size: var(--text-md); }
+
+/* The two biggest pushes, before the chart */
+.main-pushes { list-style: none; margin: 0 0 14px; padding: 12px 16px; display: grid; gap: 4px; border-radius: var(--r-md); background: var(--panel); font-size: var(--text-label); font-variant-numeric: tabular-nums; }
 
 /* Exact numbers */
 .exact { margin-top: 18px; }
@@ -52,7 +59,8 @@
 
 /* Explore links */
 .explore { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.explore .btn { width: 100%; justify-content: space-between; min-height: 56px; }
+.explore .btn { width: 100%; justify-content: space-between; min-height: 60px; text-align: left; }
+.explore small { display: block; font-size: var(--text-xs); font-weight: 500; color: var(--ink-2); }
 .explore .btn:has(.go) { padding-right: 8px; }
 
 @media (max-width: 1100px) {

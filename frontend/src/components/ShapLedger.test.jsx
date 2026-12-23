@@ -18,16 +18,24 @@ test("tiny effects still get a valid scale", () => {
 
 test("ledger says direction in words and marks estimated values", () => {
   render(<ShapLedger shap={SHAP} riskScore={0.563} estimated={["ap_hi"]} />);
-  expect(screen.getByText("+12.4%")).toBeInTheDocument();
-  expect(screen.getByText("Lowers risk")).toBeInTheDocument();
-  expect(screen.getByText(/120 \(estimated\)/)).toBeInTheDocument();
-  expect(screen.getByText(/Everyone starts at the average risk in the data \(47%\)/)).toBeInTheDocument();
+  expect(screen.getByText("+12.4 pts")).toBeInTheDocument();
+  expect(screen.getByText("Lowers estimate")).toBeInTheDocument();
+  expect(screen.getByText(/120 mmHg \(estimated\)/)).toBeInTheDocument();
+  expect(screen.getByText(/starts at the model baseline \(47%\)/)).toBeInTheDocument();
+});
+
+test("an effect that rounds to zero is neutral, whatever its sign", () => {
+  const { container } = render(<ShapLedger riskScore={0.563}
+    shap={[...SHAP, { feature: "smoke", label: "Smoking", value: 0, shap: -0.0003 }]} />);
+  expect(screen.getByText("0.0 pts")).toHaveClass("none");
+  expect(screen.getByText("No effect")).toBeInTheDocument();
+  expect(container.querySelectorAll(".ledger-seg.none")).toHaveLength(1);
 });
 
 test("total uses the backend's percent so it matches the gauge", () => {
   render(<ShapLedger shap={SHAP} riskScore={0.3951} riskPercent={39} />);
   expect(screen.getByText("39%")).toBeInTheDocument();
-  expect(screen.getByText(/add up to your 39%/)).toBeInTheDocument();
+  expect(screen.getByText(/to your 39%/)).toBeInTheDocument();
 });
 
 test("smoking row adjusted with Framingham data gets a note (CHANGES.md #29)", () => {

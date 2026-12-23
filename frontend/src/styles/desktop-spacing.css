@@ -5,8 +5,8 @@
   /* 1. Readable small text for users aged 35-54 (small captions grow through --text-xs in tokens.css). */
   .help { font-size: var(--text-md); }
 
-  /* 2. SHAP chart: wider name column so "Systolic blood pressure" stays on one line on laptops. */
-  .ledger { --cols: 44px minmax(170px, 1.3fr) minmax(0, 2fr) 74px; }
+  /* 2. SHAP chart: wider name column so "Diastolic blood pressure" stays on one line on laptops. */
+  .ledger { --cols: 44px minmax(182px, 1.3fr) minmax(0, 2fr) 82px; }
 
   /* 3. Form fields: label, box and help text a little further apart; more space between fields. */
   .field { gap: 8px; margin-bottom: 22px; }

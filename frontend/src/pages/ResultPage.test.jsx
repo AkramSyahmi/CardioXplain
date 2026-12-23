@@ -18,13 +18,17 @@ test("result view shows score, factors and narrative", async () => {
   const table = screen.getByRole("table", { name: "Factor contributions" });
   const rows = within(table).getAllByRole("row");
   expect(within(rows[1]).getByText("Systolic blood pressure")).toBeInTheDocument();
-  expect(within(rows[1]).getByText("+15.2%")).toBeInTheDocument();
-  expect(within(rows[1]).getByText("Raises risk")).toBeInTheDocument();
-  expect(within(rows[2]).getByText("-3.1%")).toBeInTheDocument();
-  expect(within(rows[2]).getByText("Lowers risk")).toBeInTheDocument();
+  expect(within(rows[1]).getByText("+15.2 pts")).toBeInTheDocument();
+  expect(within(rows[1]).getByText("Raises estimate")).toBeInTheDocument();
+  expect(within(rows[2]).getByText("−3.1 pts")).toBeInTheDocument();
+  expect(within(rows[2]).getByText("Lowers estimate")).toBeInTheDocument();
   expect(screen.getByText(RESULT.narrative.text)).toBeInTheDocument();
   expect(screen.getByText(RESULT.disclaimer)).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "What-If Lifestyle Simulator" })).toHaveAttribute("href", "/simulator");
+  expect(screen.getByText(/present now, not a forecast/)).toBeInTheDocument();
+  expect(screen.getByText(/^Biggest push up/)).toHaveTextContent("Systolic blood pressure (140 mmHg), +15.2 pts");
+  expect(screen.getByText(/^Biggest push down/)).toHaveTextContent("Physical activity (Yes), −3.1 pts");
+  expect(screen.queryByText(/Less reliable at your age/)).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /^What-If Lifestyle Simulator/ })).toHaveAttribute("href", "/simulator");
 });
 
 test("result view shows shap_error when shap is null", async () => {
@@ -47,10 +51,9 @@ test("estimated result shows a warning and marks estimated factors", async () =>
   mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history/7": [200, estimated] });
   renderApp("/result/7");
   const warning = (await screen.findByText(/Estimated result/)).closest("p");
-  expect(warning).toHaveTextContent("systolic blood pressure, diastolic blood pressure");
   expect(warning).toHaveTextContent("120/80 mmHg");
   const row = within(screen.getByRole("table", { name: "Factor contributions" })).getAllByRole("row")[1];
-  expect(within(row).getByText("120 (estimated)")).toBeInTheDocument();
+  expect(within(row).getByText("120 mmHg (estimated)")).toBeInTheDocument();
 });
 
 test("result without estimated fields shows no warning", async () => {
@@ -60,14 +63,21 @@ test("result without estimated fields shows no warning", async () => {
   expect(screen.queryByText(/Estimated result/)).not.toBeInTheDocument();
 });
 
-test("result shows lifestyle amounts and the Yes/No note", async () => {
+test("an age outside the training data is pointed out", async () => {
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history/7": [200, { ...RESULT, inputs: { ...RESULT.inputs, age: 23 } }] });
+  renderApp("/result/7");
+  expect((await screen.findByText("Less reliable at your age.")).closest("p")).toHaveTextContent("aged 30 to 65, and you entered 23");
+});
+
+test("result shows lifestyle amounts and how the model uses them", async () => {
   const withAmounts = { ...RESULT, inputs: { ...RESULT.inputs, cigarettes_per_day: 20, drinks_per_week: 3, activity_minutes: 60 } };
   mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history/7": [200, withAmounts] });
   renderApp("/result/7");
-  expect(await screen.findByText(/20 cigarettes per day/)).toBeInTheDocument();
-  expect(screen.getByText(/3 drinks per week/)).toBeInTheDocument();
-  expect(screen.getByText(/60 minutes of exercise per week/)).toBeInTheDocument();
-  expect(screen.getByText(/The risk model uses Yes\/No for lifestyle/)).toBeInTheDocument();
+  const inputs = await screen.findByRole("region", { name: "Your inputs" });
+  expect(inputs).toHaveTextContent("20cigarettes a day");
+  expect(inputs).toHaveTextContent("3 drinks per week");
+  expect(inputs).toHaveTextContent("60min a week");
+  expect(within(inputs).getByText(/Cigarettes per day change the score/)).toBeInTheDocument();
 });
 
 test("saved result without SHAP explains why the chart is missing", async () => {

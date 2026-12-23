@@ -1,4 +1,4 @@
-.ledger { --cols: 44px minmax(120px, 1fr) minmax(0, 2.2fr) 74px; }
+.ledger { --cols: 44px minmax(120px, 1fr) minmax(0, 2.2fr) 82px; }
 .ledger-intro { color: var(--ink-2); max-width: 62ch; margin-bottom: 18px; }
 
 .ledger-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -11,11 +11,15 @@
 .ledger-seg { position: absolute; top: 7px; bottom: 7px; border-radius: 6px; }
 .ledger-seg.up { background: linear-gradient(90deg, var(--xai-up-soft), var(--xai-up)); }
 .ledger-seg.down { background: linear-gradient(270deg, var(--xai-down-soft), var(--xai-down)); }
+.ledger-seg.none { background: var(--xai-baseline); }
+/* Thin line from the end of one bar to the start of the next, so the running total can be followed. */
+.ledger-link { position: absolute; top: 27px; height: 34px; border-left: 1px solid var(--ink-3); }
 .ledger-avg { position: absolute; top: 4px; bottom: 4px; border-left: 2px dashed var(--xai-baseline); }
 
 .ledger-effect { text-align: right; font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .ledger-effect.up { color: var(--xai-up-ink); }
 .ledger-effect.down { color: var(--xai-down-ink); }
+.ledger-effect.none { color: var(--ink-2); }
 
 .ledger-total { padding-top: 10px; border-top: 1px solid var(--line); margin-top: 4px; }
 .ledger-total .ledger-icon { background: var(--ink); color: #fff; }
@@ -46,7 +50,7 @@
 .ledger-axis-track { grid-column: 3; position: relative; height: 1.4em; font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); }
 .ledger-axis-track span { position: absolute; transform: translateX(-50%); }
 
-.ledger-legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 14px 0 0; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
+.ledger-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 14px 0 0; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
 .ledger-legend i { display: inline-block; width: 22px; height: 8px; border-radius: 4px; margin-right: 7px; vertical-align: middle; }
 .ledger-legend i.up { background: var(--xai-up); }
 .ledger-legend i.down { background: var(--xai-down); }
@@ -55,8 +59,9 @@
 
 /* Phones: each bar drops under its name so names are never squeezed. */
 @media (max-width: 720px) {
-  .ledger { --cols: 36px minmax(0, 1fr) 64px; }
+  .ledger { --cols: 36px minmax(0, 1fr) 78px; }
   .ledger-icon { --round: 36px; }
   .ledger-bar { grid-column: 2 / -1; grid-row: 2; height: 26px; }
   .ledger-axis-track { grid-column: 2 / -1; }
+  .ledger-link { display: none; }
 }

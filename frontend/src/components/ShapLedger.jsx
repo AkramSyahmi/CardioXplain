@@ -1,6 +1,6 @@
-// SHAP waterfall (UC-300): everyone starts at the average risk, each factor pushes up or down,
-// and the pushes add up to the user's risk. SHAP values are in probability terms, so they sum exactly.
-import { displayValue } from "../format.js";
+// SHAP waterfall (UC-300): it starts at the model's baseline, each factor pushes up or down, and the pushes
+// add up to the user's estimate. SHAP values are in probability terms, so they sum exactly (in percentage points).
+import { effectText, effectWord, valueWithUnit } from "../format.js";
 import Icon from "./Icon.jsx";
 import "./ShapLedger.css";
 
@@ -27,15 +27,9 @@ export function ledgerRows(shap, riskScore) {
   return { baseline, rows, scale: { lo, hi } };
 }
 
-function effectText(shap) {
-  const points = Math.abs(shap * 100).toFixed(1);
-  if (points === "0.0") return "0.0%";
-  return shap < 0 ? `−${points}%` : `+${points}%`;
-}
-
-/** Axis labels on round numbers: every 5 points on a narrow scale, every 10 on a wide one. */
+/** Axis labels on round numbers: every 5, 10 or 20 points, so they never touch on a wide scale. */
 function axisTicks({ lo, hi }) {
-  const step = hi - lo > 0.25 ? 0.1 : 0.05;
+  const step = hi - lo > 0.45 ? 0.2 : hi - lo > 0.25 ? 0.1 : 0.05;
   const ticks = [];
   for (let x = Math.ceil(lo / step - 1e-9) * step; x <= hi + 1e-9; x += step) ticks.push(round2(x));
   return ticks;
@@ -46,37 +40,38 @@ export default function ShapLedger({ shap, riskScore, riskPercent = percent(risk
   const { baseline, rows, scale } = ledgerRows(shap, riskScore);
   const pos = (x) => ((x - scale.lo) / (scale.hi - scale.lo)) * 100;
   const axis = axisTicks(scale);
-  const average = <span className="ledger-avg" style={{ left: `${pos(baseline)}%` }} />;
+  const start = <span className="ledger-avg" style={{ left: `${pos(baseline)}%` }} />;
   const smokingAdjusted = shap.some((item) => item.adjusted);
 
   return (
     <div className="ledger">
       <p className="ledger-intro">
-        Everyone starts at the average risk in the data ({percent(baseline)}%). Each factor pushed you up or down
-        from there, and the pushes add up to your {riskPercent}%.
+        The chart starts at the model baseline ({percent(baseline)}%), the average estimate for a sample of its training
+        data, not the public. Each factor then moves it up or down in percentage points (pts), to your {riskPercent}%.
       </p>
       <ol className="ledger-rows">
         {rows.map((row) => {
-          const up = row.shap >= 0;
-          const word = effectText(row.shap) === "0.0%" ? "No effect" : up ? "Raises risk" : "Lowers risk";
+          const word = effectWord(row.shap);
+          const tone = { "Raises estimate": "up", "Lowers estimate": "down" }[word] ?? "none";
           return (
             <li key={row.feature} className="ledger-row">
               <span className="ledger-icon"><Icon name={ICONS[row.feature] ?? "dots"} /></span>
               <span className="ledger-name">
                 {row.label}
                 <small>
-                  {displayValue(row.feature, row.value)}
+                  {valueWithUnit(row.feature, row.value)}
                   {estimated.includes(row.feature) && " (estimated)"}
                 </small>
               </span>
               <span className="ledger-bar" aria-hidden="true">
-                {average}
-                <span className={`ledger-seg ${up ? "up" : "down"}`} style={{
+                {start}
+                <span className="ledger-link" style={{ left: `${pos(row.to)}%` }} />
+                <span className={`ledger-seg ${tone}`} style={{
                   left: `${pos(Math.min(row.from, row.to))}%`,
                   width: `max(2px, ${(Math.abs(row.shap) / (scale.hi - scale.lo)) * 100}%)`,
                 }} />
               </span>
-              <span className={`ledger-effect ${up ? "up" : "down"}`}>
+              <span className={`ledger-effect ${tone}`}>
                 {effectText(row.shap)}
                 <span className="visually-hidden">{word}</span>
               </span>
@@ -85,9 +80,9 @@ export default function ShapLedger({ shap, riskScore, riskPercent = percent(risk
         })}
         <li className="ledger-row ledger-total">
           <span className="ledger-icon"><Icon name="heart" /></span>
-          <span className="ledger-name">Your estimate<small>average + all pushes</small></span>
+          <span className="ledger-name">Your estimate<small>baseline + all pushes</small></span>
           <span className="ledger-bar" aria-hidden="true">
-            {average}
+            {start}
             <span className="ledger-you" style={{ left: `${pos(riskScore)}%` }} />
           </span>
           <span className="ledger-effect">{riskPercent}%</span>
@@ -99,9 +94,9 @@ export default function ShapLedger({ shap, riskScore, riskPercent = percent(risk
         </span>
       </div>
       <p className="ledger-legend" aria-hidden="true">
-        <span><i className="up" />Raises your risk</span>
-        <span><i className="down" />Lowers your risk</span>
-        <span><i className="avg" />Average person</span>
+        <span><i className="up" />Raises the estimate</span>
+        <span><i className="down" />Lowers the estimate</span>
+        <span><i className="avg" />Model baseline ({percent(baseline)}%)</span>
       </p>
       {smokingAdjusted && (
         <p className="ledger-note">
