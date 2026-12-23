@@ -144,6 +144,14 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - `<ActionCards>` inside a `.dash-actions` section gives the same large links as the dashboard.
 - An estimated tile stays white. Its icon and the words "Estimated value" are amber. SHAP rows and the exact table use the same amber (`.est`), and "In plain words" lists the values that were not measured.
 
+### What-If Simulator
+
+- `<SliderField>` joins a slider and a number box. `max` is the API's limit. `easy` is where the slider ends for everyday values; typing a higher number makes the slider grow to `max`.
+- The black mark is the assessment's value. Blue shows the user's change.
+- The slider glides when a value is typed or reset. While it is dragged it follows the pointer exactly.
+- The page never works out a risk itself. The gauge moves between two scores the API returned.
+- Phones keep the plain number boxes.
+
 ## Components
 
 | Need | Use |

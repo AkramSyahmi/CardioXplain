@@ -1,4 +1,5 @@
 // Half-circle tick gauge for the risk score. The category always comes from the backend and is shown in words.
+import { useLayoutEffect, useRef, useState } from "react";
 import "./RiskGauge.css";
 
 const TICKS = 51;
@@ -23,8 +24,30 @@ function tickColour(t) {
   return "rgb(229,72,77)";
 }
 
-/** detailed: the desktop result page. Marks where Moderate and High start and shows the score as a white bar on the arc. */
-export default function RiskGauge({ percent, category, size = "large", detailed = false }) {
+/** The printed number while the marker moves from another score: it reads the marker's place, so the two always agree. */
+function useMovingNumber(svg, from, percent) {
+  const [shown, setShown] = useState(from ?? percent);
+  useLayoutEffect(() => {
+    if (from === undefined) return undefined;
+    let frame;
+    const started = performance.now();
+    const step = () => {
+      const sweep = parseFloat(getComputedStyle(svg.current).getPropertyValue("--sweep"));
+      if (Number.isNaN(sweep) || performance.now() - started > 1400) return setShown(percent);
+      frame = requestAnimationFrame(step);
+      return setShown(Math.round(sweep * 100));
+    };
+    step();
+    return () => cancelAnimationFrame(frame);
+  }, [svg, from, percent]);
+  return from === undefined ? percent : shown;
+}
+
+/** from: with detailed, the marker and the number start at this percent instead of 0. Both ends come from the backend.
+    detailed: the desktop result page. Marks where Moderate and High start and shows the score as a white bar on the arc. */
+export default function RiskGauge({ percent, category, size = "large", detailed = false, from }) {
+  const svg = useRef(null);
+  const shown = useMovingNumber(svg, from, percent);
   const value = percent / 100;
   const cx = 200, cy = detailed ? 226 : 210, inner = 150, outer = 190;
   const at = (radius, t) => [cx + radius * Math.cos(Math.PI * (1 - t)), cy - radius * Math.sin(Math.PI * (1 - t))];
@@ -58,7 +81,7 @@ export default function RiskGauge({ percent, category, size = "large", detailed 
   return (
     <figure className={`gauge gauge-${size}${detailed ? " gauge-detailed" : ""}`}>
       <div className="gauge-dial">
-        <svg style={detailed ? { "--score": place } : undefined} viewBox={detailed ? "0 0 400 260" : "0 0 400 230"} role="img" aria-label={`Risk gauge: ${percent} percent, ${category} risk`}>
+        <svg ref={svg} style={detailed ? { "--score": place, "--from": (from ?? 0) / 100 } : undefined} viewBox={detailed ? "0 0 400 260" : "0 0 400 230"} role="img" aria-label={`Risk gauge: ${percent} percent, ${category} risk`}>
           {ticks}
           {detailed && [0, 40, 70, 100].map((mark) => {
             const [x, y] = mark % 100 ? at(outer + 23, mark / 100) : [at((inner + outer) / 2, mark / 100)[0], cy + 26];
@@ -72,7 +95,7 @@ export default function RiskGauge({ percent, category, size = "large", detailed 
           ) : <circle cx={cx + (inner - 26) * Math.cos(needle)} cy={cy - (inner - 26) * Math.sin(needle)} r="7"
             fill="currentColor" />}
         </svg>
-        <p className="gauge-read" aria-hidden="true">{percent}<span className="unit">%</span></p>
+        <p className="gauge-read" aria-hidden="true">{shown}<span className="unit">%</span></p>
       </div>
       <figcaption>
         <span className={`chip ${categoryClass(category)}`}>{category} risk</span>

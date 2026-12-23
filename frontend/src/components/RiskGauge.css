@@ -43,5 +43,5 @@
 .gauge-needle { transform-origin: 200px 226px; transform: rotate(calc((var(--sweep) - var(--score)) * 180deg)); }
 .gauge-detailed .gauge-needle-gap { stroke: var(--slate-mid); stroke-width: 16; }
 .gauge-detailed .gauge-needle-bar { stroke: #fff; stroke-width: 7; }
-@keyframes gauge-sweep { from { --sweep: 0; } }
+@keyframes gauge-sweep { from { --sweep: var(--from); } }
 @keyframes gauge-fade { from { opacity: 0; transform: scale(0.96); } }

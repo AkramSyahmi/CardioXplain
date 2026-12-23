@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { setToken } from "../api.js";
 import { RESULT, USER, mockApi, renderApp } from "../test/helpers.jsx";
@@ -131,4 +131,54 @@ test("simulator shows Yes/No for an old assessment without amounts", async () =>
   expect(await screen.findByText("Physical activity: No to Yes")).toBeInTheDocument();
   const sent = JSON.parse(fetchMock.mock.calls.find(([url, o]) => url === "/api/simulation" && o.method === "POST")[1].body);
   expect(sent).toEqual({ active: 1 });
+});
+
+describe("desktop", () => {
+  beforeEach(() => vi.stubGlobal("matchMedia", (query) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} })));
+  afterEach(() => vi.unstubAllGlobals());
+
+  test("slider and number box share one value, and Reset brings the assessment back", async () => {
+    const fetchMock = api({ "POST /simulation": [200, SIMULATION] });
+    renderApp("/simulator");
+    const box = await screen.findByLabelText("Cigarettes per day");
+    const slider = screen.getByRole("slider", { name: "Cigarettes per day, slider" });
+    expect(box).toHaveAccessibleDescription("Your assessment: 20");
+    expect(screen.getByRole("button", { name: "Reset" })).toBeDisabled();
+    fireEvent.change(slider, { target: { value: "5" } });
+    expect(box).toHaveValue(5);
+    expect(box).toHaveAccessibleDescription("Your assessment: 20 −15 per day");
+    await userEvent.click(screen.getByRole("button", { name: "Simulate" }));
+    expect(await screen.findByRole("img", { name: "Risk gauge: 82 percent, High risk" })).toBeInTheDocument();
+    expect(screen.getByText("Cigarettes per day: 20 to 5")).toBeInTheDocument();
+    const sent = JSON.parse(fetchMock.mock.calls.find(([url, o]) => url === "/api/simulation" && o.method === "POST")[1].body);
+    expect(sent).toEqual({ cigarettes_per_day: 5 });
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(box).toHaveValue(20);
+    expect(screen.queryByRole("heading", { name: "Simulation result" })).not.toBeInTheDocument();
+  });
+
+  test("a typed value past the end of the slider is kept and the slider grows to the API's limit", async () => {
+    api();
+    renderApp("/simulator");
+    const box = await screen.findByLabelText("Moderate exercise min/week");
+    const slider = screen.getByRole("slider", { name: /^Moderate exercise/ });
+    expect(slider).toHaveAttribute("max", "600");
+    fireEvent.change(box, { target: { value: "900" } });
+    expect(box).toHaveValue(900);
+    expect(slider).toHaveAttribute("max", "3000");
+  });
+
+  test("an original between two slider steps can be reached again", async () => {
+    api({ "GET /simulation": [200, { inputs: { ...INPUTS, weight: 92.3 }, estimated_fields: ["cholesterol"] }] });
+    renderApp("/simulator");
+    const box = await screen.findByLabelText("Weight kg");
+    const slider = screen.getByRole("slider", { name: /^Weight/ });
+    expect(slider).toHaveAttribute("min", "20"); // the API's limit
+    fireEvent.change(slider, { target: { value: "85" } });
+    expect(box).toHaveValue(85);
+    fireEvent.change(slider, { target: { value: "92" } });
+    expect(box).toHaveValue(92.3);
+    expect(screen.getByText("Cholesterol").parentElement).toHaveTextContent("Estimated");
+    expect(screen.getByText("Glucose").parentElement).not.toHaveTextContent("Estimated");
+  });
 });

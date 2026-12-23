@@ -67,7 +67,7 @@
   .tile .big-num { font-size: 1.7rem; }
 }
 
-/* Desktop. Everything is under .result-wide, so the simulator's chart and the phone layout keep their look. */
+/* Desktop. Everything is under .result-wide, so phones keep their look. The simulator (.sim-wide) shares the chart. */
 @media (min-width: 1101px) {
   .result-wide { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr); gap: var(--card-gap); }
   .result-wide > :is(.result-inputs, .factors, .dash-actions) { grid-column: 1 / -1; }
@@ -93,8 +93,8 @@
   /* Amber = a typical value stood in for a measurement. Always with the word "estimated". */
   .result-wide .narrative .story-assumed { display: flex; gap: 10px; margin: 8px 0 12px; padding: 10px 14px; border-radius: var(--r-md); background: var(--estimated-soft); color: var(--estimated-ink); font-size: var(--text-md); line-height: 1.5; }
   .result-wide .story-assumed .icon { flex: none; margin-top: 2px; }
-  .result-wide .est { color: var(--estimated-ink); font-weight: 700; }
-  .result-wide .ledger-estimated .ledger-icon { background: var(--estimated-soft); color: var(--estimated-ink); }
+  :is(.result-wide, .sim-wide) .est { color: var(--estimated-ink); font-weight: 700; }
+  :is(.result-wide, .sim-wide) .ledger-estimated .ledger-icon { background: var(--estimated-soft); color: var(--estimated-ink); }
   .result-wide .disclaimer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); font-weight: 500; }
   .result-wide .disclaimer em { font-style: normal; }
 
@@ -116,31 +116,31 @@
 
   /* Chart: hairline tracks, one solid colour each way, faint lines at the axis numbers, one dashed baseline */
   .result-wide .main-pushes { grid-template-columns: auto auto 1fr; gap: 4px 40px; margin-bottom: 20px; padding: 0; background: none; font-size: 1.05rem; }
-  .result-wide .ledger { --cols: 28px minmax(200px, 260px) minmax(0, 1fr) 92px; }
-  .result-wide .ledger-intro { max-width: 90ch; margin-bottom: 24px; font-weight: 500; }
-  .result-wide .ledger-row { column-gap: 16px; }
-  .result-wide .ledger-icon { --round: 28px; background: none; color: var(--ink-2); }
-  .result-wide .ledger-name small { margin-top: 2px; font-size: var(--text-sm); color: var(--ink-2); }
-  .result-wide .ledger-bar { height: 44px; border-radius: 0; background: linear-gradient(var(--panel), var(--panel)) center / 100% 4px no-repeat; }
-  .result-wide .ledger-bar::before {
+  :is(.result-wide, .sim-wide) .ledger { --cols: 28px minmax(200px, 260px) minmax(0, 1fr) 92px; }
+  :is(.result-wide, .sim-wide) .ledger-intro { max-width: 90ch; margin-bottom: 24px; font-weight: 500; }
+  :is(.result-wide, .sim-wide) .ledger-row { column-gap: 16px; }
+  :is(.result-wide, .sim-wide) .ledger-icon { --round: 28px; background: none; color: var(--ink-2); }
+  :is(.result-wide, .sim-wide) .ledger-name small { margin-top: 2px; font-size: var(--text-sm); color: var(--ink-2); }
+  :is(.result-wide, .sim-wide) .ledger-bar { height: 44px; border-radius: 0; background: linear-gradient(var(--panel), var(--panel)) center / 100% 4px no-repeat; }
+  :is(.result-wide, .sim-wide) .ledger-bar::before {
     content: "";
     position: absolute;
     inset: -5px 0;
     background: repeating-linear-gradient(90deg, var(--line) var(--grid-from), var(--line) calc(var(--grid-from) + 1px), transparent calc(var(--grid-from) + 1px), transparent calc(var(--grid-from) + var(--grid-step)));
   }
-  .result-wide .ledger-seg { top: 16px; bottom: 16px; border-radius: 6px; }
-  .result-wide .ledger-seg.up { background: var(--xai-up); }
-  .result-wide .ledger-seg.down { background: var(--xai-down); }
-  .result-wide .ledger-link { top: 28px; height: 42px; border-color: var(--xai-baseline); }
-  .result-wide .ledger-avg { top: -5px; bottom: -5px; border-left-width: 1px; }
-  .result-wide .ledger-effect { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
-  .result-wide .ledger-total { padding-top: 16px; }
-  .result-wide .ledger-total .ledger-icon { background: none; color: var(--ink); }
-  .result-wide .ledger-total .ledger-effect { font-size: 1.75rem; font-weight: 800; }
-  .result-wide .ledger-you { top: 8px; bottom: 8px; }
-  .result-wide .ledger-you::after { top: -26px; font-size: var(--text-sm); }
-  .result-wide .ledger-axis { column-gap: 16px; }
-  .result-wide .ledger-note { max-width: 90ch; }
+  :is(.result-wide, .sim-wide) .ledger-seg { top: 16px; bottom: 16px; border-radius: 6px; }
+  :is(.result-wide, .sim-wide) .ledger-seg.up { background: var(--xai-up); }
+  :is(.result-wide, .sim-wide) .ledger-seg.down { background: var(--xai-down); }
+  :is(.result-wide, .sim-wide) .ledger-link { top: 28px; height: 42px; border-color: var(--xai-baseline); }
+  :is(.result-wide, .sim-wide) .ledger-avg { top: -5px; bottom: -5px; border-left-width: 1px; }
+  :is(.result-wide, .sim-wide) .ledger-effect { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+  :is(.result-wide, .sim-wide) .ledger-total { padding-top: 16px; }
+  :is(.result-wide, .sim-wide) .ledger-total .ledger-icon { background: none; color: var(--ink); }
+  :is(.result-wide, .sim-wide) .ledger-total .ledger-effect { font-size: 1.75rem; font-weight: 800; }
+  :is(.result-wide, .sim-wide) .ledger-you { top: 8px; bottom: 8px; }
+  :is(.result-wide, .sim-wide) .ledger-you::after { top: -26px; font-size: var(--text-sm); }
+  :is(.result-wide, .sim-wide) .ledger-axis { column-gap: 16px; }
+  :is(.result-wide, .sim-wide) .ledger-note { max-width: 90ch; }
   .result-wide .dash-actions { margin-top: 28px; }
 }
 @media (min-width: 1101px) and (max-width: 1439px) {

@@ -1,8 +1,9 @@
 // Risk result: score, SHAP explanation (UC-300), LLM narrative (UC-400). Figure 3.29.
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import Markdown from "react-markdown";
 import { Link } from "react-router";
 import { effectText, effectWord, groupNarrative, valueWithUnit } from "../format.js";
+import useGrowingBars from "../useGrowingBars.js";
 import useMedia from "../useMedia.js";
 import ActionCards from "./ActionCards.jsx";
 import Icon from "./Icon.jsx";
@@ -181,28 +182,6 @@ function Narrative({ text, desktop, estimated }) {
       <Prose>{groups.advice}</Prose>
     </div>
   );
-}
-
-/** Desktop: when a row of the chart first scrolls into view, its bar grows from its starting point, then its link line shows. */
-function useGrowingBars(box, desktop) {
-  useEffect(() => {
-    if (!desktop || typeof IntersectionObserver === "undefined") return undefined;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const observer = new IntersectionObserver((entries) => {
-      entries.filter((entry) => entry.isIntersecting).forEach(({ target }, i) => {
-        observer.unobserve(target);
-        const delay = i * 70;
-        const bar = target.querySelector(".ledger-seg");
-        // Clipped, not scaled, so the round ends keep their shape.
-        bar?.animate([{ clipPath: bar.classList.contains("down") ? "inset(0 0 0 100% round 6px)" : "inset(0 100% 0 0 round 6px)" },
-          { clipPath: "inset(0 0 0 0 round 6px)" }], { duration: 700, delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" });
-        target.querySelector(".ledger-link, .ledger-you").animate([{ opacity: 0 }, { opacity: 1 }],
-          { duration: 300, delay: delay + 250, easing: "ease-out", fill: "backwards" });
-      });
-    });
-    box.current.querySelectorAll(".ledger-bar").forEach((bar) => observer.observe(bar));
-    return () => observer.disconnect();
-  }, [box, desktop]);
 }
 
 export default function ResultView({ result }) {
