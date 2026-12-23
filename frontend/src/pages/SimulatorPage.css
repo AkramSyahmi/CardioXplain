@@ -69,15 +69,45 @@
   .sim-wide .compare-caption { margin: 0; text-align: center; font-size: 1.2rem; letter-spacing: -0.02em; }
   .sim-wide .compare .gauge-scale { color: var(--on-dark-2); opacity: 1; }
   .sim-wide .compare-arrow { background: rgba(255, 255, 255, 0.12); }
-  .sim-wide .delta { font-size: 1.15rem; }
-  .sim-wide .compare > .fixed-values { gap: 8px 32px; }
-  .sim-wide .compare > .fixed-values li { padding: 0; background: none; color: #fff; font-size: 1.05rem; }
-  .sim-wide .compare > .help { color: var(--on-dark-2); }
+  .sim-wide > h2 { scroll-margin-top: 24px; } /* the page scrolls to it after a simulation */
+  /* The exact difference */
+  .risk-diff { grid-column: 1 / -1; justify-self: center; display: flex; align-items: center; gap: 16px; margin: 4px 0 0; }
+  .risk-diff strong { font-size: 4.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+  .risk-diff > span:not(.visually-hidden) { display: grid; gap: 2px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+  .risk-diff small { color: var(--on-dark-2); font-size: 1rem; font-weight: 500; letter-spacing: 0; }
+  .risk-diff.is-lower strong { color: #7fdca6; }
+  .risk-diff.is-higher strong { color: #ff9d97; }
+  /* Changed values: one column each, the assessment's value beside the what-if one */
+  .changed-values { grid-column: 1 / -1; justify-self: center; display: flex; max-width: 100%; margin: 0; padding: 20px 0; list-style: none; border-radius: var(--r-lg); background: rgba(255, 255, 255, 0.06); }
+  .changed-values li { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 12px 24px; padding: 0 clamp(12px, 5vw - 48px, 28px); text-align: center; white-space: nowrap; }
+  .changed-values li + li { border-left: 1px solid rgba(255, 255, 255, 0.14); }
+  .changed-values p { grid-column: 1 / -1; margin: 0; color: #fff; font-size: 1.05rem; font-weight: 600; }
+  .changed-values small { color: var(--on-dark-2); font-size: var(--text-md); font-weight: 500; letter-spacing: 0; }
+  .changed-values span { color: var(--on-dark-2); font-size: 1.6rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .changed-values span small { display: block; }
+  .changed-values .is-new { color: #fff; font-weight: 800; }
+  .sim-wide .compare > .help { color: var(--on-dark-2); text-wrap: balance; }
   .sim-wide h3:not(.compare-caption) { margin-bottom: 16px; font-size: var(--h2); letter-spacing: -0.03em; }
   .sim-wide .narrative .lead { max-width: 76ch; font-size: 1.15rem; font-weight: 500; line-height: 1.6; text-wrap: pretty; }
+  /* What this means: the outcome first, then the reasons, then the advice */
+  .sim-story { max-width: 76ch; font-size: 1.0625rem; font-weight: 500; line-height: 1.6; text-wrap: pretty; }
+  .sim-story p { margin: 0; }
+  .sim-story p + p { margin-top: 10px; }
+  .sim-opening { margin-bottom: 12px; font-size: 1.375rem; font-weight: 600; line-height: 1.4; letter-spacing: -0.018em; }
+  .sim-story h4 { margin: 20px 0 4px; font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; }
+  .sim-wide .narrative .disclaimer { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-weight: 500; }
   .sim-wide .exact { margin-top: 12px; }
+
+  /* Opening a result: the panel rises, the marker, score and difference move together, then the category and values show. */
+  .sim-wide .compare, .sim-wide .narrative { animation: sim-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .sim-wide .narrative { animation-delay: 0.15s; }
+  .sim-wide .gauge-detailed svg, .risk-diff strong { animation: gauge-sweep 1.2s 0.5s cubic-bezier(0.4, 0, 0.1, 1) backwards; }
+  .risk-diff strong { --score: 1; --from: 0; --sweep: var(--score); }
+  .compare-arrow ~ .compare-side .chip { animation: sim-word 0.4s 1.3s ease-out backwards; } /* its category is not shown beside a number still on its way */
+  .changed-values li { animation: sim-word 0.5s 1.3s ease-out backwards; }
 }
 @media (min-width: 1101px) and (prefers-reduced-motion: reduce) {
   .sim-actions button[type="submit"]:disabled::before { display: none; } /* a ring that does not turn looks stuck; the word says it */
 }
 @keyframes sim-word { from { opacity: 0; } }
+@keyframes sim-rise { from { opacity: 0; transform: translateY(24px); } }

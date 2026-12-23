@@ -149,7 +149,10 @@ describe("desktop", () => {
     expect(box).toHaveAccessibleDescription("Your assessment: 20 −15 per day");
     await userEvent.click(screen.getByRole("button", { name: "Simulate" }));
     expect(await screen.findByRole("img", { name: "Risk gauge: 82 percent, High risk" })).toBeInTheDocument();
-    expect(screen.getByText("Cigarettes per day: 20 to 5")).toBeInTheDocument();
+    expect(screen.getByText("The model's estimate is 4.6 percentage points lower in this scenario.")).toBeInTheDocument();
+    expect(screen.getByText("−4.6")).toBeInTheDocument(); // the API's exact number, not 87 - 82
+    const values = within(screen.getByRole("list", { name: "Values changed in this scenario" })).getAllByRole("listitem");
+    expect(values.map((item) => item.textContent)).toEqual(["Cigarettes per dayAssessment 20 What-if 5"]);
     const sent = JSON.parse(fetchMock.mock.calls.find(([url, o]) => url === "/api/simulation" && o.method === "POST")[1].body);
     expect(sent).toEqual({ cigarettes_per_day: 5 });
     await userEvent.click(screen.getByRole("button", { name: "Reset" }));

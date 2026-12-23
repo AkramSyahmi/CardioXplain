@@ -24,8 +24,8 @@ function tickColour(t) {
   return "rgb(229,72,77)";
 }
 
-/** The printed number while the marker moves from another score: it reads the marker's place, so the two always agree. */
-function useMovingNumber(svg, from, percent) {
+/** A printed whole number that follows an element's gauge-sweep animation (0 to 1), so everything on that sweep agrees. */
+export function useMovingNumber(svg, from, percent) {
   const [shown, setShown] = useState(from ?? percent);
   useLayoutEffect(() => {
     if (from === undefined) return undefined;
@@ -33,7 +33,7 @@ function useMovingNumber(svg, from, percent) {
     const started = performance.now();
     const step = () => {
       const sweep = parseFloat(getComputedStyle(svg.current).getPropertyValue("--sweep"));
-      if (Number.isNaN(sweep) || performance.now() - started > 1400) return setShown(percent);
+      if (Number.isNaN(sweep) || performance.now() - started > 2500) return setShown(percent);
       frame = requestAnimationFrame(step);
       return setShown(Math.round(sweep * 100));
     };

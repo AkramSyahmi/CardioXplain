@@ -6,9 +6,9 @@ import FieldError from "../components/FieldError.jsx";
 import Markdown from "react-markdown";
 import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
-import { described, displayValue, formatDate } from "../format.js";
+import { described, displayValue, formatDate, groupNarrative } from "../format.js";
 import { ShapTable } from "../components/ResultView.jsx";
-import RiskGauge from "../components/RiskGauge.jsx";
+import RiskGauge, { useMovingNumber } from "../components/RiskGauge.jsx";
 import ShapLedger from "../components/ShapLedger.jsx";
 import SliderField from "../components/SliderField.jsx";
 import YesNoField from "../components/YesNoField.jsx";
@@ -56,6 +56,40 @@ function changeSentence(points) {
   return `The model's estimate is ${Math.abs(points)} percentage points ${points < 0 ? "lower" : "higher"} in this scenario.`;
 }
 
+/** Desktop: the API's exact difference as a large number. It counts on the same sweep as the gauge and ends on that value. */
+function Difference({ points }) {
+  const number = useRef(null);
+  const done = useMovingNumber(number, 0, 100) / 100;
+  const shown = Math.abs(done === 1 ? points : points * done).toFixed(1);
+  return (
+    <p className={`risk-diff ${points < 0 ? "is-lower" : points > 0 ? "is-higher" : ""}`}>
+      <span className="visually-hidden">{changeSentence(points)}</span>
+      <strong ref={number} aria-hidden="true">{shown === "0.0" ? "" : points < 0 ? "−" : "+"}{shown}</strong>
+      <span aria-hidden="true">percentage points<small>{points === 0 ? "The model's estimate stays the same" : `${points < 0 ? "Lower" : "Higher"} model estimate`} in this scenario</small></span>
+    </p>
+  );
+}
+
+/** Desktop: every changed value, the assessment's beside the what-if one, in the order of the sliders. */
+function ChangedValues({ inputs, changes }) {
+  const names = [...LIFESTYLE.flatMap((item) => [item.amount, item.flag]), "weight"].filter((name) => name in changes);
+  return (
+    <ul className="changed-values" aria-label="Values changed in this scenario">
+      {names.map((name) => (
+        <li key={name}>
+          <p>{SLIDERS[name] ? <>{SLIDERS[name].label} <small>{SLIDERS[name].unit}</small></> : LABELS[name]}</p>
+          <span><small>Assessment</small> {displayValue(name, inputs[name])}</span>{" "}
+          <span className="is-new"><small>What-if</small> {displayValue(name, changes[name])}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Prose({ children }) {
+  return <Markdown allowedElements={["p", "strong", "em"]} unwrapDisallowed>{children}</Markdown>;
+}
+
 /** Under each box: is this the assessment's value or a what-if value? */
 function Compared({ name, form, inputs }) {
   const original = displayValue(name, inputs[name]);
@@ -79,6 +113,7 @@ export default function SimulatorPage() {
   const [busy, setBusy] = useState(false);
   const [simulation, setSimulation] = useState(null);
   const [sentChanges, setSentChanges] = useState({});
+  const [run, setRun] = useState(0); // a new number per simulation, so its result opens from the start
   const heading = useRef(null);
   const comparison = useRef(null);
   const desktop = useMedia("(min-width: 1101px)");
@@ -88,7 +123,10 @@ export default function SimulatorPage() {
   useEffect(() => {
     if (!simulation) return;
     heading.current.focus({ preventScroll: true });
-    comparison.current.querySelector(".compare").scrollIntoView?.({ block: "nearest" });
+    const matches = (query) => window.matchMedia?.(query).matches;
+    if (matches("(min-width: 1101px)")) {
+      heading.current.scrollIntoView?.({ block: "start", behavior: matches("(prefers-reduced-motion: reduce)") ? "auto" : "smooth" });
+    } else comparison.current.querySelector(".compare").scrollIntoView?.({ block: "nearest" });
   }, [simulation]);
 
   useEffect(() => {
@@ -128,6 +166,7 @@ export default function SimulatorPage() {
     try {
       setSimulation(await apiRequest("/simulation", { method: "POST", body: changes }));
       setSentChanges(changes);
+      setRun((number) => number + 1);
     } catch (err) {
       setError(err.message);
       setFields(err.fields || {});
@@ -174,12 +213,18 @@ export default function SimulatorPage() {
       ) : <p role="alert">{simulation.simulated.shap_error}</p>}
     </section>
   );
+  const story = desktop && simulation ? groupNarrative(simulation.narrative.text) : null;
   const meaning = simulation && (
-    <section className="card narrative" aria-labelledby="means-heading">
+    <section className="card narrative" key={`meaning-${run}`} aria-labelledby="means-heading">
       <h3 id="means-heading">What this means</h3>
-      <div className="lead">
-        <Markdown allowedElements={["p", "strong", "em"]} unwrapDisallowed>{simulation.narrative.text}</Markdown>
-      </div>
+      {story ? (
+        <div className="sim-story">
+          <div className="sim-opening"><Prose>{story.opening}</Prose></div>
+          <Prose>{story.factors.join("\n\n")}</Prose>
+          <h4>What to do next</h4>
+          <Prose>{story.advice}</Prose>
+        </div>
+      ) : <div className="lead"><Prose>{simulation.narrative.text}</Prose></div>}
       {/* The ready-made text already ends with it. */}
       {!simulation.narrative.text.includes(simulation.disclaimer) && <p className="disclaimer"><em>{simulation.disclaimer}</em></p>}
       <button type="button" className="plan-button" onClick={() => navigate("/plan", { state: { lifestyle: sentChanges } })}>
@@ -301,7 +346,7 @@ export default function SimulatorPage() {
                 Simulate to update the result.</p>
             )}
           </div>
-          <div className={desktop ? "card card-dark compare" : "card compare"}>
+          <div className={desktop ? "card card-dark compare" : "card compare"} key={run}>
             <div className="compare-side">
               <h3 className="compare-caption">Your assessment</h3>
               <RiskGauge percent={simulation.original.risk_percent} category={simulation.original.risk_category} size="small" {...(desktop && { size: "large", detailed: true, from: simulation.original.risk_percent })} />
@@ -310,14 +355,15 @@ export default function SimulatorPage() {
             <div className="compare-side">
               <h3 className="compare-caption">What-if scenario</h3>
               <RiskGauge percent={simulation.simulated.risk_percent} category={simulation.simulated.risk_category} size="small"
-                key={JSON.stringify(sentChanges)} {...(desktop && { size: "large", detailed: true, from: simulation.original.risk_percent })} />
+                {...(desktop && { size: "large", detailed: true, from: simulation.original.risk_percent })} />
             </div>
+            {desktop ? <><Difference points={points} /><ChangedValues inputs={inputs} changes={sentChanges} /></> : <>
             <p className={`delta ${points < 0 ? "delta-down" : points > 0 ? "delta-up" : ""}`}>{changeSentence(points)}</p>
             <ul className="fixed-values" aria-label="Values changed in this scenario">
               {Object.entries(sentChanges).map(([name, value]) => (
                 <li key={name}>{LABELS[name]}: {displayValue(name, inputs[name])} to {displayValue(name, value)}</li>
               ))}
-            </ul>
+            </ul></>}
             <p className="help">
               Both estimates use the current model. This shows how it reacts to different values, not what would happen in
               real life.{looksOff && " The two percentages are rounded down; the difference uses the exact estimates."}
