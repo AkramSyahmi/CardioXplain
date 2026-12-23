@@ -5,7 +5,7 @@
 .stat.butter { background: var(--butter); }
 .stat.butter .unit { color: #5c4a12; }
 
-.admin-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--card-gap); margin-bottom: 16px; }
+.admin-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--card-gap); margin-bottom: var(--card-gap); }
 @media (min-width: 1101px) { /* both tables fit their half of the page, so no column is cut off */
   .admin-tables .table-scroll table { min-width: 0; }
   .admin-tables :is(th, td) { padding-left: 10px; padding-right: 10px; }

@@ -36,7 +36,7 @@
 
 /* Desktop: plan length choices and the generate button on one compact row. */
 @media (min-width: 1101px) {
-  .plan-create { padding: 18px 24px; }
+  .plan-create { padding: 18px var(--card-pad); }
   .plan-create-body { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 24px; row-gap: 12px; }
   .plan-create-body > p { flex-basis: 100%; margin: 0; }
   .plan-create .plan-length { margin: 0; }

@@ -6,8 +6,6 @@
   --ground: #f5f7fa;  /* page */
   --tile: #ffffff;    /* cards, fields */
   --panel: #f5f6f8;   /* quiet area inside a card */
-  --tile-quiet: #e9edf5;  /* less important number tiles on the desktop dashboard */
-  --panel-quiet: #f1f3f7; /* items inside a white dashboard card */
   --night: #0f1216;   /* black menu item, login panel, phone tab bar */
   --night-2: #1b2027; /* hover on --night */
   --slate: linear-gradient(135deg, #0f172a, #1e293b); /* dark risk cards (dashboard and result page) */
@@ -23,7 +21,6 @@
 
   /* Lines */
   --line: #e2e6eb;
-  --line-card: #dde2ea;  /* edge of dashboard cards */
   --line-2: #d5dae1;     /* line on the grey page, empty progress track */
   --line-button: #c9ced6; /* edge of white buttons */
   --field-line: #868f9c; /* edge of anything you can fill in or tick: 3.3:1 on white (WCAG 1.4.11 needs 3:1) */
@@ -141,3 +138,24 @@
   :root { --hairline: 1px solid rgba(15, 23, 42, 0.1); --card-shadow: none; --shadow: none; }
 }
 @media (min-width: 1440px) { :root { --card-gap: 20px; } }
+
+/* The signed-in desktop look, set by the dashboard and shared by every page after login (values measured on apple.com).
+   It is set on the page content only, so the sidebar, the login page and its quick-login box keep the values above. */
+@media (min-width: 1101px) {
+  :root:has(.shell, .not-found) { --ground: #f5f5f7; --page-pad: 24px; --content: 1680px; } /* content never gets wider than this */
+  .page > main, .not-found {
+    --ink: #1d1d1f; --ink-2: #515154; --chart-label: #515154; /* 7:1 on the grey page */
+    --on-dark-2: #c5ccd6;
+    --panel: #f5f5f7; --panel-hover: #e8e8ed; /* quiet areas and quiet buttons on white */
+    --line: #e8e8ed; --hairline: 0 solid transparent; /* dividers; cards have no edge */
+    --chart-line: var(--blue);
+    --r-xl: 28px; --r-lg: 20px; --r-md: 14px;
+    --card-shadow: 2px 4px 12px rgba(0, 0, 0, 0.08);
+    --card-shadow-hover: 2px 4px 16px rgba(0, 0, 0, 0.16);
+    --glide: 0.3s cubic-bezier(0, 0, 0.5, 1); /* every hover and press */
+    --text-xs: 0.9rem; --text-sm: 0.9rem; --text-md: 0.95rem; --text-label: 1rem; --h-sm: 40px;
+    --h2: 1.4rem;
+    --card-gap: 20px;
+  }
+}
+@media (min-width: 1440px) { .page > main, .not-found { --card-pad: 32px; --h2: 1.5rem; } }

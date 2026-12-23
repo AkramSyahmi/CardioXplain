@@ -6,7 +6,7 @@
   .help { font-size: var(--text-md); }
 
   /* 2. SHAP chart: wider name column so "Diastolic blood pressure" stays on one line on laptops. */
-  .ledger { --cols: 44px minmax(182px, 1.3fr) minmax(0, 2fr) 82px; }
+  .ledger { --cols: 44px minmax(200px, 1.3fr) minmax(0, 2fr) 82px; }
 
   /* 3. Form fields: label, box and help text a little further apart; more space between fields. */
   .field { gap: 8px; margin-bottom: 22px; }
@@ -18,7 +18,6 @@
 
   /* 5. One distance from a card's title to its content everywhere. */
   .card-head, .card-title, .form-section h2 { margin-bottom: 16px; }
-  .card-title { font-size: 1.3rem; } /* titles with an icon: same size as every other card title */
 }
 
 /* 6. Laptops: one explore button per row, so long labels never wrap into the arrow. */
@@ -40,70 +39,73 @@
   .history-table th, .history-table td { padding-left: 10px; padding-right: 10px; }
 }
 
-/* 9. Flat look: lines instead of shadows. Both lines are drawn with box-shadow, so nothing changes size. */
+/* 9. The shared look of every page after login, taken from the dashboard. Values: end of tokens.css.
+     A new page gets all of this by using .card, .btn, .chip, .field, tables and <PageHeader>. */
 @media (min-width: 1101px) {
   .topbar { box-shadow: 1px 0 0 var(--line); }
-  .trend-toggle button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--line-button); }
+
+  /* Page: one width, centred. The footer text lines up with the cards. */
+  .page > main { max-width: calc(var(--content) + 2 * var(--page-pad)); color: var(--ink); }
+  .page > .app-footer { padding-inline: max(var(--page-pad), calc((100% - var(--content)) / 2)); }
+
+  /* Type: a large title with one quiet line under it, then one size for every card title. */
+  .page > main h1 { font-size: 3rem; line-height: 1.08; letter-spacing: -0.045em; }
+  .page > main h2 { font-size: var(--h2); line-height: 1.2; letter-spacing: -0.03em; }
+  .page > main .page-icon { display: none; }
+  .page > main .page-heading { grid-template-columns: minmax(0, 1fr); }
+  .page > main .page-lead { grid-column: 1; margin-top: 8px; font-size: 1.3rem; letter-spacing: -0.01em; }
+  .page > main :is(.help, .stat-note) { font-weight: 500; }
+
+  /* Buttons. In a white card, small links and secondary buttons are a grey pill without an outline.
+     On the grey page a secondary button is white, so it can still be seen. */
+  .page > main :is(button, .btn) { transition: background-color var(--glide), border-color var(--glide), transform var(--glide); }
+  .page > main :is(a, button):active:not(:disabled) { transform: scale(0.98); }
+  .page > main .btn-light { border-color: transparent; }
+  .page > main .card:not(.card-dark) :is(.btn-light, .history-table a, .card-head > a, .today-link, .today-more, .users-card td button:not(.danger), .pw-reset:not([open]) summary) { border-color: transparent; background: var(--panel); transition: background-color var(--glide), transform var(--glide); }
+  .page > main .btn-light:hover:not(:disabled),
+  .page > main .card:not(.card-dark) :is(.btn-light, .history-table a, .card-head > a, .today-link, .today-more, .users-card td button:not(.danger), .pw-reset:not([open]) summary):hover:not(:disabled) { border-color: transparent; background: var(--panel-hover); color: var(--ink); }
+
+  /* Tables in cards: thin dividers, and the first and last columns line up with the card title. */
+  .page > main .card th { border-bottom-width: 1px; }
+  .page > main .card :is(th, td):first-child { padding-left: 0; }
+  .page > main .card :is(th, td):last-child { padding-right: 0; }
+
+  /* Risk chart */
+  .trend .trend-line { stroke-width: 3; }
+  .trend .trend-chart rect { opacity: 0.45; }
+  .trend :is(.trend-axis, .band-label) { font-size: 13px; }
+  .trend .trend-value { font-size: 14px; }
+  .trend .trend-toggle button[aria-pressed="true"] { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+}
+@media (min-width: 1101px) and (prefers-reduced-motion: reduce) {
+  .page > main :is(a, button):active:not(:disabled) { transform: none; }
 }
 
-/* 10. Dashboard, styled after apple.com: cool-grey page, white cards with no edge, one soft shadow, 28px corners.
+/* 10. Dashboard only: how its cards are arranged.
      row 1  the score and why, on one navy panel
      row 2  trend with its two facts, beside today's plan
      row 3  recent results
-     row 4  quick actions, one card each
-   Everything is under .dash or main:has(.dash), so other pages keep their look. */
+     row 4  quick actions, one card each */
 @media (min-width: 1101px) {
-  :root:has(.dash) { --page-pad: 24px; --ground: #f5f5f7; --content: 1680px; } /* wider than this, table rows get hard to follow */
-  main:has(.dash) {
-    --ink: #1d1d1f; --ink-2: #515154; --chart-label: #515154; /* 7:1 on the grey page */
-    --on-dark-2: #c5ccd6;
-    --r-xl: 28px; --r-lg: 20px; --r-md: 14px;
-    --hairline: 0 solid transparent; --line-card: #e8e8ed;
-    --card-shadow: 2px 4px 12px rgba(0, 0, 0, 0.08);
-    --card-shadow-hover: 2px 4px 16px rgba(0, 0, 0, 0.16);
-    --glide: 0.3s cubic-bezier(0, 0, 0.5, 1);
-    --quiet: #f5f5f7; --quiet-hover: #e8e8ed; /* buttons and controls on white */
-    --text-xs: 0.9rem; --text-sm: 0.9rem; --text-md: 0.95rem; --text-label: 1rem; --h-sm: 40px;
-    --gutter: 20px; /* between cards */
-    --inset: 24px;  /* inside every card */
-    max-width: calc(var(--content) + 2 * var(--page-pad));
-  }
-  main:has(.dash) + .app-footer { padding-inline: max(var(--page-pad), calc((100% - var(--content)) / 2)); } /* lines up with the cards */
-
-  /* Page title: large, with one quiet line under it. */
-  main:has(.dash) .page-header { margin-bottom: 12px; }
-  main:has(.dash) .page-icon { display: none; }
-  main:has(.dash) .page-heading { grid-template-columns: minmax(0, 1fr); }
-  main:has(.dash) .page-heading .page-lead { grid-column: 1; margin-top: 8px; font-size: 1.3rem; letter-spacing: -0.01em; }
-  main:has(.dash) h1 { font-size: 3rem; line-height: 1.08; letter-spacing: -0.045em; }
+  main:has(.dash) .page-header { margin-bottom: 12px; } /* the note below belongs to the title */
   main:has(.dash) .edu-note { margin-bottom: 28px; padding: 0; background: none; color: var(--ink-2); }
-  .dash { color: var(--ink); }
-  main:has(.dash) :is(.edu-note, .help, .stat-note, .recent-summary, .today-empty p) { font-weight: 500; }
-  .dash h2 { font-size: 1.4rem; line-height: 1.2; letter-spacing: -0.03em; }
+  main:has(.dash) :is(.edu-note, .recent-summary, .today-empty p) { font-weight: 500; }
 
   .dash { isolation: isolate; gap: 0; }
   .dash:not(:has(.stat-main)) { margin-top: 28px; } /* loading or error: only the quick actions show */
   .dash:has(.stat-main) {
-    grid-template-columns: repeat(2, calc((100% - var(--gutter)) * 7 / 24)) minmax(0, 1fr);
-    grid-template-rows: auto var(--gutter) auto auto 1fr; /* the last one is empty: it takes the extra height of a long plan, so the trend card keeps its size */
+    grid-template-columns: repeat(2, calc((100% - var(--card-gap)) * 7 / 24)) minmax(0, 1fr);
+    grid-template-rows: auto var(--card-gap) auto auto 1fr; /* the last one is empty: it takes the extra height of a long plan, so the trend card keeps its size */
   }
   /* The navy panel and the trend card each hold two parts, so their surface is drawn behind both. */
   .dash:has(.stat-main)::before, .dash:has(.stat-main)::after { content: ""; z-index: -1; border-radius: var(--r-xl); box-shadow: var(--card-shadow); }
   .dash::before { grid-area: 3 / 1 / 5 / 3; background: var(--tile); }
   .dash::after { grid-area: 1 / 1 / 2 / -1; background: var(--slate); }
-  .dash > .card { padding: var(--inset); }
   .dash > :is(.drivers, .trend) { border-radius: 0; background: none; box-shadow: none; }
-
-  /* Buttons on white: a quiet grey pill, no outline. */
-  .dash :is(.recent, .today) :is(.card-head a, td a, .today-link, .today-more) { border-color: transparent; background: var(--quiet); transition: background-color var(--glide), transform var(--glide); }
-  .dash :is(.recent, .today) :is(.card-head a, td a, .today-link, .today-more):hover { background: var(--quiet-hover); color: var(--ink); }
-  .dash .btn-light { border-color: transparent; background: var(--quiet); }
-  .dash .btn-light:hover:not(:disabled) { border-color: transparent; background: var(--quiet-hover); }
-  .dash :is(a, button):active { transform: scale(0.98); }
 
   /* Row 1: the score is the largest thing on the page. */
   .dash > .stats { display: contents; }
-  .stat-main { grid-area: 1 / 1 / 2 / 3; padding: 36px var(--inset); gap: 16px; grid-template-rows: auto 1fr; align-content: stretch; align-items: center; border: 0; background: none; box-shadow: none; }
+  .stat-main { grid-area: 1 / 1 / 2 / 3; padding: 36px var(--card-pad); gap: 16px; grid-template-rows: auto 1fr; align-content: stretch; align-items: center; border: 0; background: none; box-shadow: none; }
   .dash:not(:has(.drivers)) .stat-main { grid-column-end: -1; }
   .stat-main .stat-label { font-size: 1.2rem; letter-spacing: -0.02em; }
   .stat-main .stat-value { font-size: clamp(8rem, 10vw, 10rem); letter-spacing: -0.06em; line-height: 0.9; gap: 12px 24px; }
@@ -115,7 +117,7 @@
   .stat-main .risk-scale i { border-radius: 5px; }
   .stat-main .risk-scale b { top: -6px; height: 22px; }
 
-  .dash > .drivers { grid-area: 1 / 3; margin: 36px 0; padding: 0 var(--inset); border-left: 1px solid rgba(255, 255, 255, 0.12); color: #fff; gap: 14px; }
+  .dash > .drivers { grid-area: 1 / 3; margin: 36px 0; padding: 0 var(--card-pad); border-left: 1px solid rgba(255, 255, 255, 0.12); color: #fff; gap: 14px; }
   .dash > .drivers h2 { font-size: 1.2rem; letter-spacing: -0.02em; }
   .drivers .help, .drivers .driver-name small { color: var(--on-dark-2); }
   .drivers .driver-list { gap: 14px; }
@@ -133,32 +135,27 @@
   .drivers :focus-visible { outline-color: #fff; }
 
   /* Row 2, left: the trend, with its two facts along the bottom of the card. */
-  .dash > .trend { grid-area: 3 / 1 / 4 / 3; --chart-line: var(--blue); --panel: var(--quiet); }
-  .trend .trend-line { stroke-width: 3; }
-  .dash .trend-chart rect { opacity: 0.45; }
-  .dash :is(.trend-axis, .band-label) { font-size: 13px; }
+  .dash > .trend { grid-area: 3 / 1 / 4 / 3; }
   .dash .trend-slanted { display: none; }
   .dash .trend-few { display: block; }
   .dash .trend-frame:has(.trend-few) { margin-bottom: -44px; } /* straight dates need 44px less height than slanted ones */
   .dash .trend-hint { position: relative; }
-  .dash .trend-value { font-size: 14px; }
   .dash .trend-yaxis { overflow: visible; }
-  .dash .trend-toggle button[aria-pressed="true"] { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
-  .stat-main ~ .stat { grid-area: 4 / 1; align-self: end; min-height: 0; margin-left: var(--inset); padding: 20px 0 var(--inset); gap: 6px; align-content: start; border: 0; border-top: 1px solid var(--line-card); border-radius: 0; background: none; box-shadow: none; }
-  .stat-main ~ .stat:last-child { grid-column: 2; margin: 0 var(--inset) 0 0; }
+  .stat-main ~ .stat { grid-area: 4 / 1; align-self: end; min-height: 0; margin-left: var(--card-pad); padding: 20px 0 var(--card-pad); gap: 6px; align-content: start; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+  .stat-main ~ .stat:last-child { grid-column: 2; margin: 0 var(--card-pad) 0 0; }
   .stat-main ~ .stat .stat-label { color: var(--ink-2); font-weight: 500; }
   .stat-main ~ .stat :is(.stat-value, .stat-text) { font-size: 1.75rem; letter-spacing: -0.03em; line-height: 1.2; }
 
   /* No assessment yet: the two facts have the whole row. */
   .dash:not(:has(.trend))::before { grid-column-end: -1; }
-  .dash:not(:has(.trend)) .stat-main ~ .stat { border-top: 0; padding-top: var(--inset); }
+  .dash:not(:has(.trend)) .stat-main ~ .stat { border-top: 0; padding-top: var(--card-pad); }
   .dash:not(:has(.trend)) .stat-main ~ .stat:last-child { grid-column-end: -1; }
 
   /* Row 2, right: today's plan, at least as tall as the trend card, taller when its tasks need it. */
-  .dash > .today { grid-area: 3 / 3 / 6 / 4; margin-left: var(--gutter); }
+  .dash > .today { grid-area: 3 / 3 / 6 / 4; margin-left: var(--card-gap); }
   .dash .today-tasks { gap: 0; }
   .dash .today-tasks li { border-top: 1px solid transparent; }
-  .dash .today-tasks li:not(.folded) ~ li:not(.folded) { border-top-color: var(--line-card); } /* no line above the first task shown */
+  .dash .today-tasks li:not(.folded) ~ li:not(.folded) { border-top-color: var(--line); } /* no line above the first task shown */
   .dash .today-tasks label { padding: 14px 0; border-radius: 0; background: none; box-shadow: none; } /* the icon carries the time of day */
   .dash .today-foot > :is(a, button) { padding: 0 10px; } /* one row at 1280px */
 
@@ -175,21 +172,17 @@
   .dash:has(.trend):not(:has(.today :is(.today-tasks, .skeleton)))::before,
   .dash:not(:has(.today :is(.today-tasks, .skeleton))) > .trend { grid-column-end: -1; }
   .dash:not(:has(.today :is(.today-tasks, .skeleton))) .stat-main ~ .stat:last-child { grid-column-end: -1; }
-  .dash > .today:not(:has(.today-tasks, .skeleton)) { grid-area: 5 / 1 / 6 / -1; margin: var(--gutter) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 24px; }
+  .dash > .today:not(:has(.today-tasks, .skeleton)) { grid-area: 5 / 1 / 6 / -1; margin: var(--card-gap) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 24px; }
   .dash .today-empty { display: contents; }
   .dash .today-empty p { max-width: none; color: var(--ink-2); }
   .dash .today-empty .btn { grid-area: 1 / 2 / 3 / 3; }
 
   /* Row 3: recent results. */
-  .dash:has(.stat-main) > .recent { grid-area: 6 / 1 / 7 / -1; margin-top: var(--gutter); }
+  .dash:has(.stat-main) > .recent { grid-area: 6 / 1 / 7 / -1; margin-top: var(--card-gap); }
   .dash .history-table { table-layout: fixed; }
   .dash .recent .history-table th { width: 26%; }
   .dash .recent .history-table th:first-child { width: 30%; }
   .dash .recent .history-table th:last-child { width: auto; }
-  .dash .history-table :is(th, td):first-child { padding-left: 0; }
-  .dash .history-table :is(th, td):last-child { padding-right: 0; }
-  .dash .card :is(th, td) { border-color: var(--line-card); }
-  .dash .card th { border-bottom-width: 1px; }
 
   /* Row 4: quick actions. The whole card is the link, so the whole card answers the mouse. */
   .dash .dash-actions { margin: 48px 0 0; }
@@ -198,8 +191,8 @@
   .dash .dash-actions h2 { margin-bottom: 20px; font-size: 1.75rem; }
   .dash-tagline { display: inline; color: var(--ink-2); }
   .dash-tagline b { color: var(--ink); }
-  .dash .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); }
-  .dash .action { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; height: 100%; min-height: 216px; padding: var(--inset); border: 0; border-radius: var(--r-xl); background: var(--tile); font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.03em; box-shadow: var(--card-shadow); transition: box-shadow var(--glide), transform var(--glide); }
+  .dash .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--card-gap); }
+  .dash .action { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; height: 100%; min-height: 216px; padding: var(--card-pad); border: 0; border-radius: var(--r-xl); background: var(--tile); font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.03em; box-shadow: var(--card-shadow); transition: box-shadow var(--glide), transform var(--glide); }
   .dash .action:hover { transform: scale(1.01); box-shadow: var(--card-shadow-hover); }
   .dash .action:active { transform: scale(0.985); }
   .dash .action small { max-width: calc(100% - 52px); margin-top: 8px; text-wrap: balance; font-size: 1rem; line-height: 1.4; letter-spacing: 0; color: var(--ink-2); }
@@ -211,8 +204,8 @@
   .action-butter .action-icon { background: var(--butter); }
   .action-lavender .action-icon { background: var(--lavender); }
   /* Round arrow in the corner of each card. */
-  .dash .action::before { content: ""; position: absolute; right: var(--inset); bottom: var(--inset); width: 36px; height: 36px; border-radius: 50%; background: var(--quiet-hover); transition: background-color var(--glide); }
-  .dash .action::after { content: ""; position: absolute; right: calc(var(--inset) + 15px); bottom: calc(var(--inset) + 14px); width: 8px; height: 8px; border: solid var(--ink-2); border-width: 2px 2px 0 0; transform: rotate(45deg); transition: border-color var(--glide); }
+  .dash .action::before { content: ""; position: absolute; right: var(--card-pad); bottom: var(--card-pad); width: 36px; height: 36px; border-radius: 50%; background: var(--panel-hover); transition: background-color var(--glide); }
+  .dash .action::after { content: ""; position: absolute; right: calc(var(--card-pad) + 15px); bottom: calc(var(--card-pad) + 14px); width: 8px; height: 8px; border: solid var(--ink-2); border-width: 2px 2px 0 0; transform: rotate(45deg); transition: border-color var(--glide); }
   .dash .action:hover::before { background: var(--blue); }
   .dash .action:hover::after { border-color: #fff; }
 
@@ -221,11 +214,7 @@
   .sk-tile:first-child:nth-last-child(3) ~ .sk-tile { display: none; }
 }
 @media (min-width: 1101px) and (prefers-reduced-motion: reduce) {
-  .dash .action:hover, .dash :is(a, button):active { transform: none; }
-}
-@media (min-width: 1440px) {
-  main:has(.dash) { --inset: 32px; }
-  .dash h2 { font-size: 1.5rem; }
+  .dash .action:hover, .dash .action:active { transform: none; }
 }
 @media (min-width: 1101px) and (max-width: 1439px) {
   /* Laptops: the count and the button share one row, which keeps the navy panel compact. */

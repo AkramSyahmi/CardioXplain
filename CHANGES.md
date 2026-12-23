@@ -60,6 +60,7 @@ Used to update Chapter 3 and explain changes in Chapter 4.
 | 53 | 2026-12-23 | Show All and Show Fewer in Today's plan now open and close smoothly on desktop (0.42 seconds). There is no movement for people who ask their device for less motion. | It is easier to see which tasks were added and the page does not jump. | None |
 | 54 | 2026-12-23 | The desktop dashboard is wider (up to 1680px, was 1440px). Today's plan is now as tall as its own tasks, so opening it no longer stretches the risk chart card. | Large screens are used better and there is no blank area inside the chart card. | Dashboard screenshot |
 | 55 | 2026-12-23 | On desktop, Today's plan is now at least as tall as the risk chart card. It still grows when all tasks are shown, and the chart card keeps its size. | There was an empty space under Today's plan when it had few tasks. | Dashboard screenshot |
+| 56 | 2026-12-23 | On desktop, every page after login now uses the dashboard's look: same background, cards, shadow, corners, text sizes, buttons, tables, page width and hover. The values are kept in one place (`tokens.css`) and three unused colours were removed. Page layouts, the login page and phones are unchanged. | All pages look like one product, and later page changes only need the shared styles. | Screenshots of all desktop pages |
 
 ## Report fixes to do
 

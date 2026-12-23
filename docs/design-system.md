@@ -5,10 +5,12 @@ Change something only when it clearly helps usability, accessibility, hierarchy,
 
 Every shared value lives in `frontend/src/styles/tokens.css`. This page explains when to use which.
 
+**On desktop, the dashboard is the model for every page after login.** See "Desktop look" below. Sizes and greys listed elsewhere on this page are the base values, used by phones, tablets, the sidebar and the login page.
+
 ## What must stay
 
 - Logo, blue `#2155f5`, Manrope font. The cyan exists only inside the logo image.
-- Pill buttons, black active menu item, rounded fields (18px) and cards (32px).
+- Pill buttons, black active menu item, rounded fields and cards.
 - Dark slate risk cards, tick gauge, SHAP bars (orange raises, green lowers), pastel quick actions.
 - Equal-height cards side by side (except the desktop dashboard, see "Dashboard" below), 3D heart on the desktop login page.
 - **Quick-login box** (`.quick-login`, dev only): do not change it. It has its own fixed sizes and reads `--panel`, `--ink`, `--ink-2`, `--line`, `--blue-soft` and `--r-md`, so changing one of those values changes the box too.
@@ -17,17 +19,17 @@ Every shared value lives in `frontend/src/styles/tokens.css`. This page explains
 
 | File | Holds |
 |---|---|
-| `styles/tokens.css` | all shared values |
+| `styles/tokens.css` | all shared values. The desktop look is the last block |
 | `styles/base.css` | plain HTML elements, `.card`, `.btn`, `.chip`, tables, icon circles |
 | `styles/forms.css` | fields, errors, Yes/No pills |
 | `components/*.css`, `pages/*.css` | one component or page |
-| `styles/desktop-spacing.css` | desktop overrides, loaded last |
+| `styles/desktop-spacing.css` | desktop overrides, loaded last. Section 9 is the shared desktop look, section 10 is only the dashboard's layout |
 
 ## Colours
 
 | Group | Tokens |
 |---|---|
-| Surfaces | `--ground #f5f7fa` page, `--tile #fff` card, `--panel #f5f6f8` quiet area, `--tile-quiet #e9edf5` dashboard number tiles, `--panel-quiet #f1f3f7` items inside dashboard cards (both desktop only), `--night #0f1216`, `--slate #0f172a to #1e293b` |
+| Surfaces | `--ground #f5f7fa` page, `--tile #fff` card, `--panel #f5f6f8` quiet area, `--night #0f1216`, `--slate #0f172a to #1e293b` |
 | Text | `--ink #101317`, `--ink-2 #5b636e`, `--ink-3 #646c78`, `--on-dark #d5dae1`, `--on-dark-2 #a7b0bb` |
 | Lines | `--line #e2e6eb`, `--line-2 #d5dae1`, `--line-button #c9ced6`, `--field-line #868f9c` |
 | Actions | `--blue #2155f5`, `--blue-dark #1442cc` hover, `--blue-soft #e5ecff` |
@@ -56,7 +58,7 @@ Some values below are equal. Keep the groups apart: "Low risk", "this factor low
 
 | Role | Size and weight |
 |---|---|
-| Page title (`h1`) | 2.2-3.6rem, 800 (desktop 2.2-2.6rem) |
+| Page title (`h1`) | 2.2-3.6rem, 800 (desktop 3rem) |
 | Section and card title (`h2`, `.card-title`) | 1.3rem / 1.2rem, 700 |
 | Smaller heading (`h3`, `h4`) | 1.1rem / 1rem, 700 |
 | Body, inputs, buttons | 1rem; buttons 700 |
@@ -74,30 +76,44 @@ Numbers in tables and metrics use equal-width digits.
 - `--page-pad` 32px (16px on phones), `--card-gap` 16px (20px from 1440px), `--card-pad` 24px.
 - Inside components use 4, 8, 12, 16, 20, 24 or 32px. Older code also has 6, 10, 14 and 18px; leave those alone unless you are already changing that component.
 - Control heights: `--h-sm` 36 card links, `--h-compact` 40 table rows, `--h-md` 44 default, `--h-lg` 48 fields and main buttons, `--h-xl` 52 form submit.
-- Radius: `--r-xl` 32 cards, `--r-lg` 24 tiles, `--r-md` 18 fields and notices, `--r-sm` 10, `--r-xs` 8, `--pill`. The desktop dashboard uses 20 / 18 / 14 for the first three, slightly bigger small text and 40px small buttons.
-- Depth: desktop is flat. White cards use the 1px `--hairline` edge; dark and pastel cards have no shadow. Only the dialog and pop-up help keep a soft shadow. Phones still use `--card-shadow` and `--shadow`. Do not put an outlined card inside another one.
+- Radius: `--r-xl` 32 cards, `--r-lg` 24 tiles, `--r-md` 18 fields and notices, `--r-sm` 10, `--r-xs` 8, `--pill`.
+- Depth: on desktop, white cards have one soft shadow and no edge. Phones use `--hairline`, `--card-shadow` and `--shadow`. Do not put a card inside another card.
 - Breakpoints: 420, 560, 720, 820 (login), 1024 (login), 1100 (tab bar becomes sidebar), 1280 (full sidebar), 1366, 1440, 1600.
 
-## Dashboard (desktop)
+## Desktop look (every page after login)
 
-Styled after apple.com. The values were measured on apple.com/store on 2026-12-23. All rules are in section 10 of `styles/desktop-spacing.css`, under `.dash`. Other pages still use the flat look.
+Styled after apple.com. The values were measured on apple.com/store on 2026-12-23. They apply from 1101px, inside the page content only, so the sidebar, the login page and its quick-login box do not change.
 
-| Part | Value |
-|---|---|
-| Page | `#f5f5f7` |
-| Cards | white, no edge, 28px corners, 20px apart |
-| Shadow | `2px 4px 12px` black at 8%; 16% on hover |
-| Hover | grows to 1.01 over 0.3s, only on cards that are links; off when the user asks for less motion |
-| Text | `#1d1d1f`; quieter text `#515154`, darker than Apple's `#6e6e73` so small text is easy to read |
-| Width | content stops at 1680px and is centred, with at least 24px on each side |
-| Trend and today's plan | the plan is at least as tall as the trend card and grows with its tasks; opening it never resizes the trend card |
-| Sections | 20px between cards, 48px before the quick actions and before the footer |
-| Padding | 24px inside every white card, 32px from 1440px |
-| Buttons on white | grey pill without an outline |
+| Part | Value | Token |
+|---|---|---|
+| Page | `#f5f5f7` | `--ground` |
+| Cards | white, no edge, 28px corners, 20px apart | `--tile`, `--r-xl`, `--card-gap` |
+| Tiles, fields | 20px and 14px corners | `--r-lg`, `--r-md` |
+| Padding in a card | 24px, 32px from 1440px | `--card-pad` |
+| Shadow | `2px 4px 12px` black at 8%; `2px 4px 16px` at 16% on hover | `--card-shadow`, `--card-shadow-hover` |
+| Text | `#1d1d1f`; quieter text `#515154`, darker than Apple's `#6e6e73` so small text is easy to read | `--ink`, `--ink-2` |
+| Quiet areas and buttons | `#f5f5f7`; `#e8e8ed` on hover | `--panel`, `--panel-hover` |
+| Dividers | 1px `#e8e8ed` | `--line` |
+| Page title | 3rem, with one line of 1.3rem text under it and no icon | |
+| Card title (`h2`) | 1.4rem, 1.5rem from 1440px | `--h2` |
+| Small text | 0.9rem to 1rem | `--text-xs` to `--text-label` |
+| Hover and press | 0.3s; a press shrinks to 0.98. Off when the user asks for less motion | `--glide` |
+| Width | content stops at 1680px and is centred, with at least 24px on each side | `--content`, `--page-pad` |
+
+- **Buttons:** blue pill for the main action. In a white card, `.btn-light` and small links are a grey pill without an outline. On the grey page `.btn-light` is white.
+- **Tables in a card:** thin dividers. The first and last columns line up with the card title.
+- **Links that are whole cards** grow to 1.01 on hover. Other cards do not move.
+- **Fields** keep the darker `--field-line` edge, because it must reach 3:1.
+- For a new page, use `<PageHeader>`, `.card`, `.btn`, `.chip`, `.field` and plain tables. They already have this look. Do not write these values again in a page's own CSS.
+
+Not copied from Apple: the logo, brand blue, Manrope font, black menu item and navy risk panel stay CardioXplain's own.
+
+### Dashboard layout
 
 Order: the score and why (navy panel), the trend beside today's plan, recent results, quick actions. When there is no plan for today, the trend takes the whole row and the plan becomes one line under it.
 
-Not copied from Apple: the logo, brand blue, Manrope font, black menu item and navy risk panel stay CardioXplain's own.
+- The plan is at least as tall as the trend card and grows with its tasks. Opening it never resizes the trend card.
+- 20px between cards, 48px before the quick actions and before the footer.
 
 ## Components
 
@@ -128,8 +144,8 @@ Every page after login is: sidebar, page header, content, footer. `Layout.jsx` d
 - **Hide/show arrow:** 28px, centred on the sidebar edge, with a 40px click area. It must stay clear of the logo mark in the narrow sidebar.
 - **Name:** up to two lines, then cut. The full name is in the tooltip.
 - **Short windows (620px high or less):** the menu scrolls inside the sidebar, so Sign Out is always reachable.
-- **Content:** starts 32px from the sidebar and ends 32px from the window edge. Over 1920px wide it stays centred. There is one width for all pages. Add a narrower one only when a page needs it.
-- **Page header:** always `<PageHeader>`: icon, title, one line of text, and a fact or the main action on the right. It is 104px high. Facts are plain text and end where the cards end.
+- **Content:** starts 24px from the sidebar and ends 24px from the window edge, up to 1680px wide, then it stays centred. There is one width for all pages. Add a narrower one only when a page needs it.
+- **Page header:** always `<PageHeader>`: title, one line of text (phones also show the icon), and a fact or the main action on the right. It is 104px high. Facts are plain text and end where the cards end.
 - **Footer:** the line crosses the whole page and the text lines up with the content. On short pages it sits at the bottom of the window.
 - **Scrolling:** the window is the only page scroller. Long tables, the chat and the short-window menu may scroll inside themselves. A new page opens at the top.
 
