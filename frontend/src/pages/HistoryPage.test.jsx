@@ -23,6 +23,21 @@ test("history lists all past results newest first", async () => {
   expect(screen.getByRole("heading", { name: "Your risk over time" })).toBeInTheDocument();
 });
 
+test("history sums up the results it lists", async () => {
+  const results = [[70, "High"], [15, "Low"], [44, "Moderate"], [15, "Low"]].map(([risk_percent, risk_category], i) => (
+    { ...PREDICTIONS[i], risk_percent, risk_category }));
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, { predictions: results }] });
+  renderApp("/history");
+  const tiles = within(await screen.findByRole("list", { name: "Summary" })).getAllByRole("listitem");
+  expect(tiles[0]).toHaveTextContent("Total assessments: 4");
+  expect(tiles[0]).toHaveTextContent("9 Jun 2026 to 12 Jun 2026");
+  expect(tiles[1]).toHaveTextContent("Latest risk: 70%, High");
+  expect(tiles[2]).toHaveTextContent("Lowest risk: 15%, Low");
+  expect(tiles[2]).toHaveTextContent("11 Jun 2026"); // the newest of the two
+  expect(tiles[3]).toHaveTextContent("Average risk: 36%"); // 144 / 4
+  expect(screen.getByRole("heading", { name: "Assessment history" })).toBeInTheDocument();
+});
+
 test("a failed load shows the error, not an empty history", async () => {
   mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [500, { error: "Something went wrong." }] });
   renderApp("/history");

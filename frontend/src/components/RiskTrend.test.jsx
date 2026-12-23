@@ -42,3 +42,14 @@ test("a crowded chart also has a few straight dates for the desktop dashboard, a
   const places = few.map((label) => Number(label.getAttribute("x")));
   places.slice(1).forEach((place, i) => expect(places[i] - place).toBeGreaterThanOrEqual(84));
 });
+
+test("fit: a very long history stays inside its card, with straight dates and only the key dots", () => {
+  const { container } = render(<RiskTrend fit predictions={Array.from({ length: 200 }, (_, i) => (
+    { prediction_id: 200 - i, prediction_date: "2026-06-12T08:00:00", risk_percent: 20 + (i % 60), risk_category: "Low" }))} />);
+  expect(container.querySelector(".trend-plot")).toHaveStyle({ width: "640px" }); // the card's own width
+  expect(container.querySelectorAll(".trend-slanted, .trend-few")).toHaveLength(0);
+  expect(container.querySelectorAll(".trend-dot").length).toBeLessThan(8);
+  expect(screen.queryByText(/Scroll it sideways/)).not.toBeInTheDocument();
+  fireEvent.pointerDown(screen.getByRole("img", { name: /Risk over time/ }), { clientX: 300 });
+  expect(container.querySelector(".trend-tip")).toBeInTheDocument(); // every result can still be read
+});

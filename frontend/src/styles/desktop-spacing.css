@@ -69,12 +69,18 @@
   .page > main .card th { border-bottom-width: 1px; }
   .page > main .card :is(th, td):first-child { padding-left: 0; }
   .page > main .card :is(th, td):last-child { padding-right: 0; }
+  /* Assessment tables: the same columns on the dashboard and My History. */
+  :is(.dash .recent, .history-list) .history-table { table-layout: fixed; }
+  :is(.dash .recent, .history-list) .history-table th { width: 26%; }
+  :is(.dash .recent, .history-list) .history-table th:first-child { width: 30%; }
+  :is(.dash .recent, .history-list) .history-table th:last-child { width: auto; }
 
   /* Risk chart */
   .trend .trend-line { stroke-width: 3; }
   .trend .trend-chart rect { opacity: 0.45; }
   .trend :is(.trend-axis, .band-label) { font-size: 13px; }
   .trend .trend-value { font-size: 14px; }
+  .trend .trend-yaxis { overflow: visible; }
   .trend .trend-toggle button[aria-pressed="true"] { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
 }
 @media (min-width: 1101px) and (prefers-reduced-motion: reduce) {
@@ -140,7 +146,6 @@
   .dash .trend-few { display: block; }
   .dash .trend-frame:has(.trend-few) { margin-bottom: -44px; } /* straight dates need 44px less height than slanted ones */
   .dash .trend-hint { position: relative; }
-  .dash .trend-yaxis { overflow: visible; }
   .stat-main ~ .stat { grid-area: 4 / 1; align-self: end; min-height: 0; margin-left: var(--card-pad); padding: 20px 0 var(--card-pad); gap: 6px; align-content: start; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
   .stat-main ~ .stat:last-child { grid-column: 2; margin: 0 var(--card-pad) 0 0; }
   .stat-main ~ .stat .stat-label { color: var(--ink-2); font-weight: 500; }
@@ -179,10 +184,6 @@
 
   /* Row 3: recent results. */
   .dash:has(.stat-main) > .recent { grid-area: 6 / 1 / 7 / -1; margin-top: var(--card-gap); }
-  .dash .history-table { table-layout: fixed; }
-  .dash .recent .history-table th { width: 26%; }
-  .dash .recent .history-table th:first-child { width: 30%; }
-  .dash .recent .history-table th:last-child { width: auto; }
 
   /* Row 4: quick actions. The whole card is the link, so the whole card answers the mouse. */
   .dash .dash-actions { margin: 48px 0 0; }

@@ -1,13 +1,13 @@
 // "Your risk over time" (the monitoring part of CardioXplain): every assessment's risk on Low / Moderate / High bands.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatDate, formatDateTime, pointsVersus } from "../format.js";
 import "./RiskTrend.css";
 
-const PLOT = 214, PAD_X = 40, AXIS = 40, PAD_RIGHT = 96, PAD_TOP = 26;
+const PLOT = 214, PLOT_FIT = 280, PAD_X = 40, AXIS = 40, PAD_RIGHT = 96, PAD_TOP = 26;
 const MIN_STEP = 16; // px between points that slanted date labels need; a longer history scrolls sideways
 const TICKS = [0, 20, 40, 60, 80, 100];
 const BANDS = [["band-high", 70, 100, "High", "70%+"], ["band-mod", 40, 70, "Moderate", "40–69%"], ["band-low", 0, 40, "Low", "0–39%"]];
-const y = (percent) => PAD_TOP + (1 - percent / 100) * PLOT;
+const DOT_STEP = 12; // px between points below which the dots would run together, so only the key ones are drawn
 
 /** Which points get a printed %: latest, first, highest and lowest, then any others that fit without touching. */
 export function pickLabels(percents, x) {
@@ -41,15 +41,20 @@ function Compare({ percents }) {
   );
 }
 
-/** note: one more line under a chart with two or more results. */
-export default function RiskTrend({ predictions, note }) {
+/** note: one more line under a chart with two or more results.
+    fit: a taller chart that always shows the whole history in its card, so it never scrolls sideways (My History). */
+export default function RiskTrend({ predictions, note, fit = false }) {
+  const plot = fit ? PLOT_FIT : PLOT;
+  const y = (percent) => PAD_TOP + (1 - percent / 100) * plot;
   const points = [...predictions].reverse(); // oldest first
   const box = useRef(null);
   const [boxWidth, setBoxWidth] = useState(640);
   const [active, setActive] = useState(null); // the point under the mouse or finger
 
   // The drawing is as wide as its card, so its text is always real 12-13 px instead of shrinking with the chart.
-  useEffect(() => {
+  // Measured once before the first paint, so it does not start narrow and jump.
+  useLayoutEffect(() => {
+    if (box.current.clientWidth) setBoxWidth(box.current.clientWidth);
     if (typeof ResizeObserver === "undefined") return undefined;
     const observer = new ResizeObserver(([entry]) => {
       const next = Math.round(entry.contentRect.width);
@@ -59,7 +64,7 @@ export default function RiskTrend({ predictions, note }) {
     return () => observer.disconnect();
   }, []);
 
-  const width = Math.max(boxWidth, PAD_X + PAD_RIGHT + (points.length - 1) * MIN_STEP);
+  const width = fit ? boxWidth : Math.max(boxWidth, PAD_X + PAD_RIGHT + (points.length - 1) * MIN_STEP);
   useEffect(() => { box.current.scrollLeft = width; }, [width, boxWidth]); // start at the newest results
 
   const percents = points.map((p) => p.risk_percent);
@@ -70,8 +75,8 @@ export default function RiskTrend({ predictions, note }) {
 
   // Every assessment has its date and time: on two lines when there is room, slanted when there is not.
   const flat = points.length === 1 || step >= 84;
-  const height = PAD_TOP + PLOT + (flat ? 44 : 88);
-  // The desktop dashboard swaps a crowded row of slanted dates for a few straight ones, counted back from the latest.
+  const height = PAD_TOP + plot + (flat || fit ? 44 : 88);
+  // My History and the desktop dashboard swap a crowded row of slanted dates for a few straight ones, counted back from the latest.
   const few = [];
   for (let i = points.length - 1; !flat && i >= 0; i -= 1) if (!few.length || x(few.at(-1)) - x(i) >= 84) few.push(i);
   const years = new Set(points.map((p) => p.prediction_date.slice(0, 4)));
@@ -123,7 +128,7 @@ export default function RiskTrend({ predictions, note }) {
             {points.length > 1 && (
               <polyline className="trend-line" points={points.map((p, i) => `${x(i)},${y(p.risk_percent)}`).join(" ")} />
             )}
-            {points.map((p, i) => (
+            {points.map((p, i) => (!fit || step >= DOT_STEP || i === active || labelled.includes(i)) && (
               <circle key={p.prediction_id} className="trend-dot" cx={x(i)} cy={y(p.risk_percent)}
                 r={i === active || i === points.length - 1 ? 7 : 4.5} />
             ))}
@@ -135,14 +140,14 @@ export default function RiskTrend({ predictions, note }) {
               <text key={p.prediction_id} className="trend-axis" x={x(i)} y={y(0) + 20} textAnchor="middle">
                 {dayOf(p.prediction_date)}<tspan x={x(i)} dy="15">{timeOf(p.prediction_date)}</tspan>
               </text>
-            ) : (
+            ) : !fit && (
               <text key={p.prediction_id} className="trend-axis trend-slanted" textAnchor="end"
                 transform={`translate(${x(i) + 4} ${y(0) + 14}) rotate(-60)`}>
                 {dayOf(p.prediction_date)}, {timeOf(p.prediction_date)}
               </text>
             )))}
             {few.map((i) => (
-              <text key={points[i].prediction_id} className="trend-axis trend-few" x={x(i)} y={y(0) + 20} textAnchor="middle">
+              <text key={points[i].prediction_id} className={fit ? "trend-axis" : "trend-axis trend-few"} x={x(i)} y={y(0) + 20} textAnchor="middle">
                 {dayOf(points[i].prediction_date)}<tspan x={x(i)} dy="15">{timeOf(points[i].prediction_date)}</tspan>
               </text>
             ))}

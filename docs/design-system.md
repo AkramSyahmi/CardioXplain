@@ -123,6 +123,12 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - After a rejected form, the page goes to the first wrong field. A message goes away once its field is edited. The API still decides what is valid.
 - The BMI row shows the number only. It does not judge it.
 
+### My History
+
+- Order: four `StatTile`s, `<RiskTrend fit>` across the page, then the table. Phones and tablets show the table only.
+- `fit` keeps the whole history inside the card. Dates are shown where they fit. When dots would run together, only the key ones are drawn, and pointing at the chart still shows a result.
+- The average is rounded down, like every other risk percent (`averagePercent` in `format.js`).
+
 ## Components
 
 | Need | Use |

@@ -6,10 +6,41 @@ import HistoryTable from "../components/HistoryTable.jsx";
 import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import RiskTrend from "../components/RiskTrend.jsx";
+import { categoryClass } from "../components/RiskGauge.jsx";
 import Skeleton from "../components/Skeleton.jsx";
+import StatTile from "../components/StatTile.jsx";
+import { averagePercent, formatDate } from "../format.js";
 import "./HistoryPage.css";
 
 const PREVIEW = 10; // older results are one click away
+
+/** One result as a tile: its score, its category and its date. */
+function ResultTile({ label, result }) {
+  return (
+    <StatTile label={label} value={`${result.risk_percent}%, ${result.risk_category}`} note={formatDate(result.prediction_date)}>
+      {result.risk_percent}<span className="unit">%</span>
+      <span className={`chip ${categoryClass(result.risk_category)}`}>{result.risk_category}</span>
+    </StatTile>
+  );
+}
+
+/** Four facts from the list the page already has. predictions: newest first, at least one. */
+function Summary({ predictions }) {
+  const percents = predictions.map((p) => p.risk_percent);
+  const average = averagePercent(percents);
+  const first = formatDate(predictions.at(-1).prediction_date);
+  const last = formatDate(predictions[0].prediction_date);
+  return (
+    <ul className="stats" aria-label="Summary">
+      <StatTile label="Total assessments" value={predictions.length} note={first === last ? last : `${first} to ${last}`} />
+      <ResultTile label="Latest risk" result={predictions[0]} />
+      <ResultTile label="Lowest risk" result={predictions[percents.indexOf(Math.min(...percents))]} />
+      <StatTile label="Average risk" value={`${average}%`} note="Across all your results">
+        {average}<span className="unit">%</span>
+      </StatTile>
+    </ul>
+  );
+}
 
 export default function HistoryPage() {
   const [history, setHistory] = useState(null);
@@ -24,7 +55,7 @@ export default function HistoryPage() {
     <>
       <PageHeader icon="list" title="My History" lead="Every assessment you have done, newest first.">
         {history && history.predictions.length > 0 && (
-          <span className="chip">{history.predictions.length} assessment{history.predictions.length === 1 ? "" : "s"}</span>
+          <span className="chip history-count">{history.predictions.length} assessment{history.predictions.length === 1 ? "" : "s"}</span>
         )}
         <Link className="btn btn-primary" to="/assessment">
           <span className="go go-light"><Icon name="plus" /></span>New Assessment
@@ -39,20 +70,23 @@ export default function HistoryPage() {
         </>
       )}
       {history && history.predictions.length > 0 && (
-        <div className="history-layout">
-          <div className="card">
+        <>
+          {/* Desktop only: phones and tablets keep the table by itself (HistoryPage.css). */}
+          <div className="history-overview">
+            <Summary predictions={history.predictions} />
+            <RiskTrend fit predictions={history.predictions} note="The line only joins separate assessments. A score can also
+              change because you gave different answers or typical values were used, not only because your health changed." />
+          </div>
+          <section className="card history-list" aria-labelledby="history-heading">
+            <h2 id="history-heading" className="card-title">Assessment history</h2>
             <HistoryTable predictions={showAll ? history.predictions : history.predictions.slice(0, PREVIEW)} />
             {!showAll && history.predictions.length > PREVIEW && (
               <button type="button" className="btn btn-light show-more" onClick={() => setShowAll(true)}>
                 Show all {history.predictions.length}
               </button>
             )}
-          </div>
-          <div className="history-side">
-            <RiskTrend predictions={history.predictions} note="The line only joins separate assessments. A score can also
-              change because you gave different answers or typical values were used, not only because your health changed." />
-          </div>
-        </div>
+          </section>
+        </>
       )}
     </>
   );

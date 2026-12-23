@@ -1,9 +1,13 @@
-/* Wide screens: table on the left, the trend chart stays in view on the right. */
+/* Desktop: summary, then the chart across the page, then the table. */
 @media (min-width: 1101px) {
-  .history-layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--card-gap); align-items: start; }
-  .history-side { position: sticky; top: 16px; }
+  .history-count { display: none; } /* the first tile says it */
+  .history-overview .stat { min-height: 0; padding: 24px; gap: 10px; align-content: start; }
+  .history-overview .stat-label { color: var(--ink-2); font-weight: 500; }
+  .history-overview .stat-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 0; }
+  .history-overview .stat-value .chip { align-self: center; margin-left: 12px; padding: 6px 14px; }
+  .history-list { margin-top: var(--card-gap); }
 }
 /* Phones and tablets keep the table only, as before. */
 @media (max-width: 1100px) {
-  .history-side { display: none; }
+  .history-overview, .history-list .card-title { display: none; }
 }

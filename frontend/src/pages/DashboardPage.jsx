@@ -11,7 +11,7 @@ import RiskDrivers from "../components/RiskDrivers.jsx";
 import RiskTrend from "../components/RiskTrend.jsx";
 import StatTile from "../components/StatTile.jsx";
 import TodayPlan from "../components/TodayPlan.jsx";
-import { estimatedNames, formatDate, pointsVersus, timeBetween } from "../format.js";
+import { averagePercent, estimatedNames, formatDate, pointsVersus, timeBetween } from "../format.js";
 import "./DashboardPage.css";
 import Skeleton from "../components/Skeleton.jsx";
 
@@ -22,14 +22,13 @@ const QUICK_ACTIONS = [
   ["/navigator", "Care Navigator", "chat", "lavender", "Ask about your heart health"],
 ];
 
-/** Line under the recent table. The average is rounded down like every other risk percent (CHANGES.md #27). */
+/** Line under the recent table. */
 function RecentSummary({ percents }) {
   if (percents.length === 1) return <p className="recent-summary">1 assessment so far</p>;
-  const average = Math.floor(percents.reduce((sum, p) => sum + p, 0) / percents.length);
   return (
     <p className="recent-summary">
       <span>Showing {Math.min(5, percents.length)} of {percents.length}</span>
-      <span>All results: average <b>{average}%</b>, lowest <b>{Math.min(...percents)}%</b>, highest <b>{Math.max(...percents)}%</b></span>
+      <span>All results: average <b>{averagePercent(percents)}%</b>, lowest <b>{Math.min(...percents)}%</b>, highest <b>{Math.max(...percents)}%</b></span>
     </p>
   );
 }

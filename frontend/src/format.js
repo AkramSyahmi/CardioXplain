@@ -96,6 +96,11 @@ export function pointsVersus(difference, base) {
   return `${size} pt${size === 1 ? "" : "s"} ${difference > 0 ? "above" : "below"} ${base}`;
 }
 
+/** Average of whole risk percents, rounded down like every other risk percent (CHANGES.md #27). */
+export function averagePercent(percents) {
+  return Math.floor(percents.reduce((sum, p) => sum + p, 0) / percents.length);
+}
+
 /** "blood pressure, cholesterol and glucose": the measurements the user did not know. */
 export function estimatedNames(fields) {
   const names = [["ap_", "blood pressure"], ["cholesterol", "cholesterol"], ["gluc", "glucose"]]
