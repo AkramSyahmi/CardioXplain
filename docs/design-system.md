@@ -80,13 +80,20 @@ Numbers in tables and metrics use equal-width digits.
 
 ## Dashboard (desktop)
 
-Three steps, by importance. All rules are in section 10 of `styles/desktop-spacing.css`, under `.dash`.
+Styled after apple.com. The values were measured on apple.com/store on 2026-12-23. All rules are in section 10 of `styles/desktop-spacing.css`, under `.dash`. Other pages still use the flat look.
 
-1. **Score and why:** one navy panel. The score is the largest text on the page; the top three factors sit beside it.
-2. **The record:** trend, two facts and recent results on one white sheet, split by thin lines.
-3. **What to do next:** today's plan, then quick actions as a plain list. Only their icons use the pastels.
+| Part | Value |
+|---|---|
+| Page | `#f5f5f7` |
+| Cards | white, no edge, 28px corners, 20px apart |
+| Shadow | `2px 4px 12px` black at 8%; 16% on hover |
+| Hover | grows to 1.01 over 0.3s, only on cards that are links; off when the user asks for less motion |
+| Text | `#1d1d1f`, quieter text `#6e6e73` |
+| Buttons on white | grey pill without an outline |
 
-Do not put cards inside these areas. Extra detail stays one click away: How It's Calculated, See Full Explanation, View All, Show All.
+Order: the score and why (navy panel), the trend beside today's plan, recent results, quick actions. When there is no plan for today, the trend takes the whole row and the plan becomes one line under it.
+
+Not copied from Apple: the logo, brand blue, Manrope font, black menu item and navy risk panel stay CardioXplain's own.
 
 ## Components
 

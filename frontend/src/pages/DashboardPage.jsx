@@ -107,7 +107,7 @@ export default function DashboardPage() {
       {error && <p role="alert" className="form-error">{error}</p>}
       {!history && !error && <Skeleton tiles={3} cards={2} />}
 
-      {/* Desktop reads in three steps: the score and why, the record behind it, then what to do next.
+      {/* Desktop reads top to bottom: the score and why, the trend beside today's plan, recent results, then what to do next.
           Phones show the same parts one under another (DashboardPage.css). */}
       <div className="dash">
         {history && (
@@ -125,6 +125,7 @@ export default function DashboardPage() {
         )}
         {latest && <RiskDrivers predictionId={latestId} result={detail.result} failed={detail.failed} />}
         {latest && <RiskTrend predictions={predictions} />}
+        {latest && <TodayPlan />}
         {history && (
           <section className="card recent" aria-labelledby="recent-heading">
             <div className="card-head">
@@ -137,22 +138,19 @@ export default function DashboardPage() {
             {latest && <RecentSummary percents={predictions.map((p) => p.risk_percent)} />}
           </section>
         )}
-        <div className="dash-side">
-          {latest && <TodayPlan />}
-          <section className="dash-actions" aria-labelledby="actions-heading">
-            <h2 id="actions-heading">Quick actions</h2>
-            <ul className="actions">
-              {QUICK_ACTIONS.map(([to, label, icon, tone, about]) => (
-                <li key={to}>
-                  <Link className={`action action-${tone}`} to={to}>
-                    <span className="action-icon"><Icon name={icon} /></span>
-                    <span>{label} <small>{about}</small></span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
+        <section className="dash-actions" aria-labelledby="actions-heading">
+          <h2 id="actions-heading">Quick actions<span className="dash-tagline"><b>.</b> Choose what to do next.</span></h2>
+          <ul className="actions">
+            {QUICK_ACTIONS.map(([to, label, icon, tone, about]) => (
+              <li key={to}>
+                <Link className={`action action-${tone}`} to={to}>
+                  <span className="action-icon"><Icon name={icon} /></span>
+                  <span>{label} <small>{about}</small></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </>
   );

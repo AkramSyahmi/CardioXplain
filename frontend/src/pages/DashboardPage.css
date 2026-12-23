@@ -2,7 +2,8 @@
 .edu-note .icon { flex: none; color: var(--blue); }
 
 /* One column on phones and tablets. The desktop composition is in styles/desktop-spacing.css. */
-.dash, .dash-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap); }
+.dash-tagline { display: none; } /* desktop only */
+.dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap); }
 /* Columns sit close together on the left; the View button closes the row on the right. */
 .recent { display: flex; flex-direction: column; } /* the summary line stays at the bottom of the card */
 @media (min-width: 721px) {
@@ -46,7 +47,8 @@
   .dash > .trend { order: 1; }
   .dash > .drivers { order: 2; }
   .dash > .recent { order: 3; }
-  .dash > .dash-side { order: 4; }
+  .dash > .today { order: 4; }
+  .dash > .dash-actions { order: 5; }
   .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
