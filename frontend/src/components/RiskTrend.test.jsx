@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import RiskTrend, { pickLabels } from "./RiskTrend.jsx";
+import RiskTrend, { pickLabels, smoothPath } from "./RiskTrend.jsx";
 
 const onDesktop = () => vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
 afterEach(() => vi.unstubAllGlobals());
@@ -59,15 +59,35 @@ test("desktop: a very long history stays inside its card, with straight dates an
   expect(container.querySelector(".trend-tip")).toBeInTheDocument(); // every result can still be read
 });
 
-test("desktop: threshold lines at 40% and 70% with a legend; phones keep the coloured bands", () => {
+test("desktop: threshold lines at 40% and 70% with a legend; phones name the bands instead", () => {
   const result = [{ prediction_id: 1, prediction_date: "2026-05-01T10:00:00", risk_percent: 31, risk_category: "Low" }];
   const phone = render(<RiskTrend predictions={result} />);
-  expect(phone.container.querySelectorAll("rect")).toHaveLength(3);
+  expect(phone.container.querySelectorAll(".band-label")).toHaveLength(3);
   expect(phone.container.querySelector(".trend-threshold")).toBeNull();
   phone.unmount();
   onDesktop();
   const { container } = render(<RiskTrend predictions={result} />);
-  expect(container.querySelectorAll("rect")).toHaveLength(0);
+  expect(container.querySelectorAll(".band-label")).toHaveLength(0);
   expect([...container.querySelectorAll(".trend-threshold")].map((line) => line.textContent)).toEqual(["40%", "70%"]);
   expect(screen.getByRole("list", { name: "Risk categories" })).toHaveTextContent("Low 0–39%Moderate 40–69%High 70%+");
+});
+
+test("the smooth line passes through every result and never goes above or below the two it joins", () => {
+  const values = [58, 77, 15, 91, 77, 15, 15, 46, 47, 86, 86, 100, 0, 1, 99];
+  const numbers = smoothPath(values.map((v, i) => [i * 30, v])).split(/[MC]/).filter(Boolean)
+    .map((part) => part.trim().split(/[ ,]+/).map(Number));
+  expect(numbers).toHaveLength(values.length);
+  numbers.slice(1).forEach(([x1, y1, x2, y2, x3, y3], i) => {
+    const [from, to] = [values[i], values[i + 1]];
+    expect([x3, y3]).toEqual([(i + 1) * 30, to]);
+    expect(x1).toBeLessThan(x2);
+    let last = from;
+    for (let s = 1; s <= 50; s += 1) {
+      const k = s / 50;
+      const y = (1 - k) ** 3 * from + 3 * (1 - k) ** 2 * k * y1 + 3 * (1 - k) * k ** 2 * y2 + k ** 3 * to;
+      expect((y - last) * Math.sign(to - from)).toBeGreaterThanOrEqual(-1e-9); // only ever moves towards the next result
+      last = y;
+    }
+  });
+  expect(smoothPath([[5, 50]])).toBe("M5,50");
 });

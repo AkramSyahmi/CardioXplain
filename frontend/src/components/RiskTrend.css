@@ -46,7 +46,7 @@
 .threshold-high line { stroke: var(--risk-high); }
 .chip.trend-down { color: var(--change-lower-ink); background: var(--change-lower-soft); }
 
-/* Desktop: the line and its numbers lead; everything else is quiet. base.css switches the movement off for people who ask for less. */
+/* Desktop: a smooth line over faint bands. The line and its numbers lead; everything else is quiet. base.css switches the movement off for people who ask for less. */
 @media (min-width: 1101px) {
   .trend .trend-box { overflow: visible; } /* it never scrolls here, and the tooltip's shadow needs the room */
   .trend .trend-yaxis { overflow: visible; }
@@ -56,16 +56,25 @@
   .trend .trend-grid { stroke-dasharray: 2 4; }
   .trend .trend-threshold line { opacity: 0.65; }
   .trend .trend-threshold .trend-axis { font-weight: 700; }
-  .trend .trend-line { stroke-width: 3; }
+  .trend .trend-chart rect { opacity: 0.4; }
+  .trend .trend-line { stroke-width: 3; animation: trend-draw 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+  .trend .trend-fill { animation: trend-in 0.6s 0.4s ease-out backwards; }
+  .trend .trend-fill-top { stop-color: var(--chart-line); stop-opacity: 0.2; }
+  .trend .trend-fill-end { stop-color: var(--chart-line); stop-opacity: 0; }
+  .trend .trend-halo { fill: var(--chart-point); opacity: 0.18; animation: trend-halo 0.5s 0.6s cubic-bezier(0, 0, 0.3, 1) backwards; transform-box: fill-box; transform-origin: center; }
   .trend .trend-dot { fill: var(--tile); stroke: var(--chart-point); stroke-width: 2.5; transition: r 0.2s ease-out, fill 0.2s ease-out, stroke 0.2s ease-out; }
   .trend .trend-dot-main { fill: var(--chart-point); stroke: var(--tile); }
   .trend .trend-value { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .trend .trend-value-latest { font-size: 18px; font-weight: 800; }
-  .trend .trend-chart { animation: trend-in 0.4s ease-out; }
+  .trend .trend-chart { overflow: visible; } /* the latest number at 100% */
+  .trend .trend-marks { animation: trend-in 0.4s 0.4s ease-out backwards; }
   .trend .trend-guide { stroke: var(--ink-3); stroke-dasharray: none; opacity: 0.5; transition: transform 0.2s ease-out; }
 
   .trend .trend-tip { padding: 10px 16px 11px; border-radius: var(--r-md); background: var(--tile); color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; line-height: 1.4; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 6px 20px rgba(0, 0, 0, 0.14); animation: trend-in 0.2s ease-out; transition: left 0.2s ease-out, top 0.2s ease-out, transform 0.2s ease-out, opacity 0.2s ease-out; }
   .trend .trend-tip strong { color: var(--ink); font-size: 1.15rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .trend .trend-tip strong i { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; vertical-align: 2px; }
+  .trend .trend-tip { transform: translate(-50%, calc(-100% - 20px)); } /* clear of the halo */
+  .trend .trend-tip-below { transform: translate(-50%, 20px); }
   .trend .trend-tip-off { opacity: 0; }
 
   /* First / Highest: two equal halves, and the white pill slides between them. */
@@ -80,4 +89,6 @@
 @media (min-width: 1101px) and (max-width: 1439px) {
   .trend .trend-toggle button { padding: 0 8px; } /* the switch stays beside the title */
 }
+@keyframes trend-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes trend-halo { from { opacity: 0; transform: scale(0.3); } }
 @keyframes trend-in { from { opacity: 0; } }

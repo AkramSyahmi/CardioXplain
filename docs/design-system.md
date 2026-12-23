@@ -125,9 +125,9 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 
 ### Risk chart (`RiskTrend`)
 
-- Desktop: white background, light dashed gridlines, dashed lines at 40% and 70%, and a legend with the three ranges. Phones and tablets keep the coloured bands.
+- Desktop: faint risk bands, light dashed gridlines, dashed lines at 40% and 70%, and a legend with the three ranges. Phones and tablets name the bands beside the chart and use straight lines.
 - The whole history always fits the card. Dates are shown where they fit. When dots would run together, only the key ones are drawn, and pointing at the chart still shows a result.
-- Points are joined by straight lines. Do not smooth them: a curve would show values that were never measured.
+- The desktop line is a monotone curve (`smoothPath`). It passes through every result and stays between the two it joins. Do not replace it with an ordinary spline: that one swings above and below the real results. Only real results get a dot.
 - `tall` gives more height for a chart as wide as the page.
 
 ### My History
