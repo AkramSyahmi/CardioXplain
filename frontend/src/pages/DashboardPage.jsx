@@ -121,21 +121,27 @@ export default function DashboardPage() {
         </ul>
       )}
 
-      {/* Two rows of two cards; both cards in a row have the same height. */}
+      {/* Two columns that stack on their own, so a short card never leaves a gap above the next one. */}
       {history && <div className="dash-cards">
-        {latest && <RiskTrend predictions={predictions} />}
-        {latest && <RiskDrivers predictionId={latestId} result={detail.result} failed={detail.failed} />}
-        <section className="card recent" aria-labelledby="recent-heading">
-          <div className="card-head">
-            <h2 id="recent-heading">Recent assessments</h2>
-            {latest && <Link to="/history">View All</Link>}
+        <div className="dash-col">
+          {latest && <RiskTrend predictions={predictions} />}
+          <section className="card recent" aria-labelledby="recent-heading">
+            <div className="card-head">
+              <h2 id="recent-heading">Recent assessments</h2>
+              {latest && <Link to="/history">View All</Link>}
+            </div>
+            {!latest && <p>{history.message}</p>}
+            {!latest && <Link className="btn btn-primary" to="/assessment">New Assessment</Link>}
+            {latest && <HistoryTable predictions={predictions.slice(0, 5)} />}
+            {latest && <RecentSummary percents={predictions.map((p) => p.risk_percent)} />}
+          </section>
+        </div>
+        {latest && (
+          <div className="dash-col">
+            <RiskDrivers predictionId={latestId} result={detail.result} failed={detail.failed} />
+            <TodayPlan />
           </div>
-          {!latest && <p>{history.message}</p>}
-          {!latest && <Link className="btn btn-primary" to="/assessment">New Assessment</Link>}
-          {latest && <HistoryTable predictions={predictions.slice(0, 5)} />}
-          {latest && <RecentSummary percents={predictions.map((p) => p.risk_percent)} />}
-        </section>
-        {latest && <TodayPlan />}
+        )}
       </div>}
 
       <section className="dash-actions" aria-labelledby="actions-heading">

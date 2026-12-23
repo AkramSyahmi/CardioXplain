@@ -51,7 +51,7 @@
 @media (min-width: 1101px) {
   .stat-main ~ .stat { background: var(--tile-quiet); border-color: var(--line-card); }
   .sk-tile:first-child:nth-last-child(3) ~ .sk-tile { --tile: var(--tile-quiet); } /* same colour while loading */
-  .dash-cards > .card { border-color: var(--line-card); }
+  .dash-cards .card { border-color: var(--line-card); }
   .dash-cards :is(.today, .trend-compare) { --panel: var(--panel-quiet); }
 }
 
@@ -63,7 +63,7 @@
 
   /* Same 7:5 columns as the cards below. The two facts have no gap between them, so they read as one panel. */
   .stats:has(> .stat-main), .sk-tiles:has(> .sk-tile:first-child:nth-last-child(3)) {
-    grid-template-columns: calc((100% - var(--card-gap)) * 7 / 12 + var(--card-gap)) minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-columns: calc((100% - var(--card-gap)) * 7 / 12 + var(--card-gap)) minmax(0, 8fr) minmax(0, 9fr);
     column-gap: 0;
   }
   .stat-main, .sk-tiles > .sk-tile:first-child:nth-last-child(3) { grid-column: auto; margin-right: var(--card-gap); }
@@ -73,7 +73,7 @@
   .stat-main + .stat + .stat::before { content: ""; position: absolute; left: 0; top: 24px; bottom: 24px; width: 1px; background: var(--line-button); } /* divider */
 
   /* The risk score is the biggest thing on the page, then the two facts. */
-  .stat-main { padding: 24px 28px; gap: 18px; }
+  .stat-main { padding: 24px; gap: 18px; }
   .stat-main .stat-label { font-size: 1.1rem; }
   .stat-main .stat-value { font-size: 4.8rem; gap: 8px 20px; }
   .stat-main .stat-value .unit { font-size: 0.45em; }
@@ -81,16 +81,33 @@
   .stat-main .risk-scale { height: 12px; }
   .stat-main .risk-scale i { border-radius: 6px; }
   .stat-main .risk-scale b { height: 22px; }
-  .stat-main ~ .stat { padding: 24px 20px; grid-template-rows: auto 1fr auto; align-items: center; } /* both numbers sit on one line */
-  .stat-main ~ .stat .stat-note { align-self: start; min-height: 2.8em; text-wrap: balance; } /* room for two lines in both */
+  .stat-main ~ .stat { padding: 24px 16px 24px 24px; align-content: center; gap: 12px; } /* label, number and note stay together */
+  .stat-main + .stat + .stat { padding-left: 20px; }
+  .stat-main ~ .stat .stat-value { display: flex; align-items: center; min-height: 2.8rem; } /* both numbers on one line */
+  .stat-main ~ .stat .stat-note { text-wrap: balance; }
   .stat-main ~ .stat .stat-value { font-size: 2.8rem; }
   .stat-main ~ .stat .stat-text { font-size: 1.75rem; }
 
-  /* Each card is as tall as its content. */
-  .dash-cards { align-items: start; }
+  /* Readable small text and buttons inside the dashboard. */
+  main:has(.dash-actions) { --text-xs: 0.9rem; --text-sm: 0.9rem; --text-md: 0.95rem; --text-label: 1rem; --h-sm: 40px; }
+  .dash-cards .drivers .card-head { gap: 8px; }
+  .dash-cards .how summary { padding: 0 12px; } /* stays beside the title at 1440px */
+  .dash-cards .today-foot > :is(a, button) { padding: 0 10px; } /* one row at 1280px */
+
+  /* Trend chart: the blue line leads, the risk bands stay in the background. */
+  .dash-cards { --chart-line: var(--blue); }
+  .dash-cards .trend-line { stroke-width: 3; }
+  .dash-cards .trend-chart rect { opacity: 0.55; }
+  .dash-cards .trend-axis, .dash-cards .band-label { font-size: 13px; }
+  .dash-cards .trend-axis[transform] { font-size: 12px; } /* slanted dates: any bigger and the first one is cut off */
+  .dash-cards .trend-value { font-size: 14px; }
+  .dash-cards .trend-yaxis { overflow: visible; }
 
   /* Quick actions: icon beside the text. */
-  .action { grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 10px; min-height: 0; padding: 12px 14px; }
+  .action { grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 10px; min-height: 0; padding: 12px 6px 12px 12px; }
   .action-icon { --round: 36px; }
   .action small { margin-top: 2px; }
+}
+@media (min-width: 1101px) and (max-width: 1535px) {
+  .stat-main ~ .stat .stat-note { min-height: 2.8em; } /* one note may need two lines, so both keep room for two */
 }

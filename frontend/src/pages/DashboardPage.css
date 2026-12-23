@@ -1,7 +1,8 @@
 .edu-note { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 10px 16px; border-radius: var(--r-md); background: var(--info-soft); font-size: var(--text-label); }
 .edu-note .icon { flex: none; color: var(--blue); }
 
-.dash-cards { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--card-gap); align-items: stretch; }
+.dash-cards { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--card-gap); align-items: start; }
+.dash-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap); }
 /* Columns sit close together on the left; the View button closes the row on the right. */
 .recent { display: flex; flex-direction: column; } /* the summary line stays at the bottom of the card */
 @media (min-width: 721px) {
@@ -13,7 +14,7 @@
 .recent-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: auto 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: var(--text-md); color: var(--ink-2); }
 .recent > .btn { align-self: flex-start; } /* no assessments yet */
 .recent-summary b { color: var(--ink); }
-.dash-cards .recent:only-child { grid-column: 1 / -1; } /* no assessments yet: nothing sits beside it */
+.dash-col:only-child { grid-column: 1 / -1; } /* no assessments yet: nothing sits beside it */
 
 /* Four columns, so the cards line up with the four-column number row at the top. */
 .dash-actions { margin-top: 24px; }
@@ -42,6 +43,9 @@
 
 @media (max-width: 1100px) {
   .dash-cards { grid-template-columns: minmax(0, 1fr); }
+  .dash-col { display: contents; } /* one column: trend, drivers, recent, today */
+  .recent { order: 1; }
+  .today { order: 2; }
   .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {

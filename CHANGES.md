@@ -52,6 +52,7 @@ Used to update Chapter 3 and explain changes in Chapter 4.
 | 45 | 2026-12-23 | Flat desktop look: cards, buttons and the sidebar use thin 1px lines instead of shadows. The dialog and pop-up help keep their shadow. | Cleaner and calmer pages. Colours, layout and functions are unchanged. | Screenshots of all signed-in pages |
 | 46 | 2026-12-23 | Desktop dashboard surfaces: Total assessments and Last assessment are now blue-grey, the chart, table and explanation cards stay white, and task items are light grey. | The risk score and main cards stand out more. Layout, sizes and chart colours are unchanged. | Dashboard screenshot |
 | 47 | 2026-12-23 | Desktop dashboard layout: bigger risk score, Total and Last assessment joined in one panel with a divider, both rows on the same two columns, cards as tall as their content, less rounded corners, and shorter quick actions with the icon beside the text. | The risk score is seen first and less space is wasted. Data and functions are unchanged. | Dashboard screenshot |
+| 48 | 2026-12-23 | Desktop dashboard polish: left and right cards stack separately, metric labels sit close to their numbers, small text and buttons are bigger, and the trend chart has a thicker blue line on paler risk bands. | No gaps between cards and easier reading for users aged 35-54. Results, bands and limits (40 and 70) are unchanged. | Dashboard screenshot |
 
 ## Report fixes to do
 
