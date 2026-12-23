@@ -1,55 +1,13 @@
+/* Phones and small tablets: one white column, logo above the form, no heart. */
 .login {
-  max-width: 1080px;
   min-height: 100vh;
-  margin: 0 auto;
-  padding: 32px 24px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
-  align-content: center;
+  padding: 24px clamp(20px, 5vw, 48px) 40px;
+  background: var(--tile);
 }
-.login-art {
-  overflow: hidden; /* beat rings stay inside the panel */
-  background: var(--night);
-  color: #fff;
-  border-radius: var(--r-xl);
-  padding: 32px;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  justify-items: center;
-  gap: 16px;
-  min-height: 560px;
-}
-.login-logo { justify-self: start; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 0; }
-.login-logo img { display: block; width: auto; height: 32px; padding: 10px 16px; box-sizing: content-box; background: #fff; border-radius: var(--pill); }
-.login-sub { color: #c9cfd6; font-size: 0.9rem; font-weight: 600; }
-.login-heart { position: relative; align-self: center; width: 220px; height: 220px; display: grid; place-items: center; }
-.login-heart picture { position: relative; width: 100%; height: 100%; }
-.login-heart img {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.45));
-}
-/* Soft rings that spread out with each beat. */
-.beat-ring {
-  position: absolute;
-  inset: 22%;
-  border-radius: 50%;
-  border: 2px solid rgba(240, 100, 60, 0.7);
-  opacity: 0;
-  animation: beat-ring 0.91s ease-out infinite; /* same length as the heart animation (13 frames x 70 ms) */
-}
-.beat-ring-late { animation-delay: 0.3s; border-color: rgba(240, 100, 60, 0.45); }
-@keyframes beat-ring {
-  0%   { transform: scale(0.85); opacity: 0; }
-  10%  { opacity: 1; }
-  80%  { transform: scale(2.2); opacity: 0; }
-  100% { transform: scale(2.2); opacity: 0; }
-}
-.login-line { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; text-align: center; max-width: 18ch; margin: 0; }
-
-.login-panel { background: var(--tile); border-radius: var(--r-xl); padding: 40px; min-width: 0; align-self: stretch; }
+.login-story { display: none; }
+.login-logo { margin: 0 auto 32px; max-width: 420px; }
+.login-logo img { display: block; width: auto; height: 32px; }
+.login-form { width: 100%; max-width: 420px; margin: 0 auto; }
 .login-panel h1 { font-size: clamp(2rem, 3.4vw, 2.8rem); }
 
 .login-tabs { display: flex; gap: 4px; padding: 5px; margin-bottom: 20px; border-radius: var(--pill); background: var(--panel); }
@@ -69,49 +27,39 @@
 .link-button:hover:not(:disabled) { background: none; color: #1442cc; }
 
 @media (max-width: 820px) {
-  .login { grid-template-columns: minmax(0, 1fr); padding: 16px; align-content: start; }
-  .login-art { min-height: 0; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; padding: 20px; gap: 8px 12px; }
-  .login-heart { grid-row: 1 / span 2; grid-column: 2; width: 96px; height: 96px; }
-  .login-line { grid-column: 1; text-align: left; font-size: 1.2rem; }
-  .login-panel { padding: 24px 20px; }
-  .login-sub { display: none; }
   .login-tabs button { padding: 0 8px; }
 }
 
-/* Desktop: split screen, dark story panel on the left, form on the right, both full height. */
+/* Desktop: split screen, dark brand panel on the left, form on the right. Both grow with the content (min-height). */
 @media (min-width: 821px) {
-  .login { max-width: none; padding: 0; gap: 0; align-content: stretch; }
+  .login { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); padding: 0; }
   .login-art {
-    border-radius: 0;
-    min-height: 100vh;
-    padding: 48px clamp(40px, 5vw, 96px);
-    justify-items: start;
-    gap: 32px;
+    background: var(--night);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(32px, 5vh, 48px) clamp(32px, 4vw, 64px) clamp(40px, 6vh, 64px);
   }
-  .login-heart { justify-self: center; width: clamp(240px, 18vw, 300px); height: clamp(240px, 18vw, 300px); } /* flat animation is 256 px; keep it sharp */
-  /* Big drawing area, camera pulled back: the heart keeps a wide margin and its edges never touch the canvas edge. */
-  .login-heart-3d { width: clamp(460px, 34vw, 620px); height: clamp(460px, 34vw, 620px); }
-  .login-heart-3d model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; }
+  .login-logo { margin: 0; max-width: none; }
+  .login-logo img { height: 40px; }
+  .login-story { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 480px; margin: auto; text-align: center; }
+  /* Square drawing area. The heart fills about 90% of its height, so it is sized by screen height:
+     420px is the room the logo, text and padding need. Short screens shrink the heart, not the form. */
+  .login-heart { flex: none; width: 100%; max-width: clamp(200px, calc(100vh - 420px), 440px); aspect-ratio: 1; margin: 0; }
+  .login-heart img { display: block; width: 72%; height: auto; margin: 14% auto; }
+  .login-heart-3d model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; cursor: grab; }
   .login-heart-3d model-viewer::part(default-progress-bar) { display: none; }
-  .login-heart-3d { margin: -60px 0; position: relative; justify-self: center; align-self: center; } /* centred in the panel; the empty canvas margin overlaps the gaps */
-  .login-heart-3d model-viewer { cursor: grab; }
   .login-heart-3d model-viewer:active { cursor: grabbing; }
   .login-heart-3d model-viewer:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: var(--r-lg); }
-  .login-line { text-align: center; justify-self: center; font-size: clamp(2rem, 2.8vw, 3rem); max-width: 18ch; text-wrap: balance; }
-  .login-logo { justify-self: center; } /* logo, heart and tagline share one centre line */
-  .login-panel {
-    border-radius: 0;
-    min-height: 100vh;
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    padding: 48px clamp(40px, 5vw, 96px);
-  }
-  .login-form { width: 100%; max-width: 480px; }
+  .login-line { margin: 20px 0 0; max-width: 440px; font-size: 1.4rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
+  .login-line span { display: block; }
+  .login-more { margin: 14px 0 0; max-width: 380px; color: #c9cfd6; font-size: 1rem; font-weight: 400; line-height: 1.55; text-wrap: balance; }
+
+  .login-panel { display: grid; align-content: center; min-width: 0; padding: 48px clamp(32px, 4vw, 64px); }
   .login-switch { display: block; margin: 20px 0 0; text-align: center; color: var(--ink-2); font-weight: 600; }
   .login-panel h1 { font-size: clamp(2.4rem, 3.4vw, 3.4rem); }
-  .login-logo { gap: 18px; }
-  .login-logo img { height: 40px; padding: 0; background: none; border-radius: 0; }
-  .login-sub { padding-left: 18px; border-left: 1px solid rgba(255, 255, 255, 0.18); }
 }
-
+@media (min-width: 1024px) {
+  .login { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); } /* 45% / 55% */
+  .login-line { font-size: clamp(2rem, 2.5vw, 2.25rem); }
+}

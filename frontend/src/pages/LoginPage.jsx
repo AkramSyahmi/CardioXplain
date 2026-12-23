@@ -84,14 +84,18 @@ export default function LoginPage() {
     <main className="login">
       <section className="login-art" aria-label="About CardioXplain">
         <p className="login-logo">
-          {/* Desktop: light logo straight on the dark panel. Phones keep the logo on a white pill. */}
+          {/* Light logo on the dark desktop panel, full-colour logo on the white phone page. */}
           <picture>
             <source srcSet={logoLight} media="(min-width: 821px)" />
             <img src={logo} alt="CardioXplain" width="170" height="32" />
           </picture>
-          <span className="login-sub">XAI-Driven CVD Risk Assessment</span></p>
-        <LoginHeart />
-        <p className="login-line">Understand your heart risk and what you can change.</p>
+        </p>
+        {/* Heart and text are one group, centred in the space under the logo. Hidden on phones. */}
+        <div className="login-story">
+          <LoginHeart />
+          <p className="login-line">Understand your risk. <span>Know what influences it.</span></p>
+          <p className="login-more">Explore cardiovascular risk factors through transparent, explainable AI.</p>
+        </div>
       </section>
 
       <section className="login-panel">

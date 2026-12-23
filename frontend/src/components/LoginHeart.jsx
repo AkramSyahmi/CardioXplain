@@ -1,8 +1,7 @@
 // Login heart. Desktop: real 3D anatomical heart (Sketchfab "Heart - animated anatomical 3d model" by assetfactory,
-// Sketchfab Standard licence) shown with <model-viewer>. Phones keep the animated Fluent heart (MIT), and users who
-// ask for reduced motion get a still image.
+// Sketchfab Standard licence) shown with <model-viewer>. Users who ask for reduced motion get a still Fluent heart (MIT).
+// Phones show no heart, so they never download the 3D viewer.
 import { useEffect } from "react";
-import heartBeating from "../assets/heart-beating.png";
 import heart from "../assets/heart-3d.png";
 import useMedia from "../useMedia.js";
 
@@ -19,6 +18,7 @@ export default function LoginHeart() {
     if (show3d) import("@google/model-viewer");
   }, [show3d]);
 
+  if (!desktop) return null;
   if (show3d) {
     return (
       <figure className="login-heart login-heart-3d">
@@ -35,12 +35,7 @@ export default function LoginHeart() {
   }
   return (
     <span className="login-heart" aria-hidden="true">
-      <span className="beat-ring" />
-      <span className="beat-ring beat-ring-late" />
-      <picture>
-        <source srcSet={heart} media={CALM} />
-        <img src={heartBeating} alt="" width="256" height="256" />
-      </picture>
+      <img src={heart} alt="" width="256" height="256" />
     </span>
   );
 }
