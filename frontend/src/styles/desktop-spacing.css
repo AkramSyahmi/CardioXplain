@@ -54,3 +54,43 @@
   .dash-cards > .card { border-color: var(--line-card); }
   .dash-cards :is(.today, .trend-compare) { --panel: var(--panel-quiet); }
 }
+
+/* 11. Dashboard composition. Only the dashboard has .dash-actions, so other pages keep their radius, sizes and
+   equal-height cards. */
+@media (min-width: 1101px) {
+  main:has(.dash-actions) { --r-xl: 20px; --r-lg: 18px; --r-md: 14px; }
+  main:has(.dash-actions) h2 { font-size: 1.35rem; } /* 1.4rem pushes "How It's Calculated" to a second line at 1440px */
+
+  /* Same 7:5 columns as the cards below. The two facts have no gap between them, so they read as one panel. */
+  .stats:has(> .stat-main), .sk-tiles:has(> .sk-tile:first-child:nth-last-child(3)) {
+    grid-template-columns: calc((100% - var(--card-gap)) * 7 / 12 + var(--card-gap)) minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 0;
+  }
+  .stat-main, .sk-tiles > .sk-tile:first-child:nth-last-child(3) { grid-column: auto; margin-right: var(--card-gap); }
+  .stat-main + .stat, .sk-tile:first-child:nth-last-child(3) + .sk-tile { border-right: 0; border-start-end-radius: 0; border-end-end-radius: 0; }
+  .stat-main + .stat + .stat, .sk-tile:first-child:nth-last-child(3) + .sk-tile + .sk-tile { border-left: 0; border-start-start-radius: 0; border-end-start-radius: 0; }
+  .stat-main + .stat + .stat { position: relative; }
+  .stat-main + .stat + .stat::before { content: ""; position: absolute; left: 0; top: 24px; bottom: 24px; width: 1px; background: var(--line-button); } /* divider */
+
+  /* The risk score is the biggest thing on the page, then the two facts. */
+  .stat-main { padding: 24px 28px; gap: 18px; }
+  .stat-main .stat-label { font-size: 1.1rem; }
+  .stat-main .stat-value { font-size: 4.8rem; gap: 8px 20px; }
+  .stat-main .stat-value .unit { font-size: 0.45em; }
+  .stat-main .stat-value .chip { font-size: 1.1rem; }
+  .stat-main .risk-scale { height: 12px; }
+  .stat-main .risk-scale i { border-radius: 6px; }
+  .stat-main .risk-scale b { height: 22px; }
+  .stat-main ~ .stat { padding: 24px 20px; grid-template-rows: auto 1fr auto; align-items: center; } /* both numbers sit on one line */
+  .stat-main ~ .stat .stat-note { align-self: start; min-height: 2.8em; text-wrap: balance; } /* room for two lines in both */
+  .stat-main ~ .stat .stat-value { font-size: 2.8rem; }
+  .stat-main ~ .stat .stat-text { font-size: 1.75rem; }
+
+  /* Each card is as tall as its content. */
+  .dash-cards { align-items: start; }
+
+  /* Quick actions: icon beside the text. */
+  .action { grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 10px; min-height: 0; padding: 12px 14px; }
+  .action-icon { --round: 36px; }
+  .action small { margin-top: 2px; }
+}

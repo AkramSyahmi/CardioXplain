@@ -10,7 +10,7 @@ Every shared value lives in `frontend/src/styles/tokens.css`. This page explains
 - Logo, blue `#2155f5`, Manrope font. The cyan exists only inside the logo image.
 - Pill buttons, black active menu item, rounded fields (18px) and cards (32px).
 - Dark slate risk cards, tick gauge, SHAP bars (orange raises, green lowers), pastel quick actions.
-- Equal-height cards side by side, 3D heart on the desktop login page.
+- Equal-height cards side by side (except the desktop dashboard, where each card is as tall as its content), 3D heart on the desktop login page.
 - **Quick-login box** (`.quick-login`, dev only): do not change it. It has its own fixed sizes and reads `--panel`, `--ink`, `--ink-2`, `--line`, `--blue-soft` and `--r-md`, so changing one of those values changes the box too.
 
 ## Where styles live
@@ -74,7 +74,7 @@ Numbers in tables and metrics use equal-width digits.
 - `--page-pad` 32px (16px on phones), `--card-gap` 16px (20px from 1440px), `--card-pad` 24px.
 - Inside components use 4, 8, 12, 16, 20, 24 or 32px. Older code also has 6, 10, 14 and 18px; leave those alone unless you are already changing that component.
 - Control heights: `--h-sm` 36 card links, `--h-compact` 40 table rows, `--h-md` 44 default, `--h-lg` 48 fields and main buttons, `--h-xl` 52 form submit.
-- Radius: `--r-xl` 32 cards, `--r-lg` 24 tiles, `--r-md` 18 fields and notices, `--r-sm` 10, `--r-xs` 8, `--pill`.
+- Radius: `--r-xl` 32 cards, `--r-lg` 24 tiles, `--r-md` 18 fields and notices, `--r-sm` 10, `--r-xs` 8, `--pill`. The desktop dashboard uses 20 / 18 / 14 for the first three.
 - Depth: desktop is flat. White cards use the 1px `--hairline` edge; dark and pastel cards have no shadow. Only the dialog and pop-up help keep a soft shadow. Phones still use `--card-shadow` and `--shadow`. Do not put an outlined card inside another one.
 - Breakpoints: 420, 560, 720, 820 (login), 1024 (login), 1100 (tab bar becomes sidebar), 1280 (full sidebar), 1366, 1440, 1600.
 
