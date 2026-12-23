@@ -1,8 +1,8 @@
 .edu-note { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 10px 16px; border-radius: var(--r-md); background: var(--info-soft); font-size: var(--text-label); }
 .edu-note .icon { flex: none; color: var(--blue); }
 
-.dash-cards { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--card-gap); align-items: start; }
-.dash-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap); }
+/* One column on phones and tablets. The desktop composition is in styles/desktop-spacing.css. */
+.dash, .dash-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap); }
 /* Columns sit close together on the left; the View button closes the row on the right. */
 .recent { display: flex; flex-direction: column; } /* the summary line stays at the bottom of the card */
 @media (min-width: 721px) {
@@ -14,10 +14,9 @@
 .recent-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: auto 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: var(--text-md); color: var(--ink-2); }
 .recent > .btn { align-self: flex-start; } /* no assessments yet */
 .recent-summary b { color: var(--ink); }
-.dash-col:only-child { grid-column: 1 / -1; } /* no assessments yet: nothing sits beside it */
 
 /* Four columns, so the cards line up with the four-column number row at the top. */
-.dash-actions { margin-top: 24px; }
+.dash-actions { margin-top: 8px; }
 .actions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--card-gap); }
 .actions li { display: grid; }
 .action {
@@ -42,10 +41,12 @@
 .action-icon { background: rgba(255, 255, 255, 0.75); }
 
 @media (max-width: 1100px) {
-  .dash-cards { grid-template-columns: minmax(0, 1fr); }
-  .dash-col { display: contents; } /* one column: trend, drivers, recent, today */
-  .recent { order: 1; }
-  .today { order: 2; }
+  .dash:not(:has(.stats)) { margin-top: 16px; } /* loading or error: only the quick actions show */
+  .dash > .stats { margin: 0; }
+  .dash > .trend { order: 1; }
+  .dash > .drivers { order: 2; }
+  .dash > .recent { order: 3; }
+  .dash > .dash-side { order: 4; }
   .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {

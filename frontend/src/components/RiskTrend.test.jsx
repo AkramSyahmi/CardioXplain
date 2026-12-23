@@ -32,3 +32,13 @@ test("pointing at the chart shows that assessment's result and time", () => {
   expect(screen.getByText("31% Low")).toBeInTheDocument();
   expect(screen.getByText("1 May 2026, 10:00")).toBeInTheDocument();
 });
+
+test("a crowded chart also has a few straight dates for the desktop dashboard, always with the latest", () => {
+  const { container } = render(<RiskTrend predictions={Array.from({ length: 23 }, (_, i) => (
+    { prediction_id: 23 - i, prediction_date: `2026-06-${String(23 - i).padStart(2, "0")}T08:00:00`, risk_percent: 50, risk_category: "Moderate" }))} />);
+  const few = [...container.querySelectorAll(".trend-few")];
+  expect(few[0]).toHaveTextContent("23 Jun");
+  expect(few.length).toBeLessThan(8);
+  const places = few.map((label) => Number(label.getAttribute("x")));
+  places.slice(1).forEach((place, i) => expect(places[i] - place).toBeGreaterThanOrEqual(84));
+});

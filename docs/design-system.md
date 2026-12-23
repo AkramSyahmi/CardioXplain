@@ -10,7 +10,7 @@ Every shared value lives in `frontend/src/styles/tokens.css`. This page explains
 - Logo, blue `#2155f5`, Manrope font. The cyan exists only inside the logo image.
 - Pill buttons, black active menu item, rounded fields (18px) and cards (32px).
 - Dark slate risk cards, tick gauge, SHAP bars (orange raises, green lowers), pastel quick actions.
-- Equal-height cards side by side (except the desktop dashboard, where each card is as tall as its content), 3D heart on the desktop login page.
+- Equal-height cards side by side (except the desktop dashboard, see "Dashboard" below), 3D heart on the desktop login page.
 - **Quick-login box** (`.quick-login`, dev only): do not change it. It has its own fixed sizes and reads `--panel`, `--ink`, `--ink-2`, `--line`, `--blue-soft` and `--r-md`, so changing one of those values changes the box too.
 
 ## Where styles live
@@ -77,6 +77,16 @@ Numbers in tables and metrics use equal-width digits.
 - Radius: `--r-xl` 32 cards, `--r-lg` 24 tiles, `--r-md` 18 fields and notices, `--r-sm` 10, `--r-xs` 8, `--pill`. The desktop dashboard uses 20 / 18 / 14 for the first three, slightly bigger small text and 40px small buttons.
 - Depth: desktop is flat. White cards use the 1px `--hairline` edge; dark and pastel cards have no shadow. Only the dialog and pop-up help keep a soft shadow. Phones still use `--card-shadow` and `--shadow`. Do not put an outlined card inside another one.
 - Breakpoints: 420, 560, 720, 820 (login), 1024 (login), 1100 (tab bar becomes sidebar), 1280 (full sidebar), 1366, 1440, 1600.
+
+## Dashboard (desktop)
+
+Three steps, by importance. All rules are in section 10 of `styles/desktop-spacing.css`, under `.dash`.
+
+1. **Score and why:** one navy panel. The score is the largest text on the page; the top three factors sit beside it.
+2. **The record:** trend, two facts and recent results on one white sheet, split by thin lines.
+3. **What to do next:** today's plan, then quick actions as a plain list. Only their icons use the pastels.
+
+Do not put cards inside these areas. Extra detail stays one click away: How It's Calculated, See Full Explanation, View All, Show All.
 
 ## Components
 

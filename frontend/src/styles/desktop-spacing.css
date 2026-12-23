@@ -46,68 +46,115 @@
   .trend-toggle button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--line-button); }
 }
 
-/* 10. Dashboard surfaces, strongest to quietest: navy risk card, white content cards, blue-grey number tiles.
-   Only the dashboard has .stat-main and .dash-cards, so other pages keep their colours. */
+/* 10. Dashboard. Three steps, by importance:
+     score and why     one navy panel across the page
+     your record       trend, facts and recent results on one white sheet
+     what to do next   today's plan, then plain links
+   The navy panel and the white sheet are drawn behind the parts, so nothing sits in a card inside a card.
+   Everything is under .dash or main:has(.dash), so other pages keep their look. */
 @media (min-width: 1101px) {
-  .stat-main ~ .stat { background: var(--tile-quiet); border-color: var(--line-card); }
-  .sk-tile:first-child:nth-last-child(3) ~ .sk-tile { --tile: var(--tile-quiet); } /* same colour while loading */
-  .dash-cards .card { border-color: var(--line-card); }
-  .dash-cards :is(.today, .trend-compare) { --panel: var(--panel-quiet); }
-}
-
-/* 11. Dashboard composition. Only the dashboard has .dash-actions, so other pages keep their radius, sizes and
-   equal-height cards. */
-@media (min-width: 1101px) {
-  main:has(.dash-actions) { --r-xl: 20px; --r-lg: 18px; --r-md: 14px; }
-  main:has(.dash-actions) h2 { font-size: 1.35rem; } /* 1.4rem pushes "How It's Calculated" to a second line at 1440px */
-
-  /* Same 7:5 columns as the cards below. The two facts have no gap between them, so they read as one panel. */
-  .stats:has(> .stat-main), .sk-tiles:has(> .sk-tile:first-child:nth-last-child(3)) {
-    grid-template-columns: calc((100% - var(--card-gap)) * 7 / 12 + var(--card-gap)) minmax(0, 8fr) minmax(0, 9fr);
-    column-gap: 0;
+  main:has(.dash) {
+    --r-xl: 20px; --r-lg: 18px; --r-md: 14px;
+    --text-xs: 0.9rem; --text-sm: 0.9rem; --text-md: 0.95rem; --text-label: 1rem; --h-sm: 40px;
+    --gutter: 28px; /* between the record and the side column */
+    --inset: 28px;  /* inside the navy panel and the white sheet */
+    --inset-side: 24px;
   }
-  .stat-main, .sk-tiles > .sk-tile:first-child:nth-last-child(3) { grid-column: auto; margin-right: var(--card-gap); }
-  .stat-main + .stat, .sk-tile:first-child:nth-last-child(3) + .sk-tile { border-right: 0; border-start-end-radius: 0; border-end-end-radius: 0; }
-  .stat-main + .stat + .stat, .sk-tile:first-child:nth-last-child(3) + .sk-tile + .sk-tile { border-left: 0; border-start-start-radius: 0; border-end-start-radius: 0; }
-  .stat-main + .stat + .stat { position: relative; }
-  .stat-main + .stat + .stat::before { content: ""; position: absolute; left: 0; top: 24px; bottom: 24px; width: 1px; background: var(--line-button); } /* divider */
+  .dash h2 { font-size: 1.4rem; letter-spacing: -0.03em; }
+  main:has(.dash) .edu-note { margin-bottom: 20px; padding: 0; background: none; color: var(--ink-2); }
+  .dash :is(a, button):active { transform: scale(0.98); }
 
-  /* The risk score is the biggest thing on the page, then the two facts. */
-  .stat-main { padding: 24px; gap: 18px; }
-  .stat-main .stat-label { font-size: 1.1rem; }
-  .stat-main .stat-value { font-size: 4.8rem; gap: 8px 20px; }
-  .stat-main .stat-value .unit { font-size: 0.45em; }
-  .stat-main .stat-value .chip { font-size: 1.1rem; }
-  .stat-main .risk-scale { height: 12px; }
-  .stat-main .risk-scale i { border-radius: 6px; }
-  .stat-main .risk-scale b { height: 22px; }
-  .stat-main ~ .stat { padding: 24px 16px 24px 24px; align-content: center; gap: 12px; } /* label, number and note stay together */
-  .stat-main + .stat + .stat { padding-left: 20px; }
-  .stat-main ~ .stat .stat-value { display: flex; align-items: center; min-height: 2.8rem; } /* both numbers on one line */
-  .stat-main ~ .stat .stat-note { text-wrap: balance; }
-  .stat-main ~ .stat .stat-value { font-size: 2.8rem; }
-  .stat-main ~ .stat .stat-text { font-size: 1.75rem; }
+  .dash { isolation: isolate; gap: 0; }
+  .dash:not(:has(.stat-main)) { margin-top: 28px; } /* loading or error: only the quick actions show */
 
-  /* Readable small text and buttons inside the dashboard. */
-  main:has(.dash-actions) { --text-xs: 0.9rem; --text-sm: 0.9rem; --text-md: 0.95rem; --text-label: 1rem; --h-sm: 40px; }
-  .dash-cards .drivers .card-head { gap: 8px; }
-  .dash-cards .how summary { padding: 0 12px; } /* stays beside the title at 1440px */
-  .dash-cards .today-foot > :is(a, button) { padding: 0 10px; } /* one row at 1280px */
+  .dash:has(.stat-main) {
+    grid-template-columns: repeat(2, calc((100% - var(--gutter)) * 7 / 24)) minmax(0, 1fr);
+    grid-template-rows: auto var(--gutter) auto auto auto 1fr; /* 1fr takes the rest when the side column is longer */
+  }
+  .dash:has(.stat-main)::before, .dash:has(.stat-main)::after { content: ""; z-index: -1; }
+  .dash::before { grid-area: 3 / 1 / 6 / 3; border: 1px solid var(--line-card); border-radius: var(--r-xl); background: var(--tile); }
+  .dash::after { grid-area: 1 / 1 / 2 / -1; border-radius: 24px; background: var(--slate); }
+  .dash > .card { border: 0; border-radius: 0; background: none; padding: var(--inset); }
 
-  /* Trend chart: the blue line leads, the risk bands stay in the background. */
-  .dash-cards { --chart-line: var(--blue); }
-  .dash-cards .trend-line { stroke-width: 3; }
-  .dash-cards .trend-chart rect { opacity: 0.55; }
-  .dash-cards .trend-axis, .dash-cards .band-label { font-size: 13px; }
-  .dash-cards .trend-axis[transform] { font-size: 12px; } /* slanted dates: any bigger and the first one is cut off */
-  .dash-cards .trend-value { font-size: 14px; }
-  .dash-cards .trend-yaxis { overflow: visible; }
+  /* Step 1: the score is the largest thing on the page. */
+  .dash > .stats { display: contents; }
+  .stat-main { grid-area: 1 / 1 / 2 / 3; padding: 36px var(--inset); gap: 20px; grid-template-rows: auto 1fr; align-content: stretch; align-items: center; border: 0; background: none; }
+  .dash:not(:has(.drivers)) .stat-main { grid-column-end: -1; }
+  .stat-main .stat-label { font-size: 1.2rem; letter-spacing: -0.02em; }
+  .stat-main .stat-value { font-size: clamp(8rem, 10vw, 10rem); letter-spacing: -0.06em; line-height: 0.9; gap: 12px 24px; }
+  .stat-main:not(:has(.risk-scale)) .stat-value { font-size: 4rem; } /* no result yet: only a dash */
+  .stat-main .stat-value .unit { font-size: 0.4em; }
+  .stat-main .stat-value .chip { font-size: 1.15rem; line-height: 1.4; }
+  .stat-main .compare-pill { padding: 0; border: 0; line-height: 1.4; }
+  .stat-main .risk-scale { height: 10px; }
+  .stat-main .risk-scale i { border-radius: 5px; }
+  .stat-main .risk-scale b { top: -6px; height: 22px; }
 
-  /* Quick actions: icon beside the text. */
-  .action { grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 10px; min-height: 0; padding: 12px 6px 12px 12px; }
-  .action-icon { --round: 36px; }
-  .action small { margin-top: 2px; }
+  .dash > .drivers { grid-area: 1 / 3; margin: 36px 0; padding: 0 var(--inset); border-left: 1px solid rgba(255, 255, 255, 0.12); color: #fff; gap: 18px; }
+  .dash > .drivers h2 { font-size: 1.2rem; letter-spacing: -0.02em; }
+  .drivers .help, .drivers .driver-name small { color: var(--on-dark-2); }
+  .drivers .driver-list { gap: 18px; }
+  .drivers .driver-effect { color: var(--xai-up-soft); font-size: 1.25rem; letter-spacing: -0.02em; }
+  .drivers .minor .driver-effect { color: var(--xai-minor); }
+  .drivers .driver-bar { height: 6px; background: rgba(255, 255, 255, 0.12); }
+  .drivers .driver-axis { display: none; } /* every bar has its number beside it */
+  .drivers .drivers-foot { border-top: 0; padding-top: 0; }
+  .drivers .drivers-foot p { color: var(--on-dark); font-weight: 500; }
+  .drivers .drivers-link { background: none; border-color: rgba(255, 255, 255, 0.35); color: #fff; }
+  .drivers .drivers-link:hover { background: rgba(255, 255, 255, 0.12); border-color: #fff; color: #fff; }
+  .drivers .how summary { min-height: 32px; padding: 0; border: 0; background: none; color: var(--on-dark); text-decoration: underline; text-underline-offset: 4px; }
+  .drivers .how summary:hover, .drivers .how[open] summary { background: none; color: #fff; }
+  .drivers .how-note { background: var(--tile); color: var(--ink); }
+  .drivers :focus-visible { outline-color: #fff; }
+
+  /* Step 2: the record. */
+  .dash > .trend { grid-area: 3 / 1 / 4 / 3; --chart-line: var(--blue); --panel: var(--panel-quiet); }
+  .trend .trend-line { stroke-width: 3; }
+  .dash .trend-chart rect { opacity: 0.45; }
+  .dash :is(.trend-axis, .band-label) { font-size: 13px; }
+  .dash .trend-slanted { display: none; }
+  .dash .trend-few { display: block; }
+  .dash .trend-frame:has(.trend-few) { margin-bottom: -44px; } /* straight dates need 44px less height than slanted ones */
+  .dash .trend-hint { position: relative; }
+  .dash .trend-value { font-size: 14px; }
+  .dash .trend-yaxis { overflow: visible; }
+  .stat-main ~ .stat { grid-area: 4 / 1; min-height: 0; margin-left: var(--inset); padding: 20px 0; gap: 6px; align-content: start; border: 0; border-block: 1px solid var(--line-card); border-radius: 0; background: none; }
+  .stat-main ~ .stat:last-child { grid-column: 2; margin: 0 var(--inset) 0 0; }
+  .stat-main ~ .stat .stat-label { color: var(--ink-2); font-weight: 500; }
+  .stat-main ~ .stat :is(.stat-value, .stat-text) { font-size: 1.75rem; letter-spacing: -0.03em; line-height: 1.2; }
+  .dash:not(:has(.trend)) .stat-main ~ .stat { border-top: 0; padding-top: 28px; }
+  .dash > .recent { grid-area: 5 / 1 / 6 / 3; }
+  .dash .history-table :is(th, td):first-child { padding-left: 0; }
+  .dash .history-table :is(th, td):last-child { padding-right: 0; }
+  .dash .card th { border-bottom-width: 1px; }
+
+  /* Step 3: what to do next. */
+  .dash:has(.stat-main) > .dash-side { grid-area: 3 / 3 / 7 / 4; margin-left: var(--gutter); }
+  .dash-side { align-content: start; gap: 28px; }
+  .dash .today { border-color: var(--line-card); padding: var(--inset) var(--inset-side); }
+  .dash .today-tasks { gap: 0; }
+  .dash .today-tasks li + li { border-top: 1px solid var(--line-card); }
+  .dash .today-tasks label { padding: 14px 0; border-radius: 0; background: none; box-shadow: none; } /* the icon carries the time of day */
+  .dash .today-foot > :is(a, button) { padding: 0 10px; } /* one row at 1280px */
+  .dash .dash-actions { margin: 0; padding: 0 var(--inset-side); } /* lines up with the plan above */
+  .dash .dash-actions h2 { margin-bottom: 4px; }
+  .dash .actions { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .dash .actions li + li { border-top: 1px solid var(--line-card); }
+  .action { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 0; padding: 12px 8px 12px 0; border: 0; border-radius: var(--r-md); background: none; }
+  .action:hover { transform: none; color: var(--blue); }
+  .action::after { content: ""; width: 8px; height: 8px; border: solid var(--ink-3); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .action small { margin-top: 0; }
+  .action-icon { --round: 40px; }
+  .action-sky .action-icon { background: var(--sky); }
+  .action-sage .action-icon { background: var(--sage); }
+  .action-butter .action-icon { background: var(--butter); }
+  .action-lavender .action-icon { background: var(--lavender); }
+
+  /* Loading: one large shape where the navy panel will be. */
+  .sk-tiles > .sk-tile:first-child:nth-last-child(3) { grid-column: 1 / -1; min-height: 360px; }
+  .sk-tile:first-child:nth-last-child(3) ~ .sk-tile { display: none; }
 }
-@media (min-width: 1101px) and (max-width: 1535px) {
-  .stat-main ~ .stat .stat-note { min-height: 2.8em; } /* one note may need two lines, so both keep room for two */
+@media (min-width: 1440px) {
+  main:has(.dash) { --gutter: 36px; --inset: 36px; --inset-side: 28px; }
+  .dash h2 { font-size: 1.5rem; }
 }

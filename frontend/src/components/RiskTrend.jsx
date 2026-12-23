@@ -71,6 +71,9 @@ export default function RiskTrend({ predictions, note }) {
   // Every assessment has its date and time: on two lines when there is room, slanted when there is not.
   const flat = points.length === 1 || step >= 84;
   const height = PAD_TOP + PLOT + (flat ? 44 : 88);
+  // The desktop dashboard swaps a crowded row of slanted dates for a few straight ones, counted back from the latest.
+  const few = [];
+  for (let i = points.length - 1; !flat && i >= 0; i -= 1) if (!few.length || x(few.at(-1)) - x(i) >= 84) few.push(i);
   const years = new Set(points.map((p) => p.prediction_date.slice(0, 4)));
   const dayOf = (iso) => new Date(iso).toLocaleDateString("en-GB",
     { day: "numeric", month: "short", ...(years.size > 1 && { year: "2-digit" }) });
@@ -133,11 +136,16 @@ export default function RiskTrend({ predictions, note }) {
                 {dayOf(p.prediction_date)}<tspan x={x(i)} dy="15">{timeOf(p.prediction_date)}</tspan>
               </text>
             ) : (
-              <text key={p.prediction_id} className="trend-axis" textAnchor="end"
+              <text key={p.prediction_id} className="trend-axis trend-slanted" textAnchor="end"
                 transform={`translate(${x(i) + 4} ${y(0) + 14}) rotate(-60)`}>
                 {dayOf(p.prediction_date)}, {timeOf(p.prediction_date)}
               </text>
             )))}
+            {few.map((i) => (
+              <text key={points[i].prediction_id} className="trend-axis trend-few" x={x(i)} y={y(0) + 20} textAnchor="middle">
+                {dayOf(points[i].prediction_date)}<tspan x={x(i)} dy="15">{timeOf(points[i].prediction_date)}</tspan>
+              </text>
+            ))}
           </svg>
           {shown && (
             // The chart's own label already lists every value for screen readers.

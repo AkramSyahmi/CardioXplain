@@ -107,24 +107,25 @@ export default function DashboardPage() {
       {error && <p role="alert" className="form-error">{error}</p>}
       {!history && !error && <Skeleton tiles={3} cards={2} />}
 
-      {history && (
-        <ul className="stats" aria-label="Summary">
-          <LatestRisk latest={latest} previous={previous} estimated={detail.result?.estimated_fields ?? []} />
-          <StatTile label="Total assessments" value={predictions.length}
-            note={previous ? `${formatDate(oldest.prediction_date)} to ${formatDate(latest.prediction_date)}`
-              : latest ? "Do another later to see your trend" : "None yet"} />
-          <StatTile label="Last assessment" value={latest ? formatDate(latest.prediction_date) : "-"}
-            note={previous ? `${timeBetween(previous.prediction_date, latest.prediction_date)} after previous`
-              : latest ? "Your first assessment" : "None yet"}>
-            <span className="stat-text">{latest ? formatDate(latest.prediction_date) : "-"}</span>
-          </StatTile>
-        </ul>
-      )}
-
-      {/* Two columns that stack on their own, so a short card never leaves a gap above the next one. */}
-      {history && <div className="dash-cards">
-        <div className="dash-col">
-          {latest && <RiskTrend predictions={predictions} />}
+      {/* Desktop reads in three steps: the score and why, the record behind it, then what to do next.
+          Phones show the same parts one under another (DashboardPage.css). */}
+      <div className="dash">
+        {history && (
+          <ul className="stats" aria-label="Summary">
+            <LatestRisk latest={latest} previous={previous} estimated={detail.result?.estimated_fields ?? []} />
+            <StatTile label="Total assessments" value={predictions.length}
+              note={previous ? `${formatDate(oldest.prediction_date)} to ${formatDate(latest.prediction_date)}`
+                : latest ? "Do another later to see your trend" : "None yet"} />
+            <StatTile label="Last assessment" value={latest ? formatDate(latest.prediction_date) : "-"}
+              note={previous ? `${timeBetween(previous.prediction_date, latest.prediction_date)} after previous`
+                : latest ? "Your first assessment" : "None yet"}>
+              <span className="stat-text">{latest ? formatDate(latest.prediction_date) : "-"}</span>
+            </StatTile>
+          </ul>
+        )}
+        {latest && <RiskDrivers predictionId={latestId} result={detail.result} failed={detail.failed} />}
+        {latest && <RiskTrend predictions={predictions} />}
+        {history && (
           <section className="card recent" aria-labelledby="recent-heading">
             <div className="card-head">
               <h2 id="recent-heading">Recent assessments</h2>
@@ -135,28 +136,24 @@ export default function DashboardPage() {
             {latest && <HistoryTable predictions={predictions.slice(0, 5)} />}
             {latest && <RecentSummary percents={predictions.map((p) => p.risk_percent)} />}
           </section>
-        </div>
-        {latest && (
-          <div className="dash-col">
-            <RiskDrivers predictionId={latestId} result={detail.result} failed={detail.failed} />
-            <TodayPlan />
-          </div>
         )}
-      </div>}
-
-      <section className="dash-actions" aria-labelledby="actions-heading">
-        <h2 id="actions-heading">Quick actions</h2>
-        <ul className="actions">
-          {QUICK_ACTIONS.map(([to, label, icon, tone, about]) => (
-            <li key={to}>
-              <Link className={`action action-${tone}`} to={to}>
-                <span className="action-icon"><Icon name={icon} /></span>
-                <span>{label} <small>{about}</small></span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <div className="dash-side">
+          {latest && <TodayPlan />}
+          <section className="dash-actions" aria-labelledby="actions-heading">
+            <h2 id="actions-heading">Quick actions</h2>
+            <ul className="actions">
+              {QUICK_ACTIONS.map(([to, label, icon, tone, about]) => (
+                <li key={to}>
+                  <Link className={`action action-${tone}`} to={to}>
+                    <span className="action-icon"><Icon name={icon} /></span>
+                    <span>{label} <small>{about}</small></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
     </>
   );
 }

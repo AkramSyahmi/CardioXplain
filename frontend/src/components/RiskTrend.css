@@ -17,6 +17,7 @@
 .trend-dot { fill: var(--chart-point); stroke: #fff; stroke-width: 2.5; }
 .trend-value { font-size: 13px; font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
 .trend-axis { font-size: 12px; font-weight: 500; fill: var(--chart-label); font-variant-numeric: tabular-nums; }
+.trend-few { display: none; } /* desktop dashboard only */
 .trend-grid { stroke: var(--chart-grid); stroke-width: 1; }
 /* Result and time of the point under the mouse or finger. */
 .trend-tip {
