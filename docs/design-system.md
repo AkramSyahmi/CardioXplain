@@ -162,6 +162,8 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - The week's percentage uses normal rounding (risk percentages are still rounded down). The plan length is two radio buttons drawn as a segmented control (`.segments`).
 - The tick is a real checkbox drawn as a circle. With forced colours the browser's own checkbox comes back.
 - "How to do it" is a native `<details>`. Steps with a safety reminder start open.
+- While a week is generated, its button is the status: light blue, a turning ring, "Generating Week 2 of 5". It uses `aria-disabled`, so it keeps the keyboard focus. There is no percentage, because the real progress is not known.
+- A failure is shown beside the button that started it. "Try Again" is only offered when it can help. "Reload Page" is for a plan changed in another tab, or when no answer came back.
 - Phones keep the plain day buttons and grey task boxes.
 
 ## Components

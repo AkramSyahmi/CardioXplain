@@ -248,3 +248,67 @@ test("desktop: the segmented control picks the length and the replace warning st
   expect(body).toEqual({ length: 30 });
   vi.unstubAllGlobals();
 });
+
+describe("desktop generation", () => {
+  beforeEach(() => vi.stubGlobal("matchMedia", (query) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} })));
+  afterEach(() => vi.unstubAllGlobals());
+  const posts = (api) => api.mock.calls.filter(([, o]) => o.method === "POST");
+
+  test("the button shows the week, and nothing else can start meanwhile", async () => {
+    const api = mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, plan(30, [week(1, 16)])] });
+    const real = api.getMockImplementation();
+    let finish;
+    api.mockImplementation((url, o) => (o.method === "POST" ? new Promise((done) => { finish = done; }) : real(url, o)));
+    renderApp("/plan");
+    await userEvent.click(await screen.findByRole("button", { name: "Generate Week 2" }));
+    const working = screen.getByRole("button", { name: /^Generating Week 2 of 5/ });
+    expect(working).toHaveAttribute("aria-disabled", "true");
+    expect(working).toHaveFocus();
+    await userEvent.click(working);
+    await userEvent.click(screen.getByText("Make a new plan"));
+    expect(screen.getByRole("button", { name: "Generate a new plan" })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "30-day plan" })).toBeDisabled();
+    expect(posts(api)).toHaveLength(1);
+    finish(new Response(JSON.stringify(plan(30, [week(1, 16), week(2, 23)])), { status: 201 }));
+    expect(await screen.findByRole("heading", { name: "Week 2: Theme 2" })).toBeInTheDocument();
+    expect(screen.getByText("Week 2 of 5 is ready.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Generate Week 3" })).toBeEnabled();
+  });
+
+  test("a failed week can be tried again and the current plan stays", async () => {
+    const api = mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, plan(30, [week(1, 16)])],
+      "POST /action-plan/next-week": [503, { error: "Health Action Plan is currently unavailable. Please try again later.", risk_category: "High" }] });
+    renderApp("/plan");
+    await userEvent.click(await screen.findByRole("button", { name: "Generate Week 2" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Week 2 of 5 was not generated.");
+    expect(alert).toHaveTextContent("Your current plan has not changed.");
+    expect(screen.getByRole("heading", { name: "Week 1: Theme 1" })).toBeInTheDocument();
+    await userEvent.click(within(alert).getByRole("button", { name: "Try Again" }));
+    await screen.findByRole("alert");
+    expect(posts(api).map(([url]) => url)).toEqual(["/api/action-plan/next-week", "/api/action-plan/next-week"]);
+  });
+
+  test("a plan changed in another tab asks for a reload, not a retry", async () => {
+    mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, plan(30, [week(1, 16)])],
+      "POST /action-plan/next-week": [409, { error: "Your plan was changed in another tab. Please reload the page." }] });
+    renderApp("/plan");
+    await userEvent.click(await screen.findByRole("button", { name: "Generate Week 2" }));
+    expect(await screen.findByRole("button", { name: "Reload Page" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument();
+    expect(screen.getByRole("alert")).not.toHaveTextContent("has not changed");
+  });
+
+  test("when the connection drops, it does not claim the week was lost", async () => {
+    const api = mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, plan(30, [week(1, 16)])] });
+    const real = api.getMockImplementation();
+    api.mockImplementation((url, o) => (o.method === "POST" ? Promise.reject(new TypeError("Failed to fetch")) : real(url, o)));
+    renderApp("/plan");
+    await userEvent.click(await screen.findByRole("button", { name: "Generate Week 2" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("No answer for Week 2 of 5.");
+    expect(alert).toHaveTextContent("It may still have been saved.");
+    expect(within(alert).getByRole("button", { name: "Reload Page" })).toBeInTheDocument();
+    expect(within(alert).getByRole("button", { name: "Try Again" })).toBeInTheDocument();
+  });
+});

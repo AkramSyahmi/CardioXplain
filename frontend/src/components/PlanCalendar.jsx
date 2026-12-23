@@ -69,7 +69,8 @@ function encouragement(done, total) {
   return total - done === 1 ? "Just one task left." : `Good progress, ${total - done} tasks left.`;
 }
 
-export default function PlanCalendar({ plan }) {
+/** fresh: desktop, the number of a week that was just generated; it rises into place. */
+export default function PlanCalendar({ plan, fresh }) {
   const storageKey = ticksKey(plan);
   const [ticks, setTicks] = useState(() => loadTicks(storageKey));
   // One day shown at a time (today, or day 1 if the plan has not started); the day buttons pick it.
@@ -116,7 +117,7 @@ export default function PlanCalendar({ plan }) {
           <>
           <div className="plan-week-head">
             {desktop && <WeekRing done={countDone(weekIds)} total={weekIds.length} />}
-            <h2>Week {week.week}: {week.theme}</h2>
+            <h2 tabIndex={desktop ? -1 : undefined}>Week {week.week}: {week.theme}</h2>
             <span className="help">Whole week: {countDone(weekIds)} of {weekIds.length} tasks done</span>
           </div>
           <nav className="day-bar" aria-label={`Days in week ${week.week}`}>
@@ -140,7 +141,7 @@ export default function PlanCalendar({ plan }) {
         );
         return (
         <section key={week.week} className={desktop ? "plan-week" : "card plan-week"}>
-          {desktop ? <div className="card week-card">{overview}</div> : overview}
+          {desktop ? <div className={fresh === week.week ? "card week-card is-fresh" : "card week-card"}>{overview}</div> : overview}
           {week.days.filter((day) => day.day === openDay).map((day) => {
             const ids = taskIds(day);
             const done = countDone(ids);

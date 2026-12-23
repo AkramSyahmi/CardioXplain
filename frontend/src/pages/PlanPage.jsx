@@ -1,5 +1,5 @@
 // UC-1000 View Personalised Health Action Plan (Figure 3.31), as a day-by-day calendar (CHANGES.md #25).
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import { Link, useLocation } from "react-router";
 import { apiRequest } from "../api.js";
@@ -18,6 +18,44 @@ function daysPlanned(calendar) {
   return calendar.weeks.reduce((total, week) => total + week.days.length, 0);
 }
 
+/** "Week 2 of 5", or "Week 1" for a 7-day plan. */
+function weekName({ week, length }) {
+  return length === 30 ? `Week ${week} of 5` : `Week ${week}`;
+}
+
+/** Desktop: while it works the button itself shows the status. It keeps the focus, and further clicks do nothing. */
+function GenerateButton({ job, disabled, onClick, children }) {
+  return (
+    <button type="button" className={job ? "generate is-working" : "generate"} aria-disabled={Boolean(job)} disabled={disabled} onClick={onClick}>
+      {job ? <span key="working">Generating {weekName(job)}<small>This can take up to 45 seconds</small></span> : <span key="ready">{children}</span>}
+    </button>
+  );
+}
+
+/** Desktop: what went wrong, beside the button that started it, with the next step that can really help. */
+function Failure({ failed, retry }) {
+  const box = useRef(null);
+  useEffect(() => {
+    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    box.current.scrollIntoView?.({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  }, []);
+  const { job, status, message, riskCategory } = failed;
+  const unsure = status === 0 || (status >= 500 && status !== 503); // no proper answer: the server may still have saved it
+  return (
+    <div role="alert" className="plan-failed" ref={box}>
+      <Icon name="alert" />
+      <div>
+        <strong>{unsure ? `No answer for ${weekName(job)}.` : `${weekName(job)} was not generated.`}</strong>
+        <p>{message}{status === 503 && job.replaces && " Your current plan has not changed."}
+          {unsure && " It may still have been saved. Reload the page to check before you try again."}</p>
+        {riskCategory && <p>Your risk category: {riskCategory}</p>}
+      </div>
+      {(status === 409 || unsure) && <button type="button" className="btn btn-light" onClick={() => window.location.reload()}>Reload Page</button>}
+      {(status === 0 || status >= 500) && <button type="button" className="btn btn-light" onClick={retry}>Try Again</button>}
+    </div>
+  );
+}
+
 export default function PlanPage() {
   // A1: values sent from the What-If simulator replace the assessment values.
   const lifestyle = useLocation().state?.lifestyle;
@@ -32,6 +70,11 @@ export default function PlanPage() {
   const [length, setLength] = useState(7);
   const [busy, setBusy] = useState("");
   const desktop = useMedia("(min-width: 1101px)");
+  const [job, setJob] = useState(null); // what is being generated: { kind: "new" | "next", week, length, replaces }
+  const [failed, setFailed] = useState(null); // the last request that failed, kept so it can be sent again
+  const [fresh, setFresh] = useState(null); // desktop: the week that just arrived
+  const article = useRef(null);
+  const nextRow = useRef(null);
 
   useEffect(() => {
     apiRequest("/action-plan")
@@ -47,9 +90,21 @@ export default function PlanPage() {
       .finally(() => setLoaded(true));
   }, []);
 
-  async function request(path, body, waitingText) {
+  // Desktop: bring a new week into view.
+  useEffect(() => {
+    if (!fresh?.follow) return;
+    const card = article.current.querySelectorAll(".week-card")[fresh.week - 1];
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card?.scrollIntoView?.({ block: "start", behavior: calm ? "auto" : "smooth" });
+    if (fresh.kind === "new") card?.querySelector("h2").focus({ preventScroll: true }); // its button is folded away now
+  }, [fresh]);
+
+  async function request(path, body, waitingText, nextJob) {
     if (busy) return;
     setBusy(waitingText);
+    setJob(nextJob);
+    setFailed(null);
+    setFresh(null);
     setError("");
     setRiskCategory("");
     try {
@@ -57,25 +112,35 @@ export default function PlanPage() {
       setPlan(data.plan);
       setDisclaimer(data.disclaimer);
       setNotice("");
+      if (desktop) {
+        // Someone who scrolled away to read is not pulled back for an extra week; a new plan replaces the whole page.
+        const row = nextRow.current?.getBoundingClientRect();
+        setFresh({ ...nextJob, week: data.plan.calendar?.weeks.length ?? nextJob.week, follow: nextJob.kind === "new" || Boolean(row && row.bottom > 0 && row.top < window.innerHeight) });
+      }
     } catch (err) {
+      setFailed({ path, body, waitingText, job: nextJob, status: err.status, message: err.message, riskCategory: err.status === 503 && err.data?.risk_category });
       setError(err.message);
       if (err.status === 503 && err.data?.risk_category) setRiskCategory(err.data.risk_category);
     } finally {
       setBusy("");
+      setJob(null);
     }
   }
 
   function generate() {
-    request("/action-plan", lifestyle ? { length, lifestyle } : { length }, `Generating your plan... ${WAIT}`);
+    request("/action-plan", lifestyle ? { length, lifestyle } : { length }, `Generating your plan... ${WAIT}`,
+      { kind: "new", week: 1, length, replaces: Boolean(plan) });
   }
 
   const generating = busy.startsWith("Generating your plan");
+  const failure = (kind) => desktop && failed?.job.kind === kind
+    && <Failure failed={failed} retry={() => request(failed.path, failed.body, failed.waitingText, failed.job)} />;
   const createForm = (
     <div className="plan-create-body">
       {lifestyle && <p className="chip">Using your What-If values.</p>}
       {notice && <p className="help">{notice}</p>}
       {plan && <p className="help plan-replace">{desktop && <Icon name="alert" size={18} />}A new plan replaces this one. Your ticks do not carry over.</p>}
-      <fieldset className="plan-length">
+      <fieldset className="plan-length" disabled={desktop && Boolean(busy)}>
         <legend>Plan length</legend>
         {desktop ? (
           <>
@@ -101,14 +166,21 @@ export default function PlanPage() {
         )}
       </fieldset>
       <div className="submit-row">
-        <button type="button" onClick={generate} disabled={Boolean(busy)}>
-          {generating ? busy : plan ? "Generate a new plan" : "Generate my plan"}
-        </button>
+        {desktop ? (
+          <GenerateButton job={job?.kind === "new" ? job : null} disabled={job?.kind === "next"} onClick={generate}>
+            {plan ? "Generate a new plan" : "Generate my plan"}
+          </GenerateButton>
+        ) : (
+          <button type="button" onClick={generate} disabled={Boolean(busy)}>
+            {generating ? busy : plan ? "Generate a new plan" : "Generate my plan"}
+          </button>
+        )}
       </div>
-      {busy && <span className="busy-bar" aria-hidden="true" />}
+      {failure("new")}
+      {busy && !desktop && <span className="busy-bar" aria-hidden="true" />}
     </div>
   );
-  const problem = (
+  const problem = !desktop && (
     <>
       {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{error}</p>}
       {riskCategory && <p>Your risk category: {riskCategory}</p>}
@@ -126,7 +198,9 @@ export default function PlanPage() {
         {calendar && <span className="chip">{calendar.length}-day plan{nextWeek && `, ${planned} days ready`}</span>}
       </PageHeader>
 
-      <span role="status" className="visually-hidden">{busy}</span>
+      <span role="status" className="visually-hidden">
+        {desktop && job ? `Generating ${weekName(job)}. This can take up to 45 seconds.` : desktop && fresh ? `${weekName(fresh)} is ready.` : busy}
+      </span>
       {!loaded && <Skeleton lines={6} />}
       {noAssessment && (
         <>
@@ -148,7 +222,7 @@ export default function PlanPage() {
       )}
 
       {plan && (
-        <article className="plan">
+        <article className="plan" ref={article}>
           <p className="help plan-note">
             <span>{disclaimer}</span> Ask a doctor before you start new exercise, and stop if you feel dizzy, breathless
             or have chest pain.
@@ -157,8 +231,18 @@ export default function PlanPage() {
           {calendar ? (
             <>
               {/* key: a new plan starts fresh instead of keeping the old plan's ticks */}
-              <PlanCalendar key={plan.generated_at} plan={plan} />
-              {nextWeek && (
+              <PlanCalendar key={plan.generated_at} plan={plan} fresh={fresh?.week} />
+              {nextWeek && desktop && (
+                <div className="plan-next" ref={nextRow}>
+                  <GenerateButton job={job?.kind === "next" ? job : null} disabled={job?.kind === "new"}
+                    onClick={() => request("/action-plan/next-week", {}, `Generating Week ${nextWeek}... ${WAIT}`,
+                      { kind: "next", week: nextWeek, length: 30, replaces: true })}>
+                    Generate Week {nextWeek}
+                  </GenerateButton>
+                  {failure("next")}
+                </div>
+              )}
+              {nextWeek && !desktop && (
                 <div className="submit-row">
                   <button type="button" disabled={Boolean(busy)}
                     onClick={() => request("/action-plan/next-week", {}, `Generating Week ${nextWeek}... ${WAIT}`)}>
@@ -172,7 +256,7 @@ export default function PlanPage() {
             <div className="card"><Markdown>{plan.plan_text}</Markdown></div>
           )}
           {/* A plan exists: it comes first, and replacing it is a folded option underneath. */}
-          <details className="card plan-create plan-new" open={generating}>
+          <details className="card plan-create plan-new" open={generating || Boolean(failure("new"))}>
             <summary>Make a new plan</summary>
             {createForm}
           </details>

@@ -43,9 +43,30 @@
   .plan-create .plan-length legend { margin-bottom: 10px; font-weight: 700; }
   .plan-create .plan-length .help { margin: 0; }
   .plan-create .submit-row { margin: 0; }
-  .plan-create .submit-row button { min-width: 220px; min-height: 56px; }
-  /* Working: same look as Simulate, so the waiting text stays easy to read. The bar at the bottom shows it is moving. */
-  .plan-create .submit-row button:disabled { opacity: 1; background: var(--blue-dark); cursor: progress; }
+
+  /* Generate buttons. While one works it turns light blue and shows a turning ring and its status in the same place. */
+  .page > main button.generate { width: 240px; overflow: hidden; white-space: nowrap; min-height: 60px; padding: 0 28px; transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s, color 0.3s; }
+  .generate span { display: grid; animation: plan-fade 0.35s ease-out; }
+  .page > main button.generate.is-working { display: inline-flex; align-items: center; justify-content: center; gap: 16px; width: 320px; background: var(--blue-soft); color: var(--blue-dark); cursor: progress; text-align: left; transform: none; }
+  .generate.is-working::before { content: ""; flex: none; width: 26px; height: 26px; border-radius: 50%; background: conic-gradient(transparent 8%, var(--blue)); mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); animation: form-spin 1s linear infinite, plan-fade 0.35s ease-out; }
+  .generate small { color: var(--ink-2); font-size: 0.875rem; font-weight: 500; }
+  .plan-next { display: grid; justify-items: start; gap: 16px; margin-bottom: 32px; }
+
+  /* A failed run, beside the button that started it */
+  .plan-failed { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; max-width: 100%; padding: 14px 16px; border-radius: var(--r-lg); background: var(--error-soft); color: var(--error-ink); animation: plan-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1); scroll-margin-block: 24px; }
+  .plan-failed .icon { flex: none; }
+  .plan-failed p { margin: 2px 0 0; color: var(--ink); }
+  .plan-failed .btn { flex: none; margin-left: 16px; }
+
+  /* A new week rises into place; with a new plan, its first day follows. */
+  .week-card { scroll-margin-top: 24px; }
+  .week-card h2:focus { outline: none; } /* focused by the page, not reachable with Tab */
+  .week-card.is-fresh { scroll-margin-top: 48px; animation: plan-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; } /* 24px gap + the 24px it still has to rise */
+  .week-card.is-fresh + .plan-day:not([data-from]) > * { animation: plan-rise 0.7s 0.12s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .week-card.is-fresh + .plan-day:not([data-from]) > .time-morning { animation-delay: 0.2s; }
+  .week-card.is-fresh + .plan-day:not([data-from]) > .time-afternoon { animation-delay: 0.28s; }
+  .week-card.is-fresh + .plan-day:not([data-from]) > .time-evening { animation-delay: 0.36s; }
+
   .plan-replace { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: var(--r-md); background: var(--warning-soft); color: var(--ink); font-weight: 600; }
   .plan-replace .icon { flex: none; }
 
@@ -56,6 +77,8 @@
   .segments label { position: relative; display: grid; place-items: center; min-height: 44px; border-radius: var(--pill); color: var(--ink-2); font-weight: 600; cursor: pointer; transition: color 0.25s; }
   .segments label:has(:checked), .segments label:hover { color: var(--ink); }
   .segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .plan-length:disabled .segments { opacity: 0.55; }
+  .plan-length:disabled :is(.segments label, .segments input) { cursor: not-allowed; }
   .segments label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
 
   /* "Make a new plan" folded under an existing plan */
@@ -70,3 +93,8 @@
 @media (min-width: 1101px) and (forced-colors: active) {
   .segments label:has(:checked) { outline: 2px solid; }
 }
+@media (min-width: 1101px) and (prefers-reduced-motion: reduce) {
+  .generate.is-working::before { display: none; } /* a ring that does not turn looks stuck; the words say it */
+}
+@keyframes plan-fade { from { opacity: 0; } }
+@keyframes plan-rise { from { opacity: 0; transform: translateY(24px); } }
