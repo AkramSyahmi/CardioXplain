@@ -124,3 +124,58 @@ test("a heading in a reply is shown as bold text, and links and HTML are not", a
   expect(screen.queryByRole("link", { name: "site" })).not.toBeInTheDocument();
   expect(document.querySelector(".msg img")).toBeNull();
 });
+
+describe("desktop", () => {
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", (query) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} }));
+    vi.stubGlobal("scrollBy", () => {});
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  test("welcome cards become a conversation, and the warnings and limits stay", async () => {
+    const latest = { prediction_id: 7, prediction_date: "2026-11-17T09:00:00", risk_category: "Moderate" };
+    const api = mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, { predictions: [latest] }],
+      "POST /navigator": [200, { reply: "**Less salt** helps.", disclaimer: "" }] });
+    renderApp("/navigator");
+    expect(await screen.findByRole("heading", { name: "Care Navigator", level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "How can I help you today?" })).toBeInTheDocument();
+    const ideas = screen.getByRole("list", { name: "Suggested questions" });
+    expect(within(ideas).getAllByRole("button")).toHaveLength(6);
+    await userEvent.click(within(ideas).getByRole("button", { name: "How do I lower my blood pressure?" }));
+    expect(await screen.findByText("Less salt")).toBeInTheDocument();
+    expect(sentBodies(api)).toEqual([{ message: "How do I lower my blood pressure?", history: [] }]);
+    expect(screen.getByLabelText("Your question")).toHaveFocus();
+    expect(screen.queryByRole("heading", { name: "How can I help you today?" })).not.toBeInTheDocument();
+    // The question just asked is no longer suggested.
+    expect(within(screen.getByRole("list", { name: "Suggested questions" })).getAllByRole("button")).toHaveLength(5);
+    expect(screen.getByText(/Do not wait for an answer here/)).toBeInTheDocument();
+    expect(screen.getByText(/Educational only, not medical advice/)).toBeInTheDocument();
+    expect(screen.getByText(/AI answers can be wrong/)).toBeInTheDocument();
+    expect(screen.getByText(/your exact score, older results/)).toBeInTheDocument();
+    expect(screen.getByText(/this chat clears when you leave/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Privacy and limits" })).toHaveAttribute("popovertarget", "nav-facts");
+  });
+
+  test("while waiting nothing else can be sent, and a failed question goes back into the box", async () => {
+    const api = mockApi({ "GET /auth/me": [200, { user: USER }] });
+    const real = api.getMockImplementation();
+    let finish;
+    api.mockImplementation((url, o) => (url === "/api/navigator" ? new Promise((done) => { finish = done; }) : real(url, o)));
+    renderApp("/navigator");
+    await screen.findByLabelText("Your question");
+    await ask("What is cholesterol?");
+    expect(screen.getByText("Preparing an answer...")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+    expect(screen.queryByRole("list", { name: "Suggested questions" })).not.toBeInTheDocument();
+    finish(new Response(JSON.stringify({ error: UNAVAILABLE }), { status: 503 }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(UNAVAILABLE);
+    expect(screen.getByLabelText("Your question")).toHaveValue("What is cholesterol?");
+  });
+
+  test("without a result it says so in the welcome text", async () => {
+    mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, { predictions: [], message: "none" }] });
+    renderApp("/navigator");
+    expect(await screen.findByText(/heart health and risk factors\. You have no result yet/)).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Suggested questions" })).getAllByRole("button")).toHaveLength(4);
+  });
+});

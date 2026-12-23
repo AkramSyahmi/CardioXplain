@@ -168,6 +168,15 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - A failure is shown beside the button that started it. "Try Again" is only offered when it can help. "Reload Page" is for a plan changed in another tab, or when no answer came back.
 - Phones keep the plain day buttons and grey task boxes.
 
+### Care Navigator
+
+- Desktop has its own layout in `NavigatorPage.jsx`; the messages, form and safety texts are shared with phones.
+- The page scrolls, not a box. `.nav-dock` (emergency line, question box, disclaimer) is sticky at the bottom.
+- A new answer scrolls into view, but a long one stops with its question at the top. Someone who scrolled away is left there.
+- Suggested questions are cards at the start, then small pills under the latest answer. A question already asked is left out.
+- "Privacy and limits" is a native popover. It opens above the emergency line and never covers it.
+- The dots mean "working". The words "Preparing an answer..." are always beside them.
+
 ## Components
 
 | Need | Use |

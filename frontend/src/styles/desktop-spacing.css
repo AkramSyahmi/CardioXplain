@@ -20,12 +20,10 @@
   .card-head, .card-title, .form-section h2 { margin-bottom: 16px; }
 }
 
-/* 7. Lighter supporting text, outlined suggestion buttons. */
+/* 7. Lighter supporting text. */
 @media (min-width: 1101px) {
   .page-lead { font-weight: 400; }
   .tile-sub, .plan-generated { font-weight: 500; }
-  .suggestions button { border: 1px solid var(--line); }
-  .suggestions button:hover:not(:disabled) { border-color: var(--line-button); }
 }
 
 /* 8. Laptops: tighter history columns, so the View link never gets cut off. */

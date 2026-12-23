@@ -6,6 +6,7 @@ import { apiRequest } from "../api.js";
 import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import { formatDate } from "../format.js";
+import useMedia from "../useMedia.js";
 import "./NavigatorPage.css";
 
 const GREETING =
@@ -35,8 +36,12 @@ export default function NavigatorPage() {
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
   const [latest, setLatest] = useState(); // undefined: not known, null: no assessment yet
+  const desktop = useMedia("(min-width: 1101px)");
   const log = useRef(null);
+  const dock = useRef(null);
+  const input = useRef(null);
   const scrolledTo = useRef(0);
+  const path = useRef(null); // desktop: where the last automatic scroll started and ended
 
   useEffect(() => {
     apiRequest("/history").then(({ predictions }) => setLatest(predictions[0] ?? null)).catch(() => {});
@@ -45,12 +50,29 @@ export default function NavigatorPage() {
   // Bring the newest question to the top of the chat, so its answer is read from the first line.
   // If the user scrolled away while waiting for the answer, leave them there.
   useEffect(() => {
+    if (desktop) return;
     const box = log.current;
     const question = [...box.querySelectorAll(".msg-user")].at(-1);
     if (!question || (!busy && Math.abs(box.scrollTop - scrolledTo.current) > 40)) return;
     box.scrollTop += question.getBoundingClientRect().top - box.getBoundingClientRect().top;
     scrolledTo.current = box.scrollTop;
-  }, [messages, busy]);
+  }, [messages, busy, desktop]);
+
+  // Desktop: the page scrolls, not a box. Show the newest question and its answer above the question box;
+  // a long answer stops with its question at the top, so it is read from the first line.
+  useEffect(() => {
+    const question = desktop && [...log.current.querySelectorAll(".msg-user")].at(-1);
+    if (!question) return;
+    const from = window.scrollY;
+    const left = path.current && (from < path.current.from - 40 || from > path.current.to + 40);
+    if (!busy && left) return; // the user scrolled away while waiting
+    const room = window.innerHeight - dock.current.offsetHeight;
+    const by = Math.min(question.getBoundingClientRect().top - 24, log.current.getBoundingClientRect().bottom + 24 - room);
+    path.current = { from, to: from + Math.max(by, 0) };
+    if (by <= 0) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollBy({ top: by, behavior: calm ? "auto" : "smooth" });
+  }, [messages, busy, desktop]);
 
   async function send(text) {
     const message = text.trim();
@@ -83,6 +105,111 @@ export default function NavigatorPage() {
 
   const suggested = latest === null ? GENERAL : [...ABOUT_RESULT, ...GENERAL];
 
+  // The parts below are the same on every screen; only their arrangement differs.
+  const facts = (
+    <>
+      {latest === null ? (
+        <p>You have no result yet, so I can only answer general questions.{" "}
+          <Link to="/assessment">Start an assessment</Link></p>
+      ) : (
+        <>
+          <p><b>I can see:</b> the risk category of your latest result and the three factors that affected it most.</p>
+          <p><b>I cannot see:</b> your exact score, older results, What-If results or Health Action Plan.</p>
+        </>
+      )}
+      <p><b>Not saved:</b> this chat clears when you leave or refresh the page.</p>
+    </>
+  );
+  const conversation = messages.map((m, i) => (
+    <li key={i} className={`msg msg-${m.role}`}>
+      <strong className={desktop ? "visually-hidden" : undefined}>{SPEAKER[m.role]}:</strong>{" "}
+      {m.role === "error" ? <span role="alert">{m.content}</span>
+        : m.role === "assistant" ? <Markdown allowedElements={REPLY_ELEMENTS} components={REPLY_COMPONENTS} unwrapDisallowed>{m.content}</Markdown>
+        : m.content}
+    </li>
+  ));
+  const note = (
+    <>
+      {question.length >= MAX_QUESTION - 100 && <b>{question.length} of {MAX_QUESTION} characters used. </b>}
+      AI answers can be wrong. Your result is an estimate, not a diagnosis or a forecast for future years.
+    </>
+  );
+  const emergency = (
+    <>
+      <Icon name="alert" size={20} />
+      <span><b>Chest pain or trouble breathing?</b> Do not wait for an answer here. Call{" "}
+        <b>999</b> in Malaysia, or your local emergency number.</span>
+    </>
+  );
+  const form = (
+    <form className="ask" onSubmit={submit}>
+      <label htmlFor="question" className="visually-hidden">Your question</label>
+      <textarea id="question" ref={input} rows={1} value={question} onChange={(e) => setQuestion(e.target.value)}
+        onKeyDown={onKeyDown} maxLength={MAX_QUESTION} aria-describedby="chat-note"
+        placeholder="Ask about heart health or your result..." />
+      {desktop ? (
+        <button type="submit" className={busy ? "send is-busy" : question.trim() ? "send" : "send is-empty"} disabled={busy}>
+          {!busy && <Icon name="up" size={22} />}<span className="visually-hidden">Send</span>
+        </button>
+      ) : <button type="submit" disabled={busy}>Send</button>}
+    </form>
+  );
+
+  if (desktop) {
+    const started = messages.length > 0;
+    const asked = messages.map((m) => m.content);
+    const ideas = suggested.filter((text) => !asked.includes(text));
+    // The clicked question leaves the page, so the focus moves to the question box.
+    const ask = (text) => { send(text); input.current.focus({ preventScroll: true }); };
+    return (
+      <div className={started ? "navigator is-started" : "navigator"}>
+        <header className="nav-welcome">
+          {!started && <span className="nav-icon" aria-hidden="true"><Icon name="pulse" size={32} /></span>}
+          <h1>Care Navigator</h1>
+          {!started && (
+            <>
+              <h2>How can I help you today?</h2>
+              <p>
+                I'm an AI assistant. I can explain heart health
+                {latest === null ? <> and risk factors. You have no result yet, so I can only answer general questions. <Link to="/assessment">Start an assessment</Link></>
+                  : ", risk factors and the main factors in your latest result."}
+              </p>
+            </>
+          )}
+        </header>
+
+        <div className="nav-talk" ref={log}>
+          <ol className="messages" role="log" aria-label="Conversation">
+            {conversation}
+            {busy && (
+              <li className="msg msg-assistant msg-busy">
+                <span className="typing" aria-hidden="true"><i /><i /><i /></span>Preparing an answer...
+              </li>
+            )}
+          </ol>
+          {!busy && ideas.length > 0 && (
+            <ul className={ideas.length === 4 ? "ideas ideas-even" : "ideas"} aria-label="Suggested questions">
+              {ideas.map((text) => <li key={text}><button type="button" onClick={() => ask(text)}>{text}</button></li>)}
+            </ul>
+          )}
+        </div>
+
+        <div className="nav-dock" ref={dock}>
+          <p className="emergency">{emergency}</p>
+          {form}
+          <div className="nav-foot">
+            <p id="chat-note" className="help chat-note"><b>Educational only, not medical advice.</b> {note}</p>
+            <button type="button" className="facts-button" popoverTarget="nav-facts">Privacy and limits</button>
+            <div id="nav-facts" className="chat-facts" popover="auto" role="group" aria-label="Privacy and limits">
+              {latest && <p><b>Using your latest result,</b> {formatDate(latest.prediction_date)}</p>}
+              {facts}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       <PageHeader icon="chat" title="Care Navigator" lead="Ask questions about your heart health and your results.">
@@ -101,39 +228,16 @@ export default function NavigatorPage() {
                 <strong>Navigator:</strong> {GREETING}
               </li>
               <li className="chat-facts">
-                {latest === null ? (
-                  <p>You have no result yet, so I can only answer general questions.{" "}
-                    <Link to="/assessment">Start an assessment</Link></p>
-                ) : (
-                  <>
-                    <p><b>I can see:</b> the risk category of your latest result and the three factors that affected it most.</p>
-                    <p><b>I cannot see:</b> your exact score, older results, What-If results or Health Action Plan.</p>
-                  </>
-                )}
-                <p><b>Not saved:</b> this chat clears when you leave or refresh the page.</p>
+                {facts}
               </li>
-              {messages.map((m, i) => (
-                <li key={i} className={`msg msg-${m.role}`}>
-                  <strong>{SPEAKER[m.role]}:</strong>{" "}
-                  {m.role === "error" ? <span role="alert">{m.content}</span>
-                    : m.role === "assistant" ? <Markdown allowedElements={REPLY_ELEMENTS} components={REPLY_COMPONENTS} unwrapDisallowed>{m.content}</Markdown>
-                    : m.content}
-                </li>
-              ))}
+              {conversation}
               {busy && <li className="msg msg-assistant msg-busy">Preparing an answer...</li>}
             </ol>
           </div>
 
-          <form className="ask" onSubmit={submit}>
-            <label htmlFor="question" className="visually-hidden">Your question</label>
-            <textarea id="question" rows={1} value={question} onChange={(e) => setQuestion(e.target.value)}
-              onKeyDown={onKeyDown} maxLength={MAX_QUESTION} aria-describedby="chat-note"
-              placeholder="Ask about heart health or your result..." />
-            <button type="submit" disabled={busy}>Send</button>
-          </form>
+          {form}
           <p id="chat-note" className="help chat-note">
-            {question.length >= MAX_QUESTION - 100 && <b>{question.length} of {MAX_QUESTION} characters used. </b>}
-            AI answers can be wrong. Your result is an estimate, not a diagnosis or a forecast for future years.
+            {note}
           </p>
         </section>
 
@@ -147,9 +251,7 @@ export default function NavigatorPage() {
             ))}
           </ul>
           <p className="emergency">
-            <Icon name="alert" size={20} />
-            <span><b>Chest pain or trouble breathing?</b> Do not wait for an answer here. Call{" "}
-              <b>999</b> in Malaysia, or your local emergency number.</span>
+            {emergency}
           </p>
         </section>
       </div>
