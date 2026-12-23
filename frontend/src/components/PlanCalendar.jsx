@@ -2,11 +2,11 @@
 import { useState } from "react";
 import { formatDay } from "../format.js";
 
-function todayIso() {
-  const now = new Date();
+function isoDate(date) {
   const pad = (n) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
+const todayIso = () => isoDate(new Date());
 import useCounted from "../useCounted.js";
 import useMedia from "../useMedia.js";
 import Icon from "./Icon.jsx";
@@ -74,12 +74,34 @@ function dateRange(days) {
   return `${(first[2] === last[2] ? first.slice(0, 2) : first).join(" ")} to ${last.join(" ")}`;
 }
 
+/** Desktop: the next week of a 30-day plan, before it exists. It is laid out like a real week, which later takes its place. */
+export function NextWeek({ ref, calendar, week, working, children }) {
+  const last = calendar.weeks.at(-1).days.at(-1);
+  const [year, month, date] = last.date.split("-").map(Number);
+  const days = [1, Math.min(7, calendar.length - last.day)].map((n) => ({ date: isoDate(new Date(year, month - 1, date + n)) }));
+  return (
+    <section className={working ? "card week-next is-working" : "card week-next"} aria-label={`Week ${week}, not generated yet`} ref={ref}>
+      <div className="plan-week-head">
+        <span className="ring" aria-hidden="true">
+          <svg viewBox="0 0 100 100"><circle className="ring-track" cx="50" cy="50" r="44" pathLength="100" /></svg>
+          <Icon name="calendar" size={28} />
+        </span>
+        <p className="week-dates">{dateRange(days)}</p>
+        <h2>Week {week}</h2>
+        <span className="help">{working ? "This can take up to 45 seconds" : "Not generated yet"}</span>
+        {children[0]}
+      </div>
+      {children[1]}
+    </section>
+  );
+}
+
 /** Desktop: the part of a week that folds away. It stays in the page, so ticks, the open day and open steps are kept. */
 function Fold({ id, children }) {
   return <div className="week-fold" id={id}><div>{children}</div></div>;
 }
 
-/** fresh: desktop, the number of a week that was just generated; it rises into place. */
+/** fresh: desktop, the week that was just generated: { week, kind }. A new plan rises into place; a next week fills its placeholder. */
 export default function PlanCalendar({ plan, fresh }) {
   const storageKey = ticksKey(plan);
   const [ticks, setTicks] = useState(() => loadTicks(storageKey));
@@ -224,7 +246,7 @@ export default function PlanCalendar({ plan, fresh }) {
         });
         return desktop ? (
           <section key={week.week} className={open ? "plan-week is-open" : "plan-week"}>
-            <div className={fresh === week.week ? "card week-card is-fresh" : "card week-card"}>
+            <div className={fresh?.week === week.week ? `card week-card is-${fresh.kind}` : "card week-card"}>
               {head}
               <Fold id={`week-${week.week}-days`}>{dayBar}</Fold>
             </div>

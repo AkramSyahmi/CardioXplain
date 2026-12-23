@@ -78,6 +78,7 @@ Used to update Chapter 3 and explain changes in Chapter 4.
 | 71 | 2026-12-23 | Health Action Plan on desktop: the plan length is a segmented control, the section for a new plan opens smoothly with its replace warning in amber, and the week's percentage uses normal rounding. | Clearer choice, and the warning is harder to miss. | Health Action Plan screenshots |
 | 72 | 2026-12-23 | Health Action Plan on desktop: while a week is generated, the button itself shows a turning ring and the week number, and nothing else can be generated. The new week then rises into view. If it fails, a message beside the button says what happened, with Try Again or Reload Page. No percentage is shown, because the real progress is not known. | The wait of up to 45 seconds is clearer, and a failure is easier to recover from. | Health Action Plan screenshots |
 | 73 | 2026-12-23 | Health Action Plan on desktop: every week can be folded and opened on its own. A folded week still shows its title, dates, progress ring and task count. The current week starts open, and each week remembers its chosen day. | A 30-day plan has up to five weeks; the page stays short and easy to scan. | Health Action Plan screenshots |
+| 74 | 2026-12-24 | Health Action Plan on desktop: the next week of a 30-day plan is shown as a light placeholder card with its number, dates and the Generate button. Its ring turns while the week is made, and the finished week takes its place. | The user can see what comes next and where it will appear. | Health Action Plan screenshots |
 
 ## Report fixes to do
 

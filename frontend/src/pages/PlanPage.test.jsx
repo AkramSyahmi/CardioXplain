@@ -257,10 +257,11 @@ describe("desktop generation", () => {
   test("the button shows the week, and nothing else can start meanwhile", async () => {
     const api = mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, plan(30, [week(1, 16)])] });
     const real = api.getMockImplementation();
-    let finish;
+    let finish; // the test decides when the server answers
     api.mockImplementation((url, o) => (o.method === "POST" ? new Promise((done) => { finish = done; }) : real(url, o)));
     renderApp("/plan");
     await userEvent.click(await screen.findByRole("button", { name: "Generate Week 2" }));
+    expect(screen.getByText("This can take up to 45 seconds")).toBeInTheDocument();
     const working = screen.getByRole("button", { name: /^Generating Week 2 of 5/ });
     expect(working).toHaveAttribute("aria-disabled", "true");
     expect(working).toHaveFocus();
@@ -334,5 +335,23 @@ describe("desktop generation", () => {
     expect(screen.getByRole("button", { name: "Wed 18" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("checkbox", { name: "Workout: Walk day 3" })).toBeChecked();
     expect(screen.getByText("Whole week: 1 of 28 tasks done")).toBeInTheDocument();
+  });
+
+  test("the next week waits in a placeholder with its number and dates", async () => {
+    const weeks = [1, 2, 3, 4].map((n) => week(n, 16));
+    mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, plan(30, weeks.slice(0, 1))],
+      "POST /action-plan/next-week": [201, plan(30, weeks)] });
+    renderApp("/plan");
+    const next = await screen.findByRole("region", { name: "Week 2, not generated yet" });
+    expect(within(next).getByText("23 Nov to 29 Nov 2026")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Wed 18" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Workout: Walk day 3" }));
+    await userEvent.click(within(next).getByRole("button", { name: "Generate Week 2" }));
+    // Four weeks are ready now, so the last placeholder holds the 2 days that are left.
+    const last = await screen.findByRole("region", { name: "Week 5, not generated yet" });
+    expect(within(last).getByText("23 Nov to 24 Nov 2026")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Week 2, not generated yet" })).not.toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Workout: Walk day 3" })).toBeChecked(); // the tick and the chosen day are kept
+    expect(screen.getByRole("heading", { name: "Week 4: Theme 4" })).toHaveFocus();
   });
 });

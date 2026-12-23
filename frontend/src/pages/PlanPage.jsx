@@ -5,7 +5,7 @@ import { Link, useLocation } from "react-router";
 import { apiRequest } from "../api.js";
 import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
-import PlanCalendar from "../components/PlanCalendar.jsx";
+import PlanCalendar, { NextWeek } from "../components/PlanCalendar.jsx";
 import { formatDateTime } from "../format.js";
 import useMedia from "../useMedia.js";
 import "./PlanPage.css";
@@ -24,10 +24,10 @@ function weekName({ week, length }) {
 }
 
 /** Desktop: while it works the button itself shows the status. It keeps the focus, and further clicks do nothing. */
-function GenerateButton({ job, disabled, onClick, children }) {
+function GenerateButton({ job, disabled, onClick, children, note = true }) {
   return (
     <button type="button" className={job ? "generate is-working" : "generate"} aria-disabled={Boolean(job)} disabled={disabled} onClick={onClick}>
-      {job ? <span key="working">Generating {weekName(job)}<small>This can take up to 45 seconds</small></span> : <span key="ready">{children}</span>}
+      {job ? <span key="working">Generating {weekName(job)}{note && <small>This can take up to 45 seconds</small>}</span> : <span key="ready">{children}</span>}
     </button>
   );
 }
@@ -92,11 +92,13 @@ export default function PlanPage() {
 
   // Desktop: bring a new week into view.
   useEffect(() => {
-    if (!fresh?.follow) return;
+    if (!fresh) return;
     const card = article.current.querySelectorAll(".week-card")[fresh.week - 1];
+    // The button that was clicked is gone, so the focus goes to the new week, unless it is already somewhere else.
+    if (fresh.kind === "new" || document.activeElement === document.body) card?.querySelector("h2").focus({ preventScroll: true });
+    if (!fresh.follow) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    card?.scrollIntoView?.({ block: "start", behavior: calm ? "auto" : "smooth" });
-    if (fresh.kind === "new") card?.querySelector("h2").focus({ preventScroll: true }); // its button is folded away now
+    card?.scrollIntoView?.({ block: fresh.kind === "new" ? "start" : "nearest", behavior: calm ? "auto" : "smooth" });
   }, [fresh]);
 
   async function request(path, body, waitingText, nextJob) {
@@ -231,16 +233,16 @@ export default function PlanPage() {
           {calendar ? (
             <>
               {/* key: a new plan starts fresh instead of keeping the old plan's ticks */}
-              <PlanCalendar key={plan.generated_at} plan={plan} fresh={fresh?.week} />
+              <PlanCalendar key={plan.generated_at} plan={plan} fresh={fresh} />
               {nextWeek && desktop && (
-                <div className="plan-next" ref={nextRow}>
-                  <GenerateButton job={job?.kind === "next" ? job : null} disabled={job?.kind === "new"}
+                <NextWeek key={nextWeek} ref={nextRow} calendar={calendar} week={nextWeek} working={job?.kind === "next"}>
+                  <GenerateButton note={false} job={job?.kind === "next" ? job : null} disabled={job?.kind === "new"}
                     onClick={() => request("/action-plan/next-week", {}, `Generating Week ${nextWeek}... ${WAIT}`,
                       { kind: "next", week: nextWeek, length: 30, replaces: true })}>
                     Generate Week {nextWeek}
                   </GenerateButton>
                   {failure("next")}
-                </div>
+                </NextWeek>
               )}
               {nextWeek && !desktop && (
                 <div className="submit-row">

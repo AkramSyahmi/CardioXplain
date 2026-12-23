@@ -50,7 +50,20 @@
   .page > main button.generate.is-working { display: inline-flex; align-items: center; justify-content: center; gap: 16px; width: 320px; background: var(--blue-soft); color: var(--blue-dark); cursor: progress; text-align: left; transform: none; }
   .generate.is-working::before { content: ""; flex: none; width: 26px; height: 26px; border-radius: 50%; background: conic-gradient(transparent 8%, var(--blue)); mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); animation: form-spin 1s linear infinite, plan-fade 0.35s ease-out; }
   .generate small { color: var(--ink-2); font-size: 0.875rem; font-weight: 500; }
-  .plan-next { display: grid; justify-items: start; gap: 16px; margin-bottom: 32px; }
+
+  /* The next week, before it exists: the shape of a week, drawn lightly. While it is made, its ring turns. */
+  .week-next { display: grid; gap: 20px; margin-bottom: 32px; border-color: transparent; background: color-mix(in srgb, var(--tile) 45%, transparent); box-shadow: none; outline: 2px dashed var(--line-2); outline-offset: -2px; animation: plan-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; transition: background-color 0.4s, box-shadow 0.4s, outline-color 0.4s; }
+  .week-next.is-working { background: var(--tile); box-shadow: var(--card-shadow); outline-color: transparent; }
+  .plan .week-next h2 { color: var(--ink-2); }
+  .plan .week-next .ring { --ring-line: 4; color: var(--ink-2); }
+  .plan .week-next.is-working .ring { --ring-line: 11; color: var(--blue); }
+  .week-next .ring .icon { width: 28px; height: 28px; transform: none; }
+  .week-next .ring-track { stroke: var(--line-2); stroke-dasharray: 2.5 2.5; transition: stroke 0.3s; }
+  .week-next.is-working .ring-track { stroke: var(--blue); stroke-dasharray: 28 72; stroke-linecap: round; }
+  .week-next.is-working .ring svg:not(.icon) { animation: next-spin 1.1s linear infinite; }
+  .week-next .generate { grid-area: 1 / 3 / 4; align-self: center; }
+  .page > main .week-next button.generate.is-working { width: 240px; }
+  .week-next .generate.is-working::before { display: none; } /* the card's own ring turns */
 
   /* A failed run, beside the button that started it */
   .plan-failed { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; max-width: 100%; padding: 14px 16px; border-radius: var(--r-lg); background: var(--error-soft); color: var(--error-ink); animation: plan-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1); scroll-margin-block: 24px; }
@@ -61,11 +74,16 @@
   /* A new week rises into place; with a new plan, its first day follows. */
   .week-card { scroll-margin-top: 24px; }
   .week-card h2:focus { outline: none; } /* focused by the page, not reachable with Tab */
-  .week-card.is-fresh { scroll-margin-top: 48px; animation: plan-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; } /* 24px gap + the 24px it still has to rise */
-  .plan-week:has(.is-fresh) .plan-day:not([data-from]) > * { animation: plan-rise 0.7s 0.12s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-  .plan-week:has(.is-fresh) .plan-day:not([data-from]) > .time-morning { animation-delay: 0.2s; }
-  .plan-week:has(.is-fresh) .plan-day:not([data-from]) > .time-afternoon { animation-delay: 0.28s; }
-  .plan-week:has(.is-fresh) .plan-day:not([data-from]) > .time-evening { animation-delay: 0.36s; }
+  .week-card.is-new { scroll-margin-top: 48px; animation: plan-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; } /* 24px gap + the 24px it still has to rise */
+  /* A next week fills the place its placeholder had: the card is already white, so only the words fade in, and it opens if today is in it. */
+  .week-card.is-next .plan-week-head > * { animation: plan-fade 0.6s ease-out; }
+  @starting-style {
+    .plan-week.is-open:has(.is-next) .week-fold { grid-template-rows: 0fr; opacity: 0; }
+  }
+  .plan-week:has(.is-new) .plan-day:not([data-from]) > * { animation: plan-rise 0.7s 0.12s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .plan-week:has(.is-new) .plan-day:not([data-from]) > .time-morning { animation-delay: 0.2s; }
+  .plan-week:has(.is-new) .plan-day:not([data-from]) > .time-afternoon { animation-delay: 0.28s; }
+  .plan-week:has(.is-new) .plan-day:not([data-from]) > .time-evening { animation-delay: 0.36s; }
 
   .plan-replace { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: var(--r-md); background: var(--warning-soft); color: var(--ink); font-weight: 600; }
   .plan-replace .icon { flex: none; }
@@ -98,3 +116,4 @@
 }
 @keyframes plan-fade { from { opacity: 0; } }
 @keyframes plan-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes next-spin { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
