@@ -102,10 +102,12 @@ export default function Layout({ children }) {
           ))}
         </nav>
         <div className="me">
-          <span className="avatar" aria-hidden="true">{initials(user.full_name)}</span>
-          <span className="me-text">
-            <span className="me-name" title={user.full_name}>{user.full_name}</span>
-            <small>{user.role === "admin" ? "Administrator" : "General User"}</small>
+          <span className="account">
+            <span className="avatar" aria-hidden="true">{initials(user.full_name)}</span>
+            <span className="me-text">
+              <span className="me-name" title={user.full_name}>{user.full_name}</span>
+              <small>{user.role === "admin" ? "Administrator" : "General User"}</small>
+            </span>
           </span>
           <button type="button" className="signout" onClick={signOut} title="Sign Out">
             <Icon name="logout" />

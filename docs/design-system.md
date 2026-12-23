@@ -240,7 +240,7 @@ Every page after login is: sidebar, page header, content, footer. `Layout.jsx` d
 - **Groups:** Overview (Dashboard, New Assessment, My History) and Health Tools (What-If Simulator, Health Action Plan, Care Navigator). Admins have one group, Administration. With icons only, a short line replaces the second group's name.
 - **Rows:** menu links and Sign Out are 44px high, with a 20px icon and a 12px gap. Text is weight 500; the current page is 600 on the black pill.
 - **Group names:** 13px, `#6e6e73` (4.9:1). This is the only text under 13.5px.
-- **Profile:** avatar, name, role and Sign Out sit under a thin divider. The avatar is pale blue with dark blue initials.
+- **Profile:** avatar, name, role and Sign Out sit under a thin divider. The account part gets the `--quiet` grey on hover (0.2s); it is not a button, so the pointer stays an arrow. The avatar is pale blue with dark blue initials.
 - **Hide/show arrow:** 24px (the arrow leans the way the edge will move on hover), centred on the sidebar edge, with a 40px click area. It must stay clear of the logo mark in the narrow sidebar.
 - **Name:** up to two lines, then cut. The full name is in the tooltip.
 - **Short windows (620px high or less):** the menu scrolls inside the sidebar, so Sign Out is always reachable.

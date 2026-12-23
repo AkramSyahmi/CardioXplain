@@ -44,6 +44,7 @@
 .mainnav a[aria-current="page"] { background: var(--nav-active); color: var(--nav-active-text); }
 
 .me { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.account { display: contents; } /* phones: only the initials show */
 .avatar {
   background: linear-gradient(135deg, var(--blue), #0f2fa8);
   color: #fff;
@@ -151,7 +152,10 @@
   .sidebar-toggle:hover .icon { translate: -1.5px 0; }
   .shell-rail .sidebar-toggle:hover .icon { translate: 1.5px 0; }
   /* Who is signed in and the Sign Out button, under a thin divider. */
-  .me { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px 0; }
+  .me { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+  /* The margin takes back the padding, so the hover surface has room and nothing moves. */
+  .account { display: grid; align-items: center; grid-template-columns: 44px minmax(0, 1fr); margin: -4px 0; padding: 4px 0; border-radius: 14px; transition: background-color 0.2s ease-out; }
+  .account:hover { background: var(--quiet); }
   .avatar { --round: 36px; margin-left: 6px; background: #dbe5ff; color: var(--blue-dark); font-size: 0.85rem; font-weight: 700; }
   .me-text { position: static; width: auto; height: auto; margin: 0; padding-left: 8px; clip: auto; align-self: center; white-space: normal; transition: opacity var(--glide) 0.08s; }
   .me-name, .me-text small { display: block; width: 156px; } /* fixed, so the name does not wrap again while the sidebar narrows */
@@ -162,7 +166,6 @@
     box-shadow: none;
     background: transparent; /* quiet, so the current page stays the strongest item in the sidebar */
     color: var(--ink-2);
-    grid-column: 1 / -1;
     width: 216px;
     min-height: var(--h-md);
     padding: 0 0 0 14px; /* same row size, icon and label position as the menu */
