@@ -236,11 +236,12 @@ Everything is in `styles/motion.css`. Use a token and a shared animation before 
 Every page after login is: sidebar, page header, content, footer. `Layout.jsx` draws the sidebar and footer, so pages never add their own.
 
 - **Sidebar:** 248px, or 80px with icons only (user's choice, and always at 1101-1279px). The menu icons, avatar and Sign Out icon share one vertical line 40px from the left. That line is also the middle of the narrow sidebar, so nothing moves sideways when it narrows.
-- **Surface:** off-white `#fbfbfd`, between the grey page and the white cards. Hover and the profile area use `--quiet`, a see-through grey.
+- **Surface:** off-white `#fbfbfd`, between the grey page and the white cards. Hover uses `--quiet`, a see-through grey.
 - **Groups:** Overview (Dashboard, New Assessment, My History) and Health Tools (What-If Simulator, Health Action Plan, Care Navigator). Admins have one group, Administration. With icons only, a short line replaces the second group's name.
-- **Rows:** menu links are 44px high and Sign Out is 40px, with a 20px icon and a 12px gap. Text is weight 500; the current page is 600 on the black pill.
-- **Profile:** avatar, name, role and Sign Out share one soft surface. The avatar is pale blue with dark blue initials.
-- **Hide/show arrow:** 28px, centred on the sidebar edge, with a 40px click area. It must stay clear of the logo mark in the narrow sidebar.
+- **Rows:** menu links and Sign Out are 44px high, with a 20px icon and a 12px gap. Text is weight 500; the current page is 600 on the black pill.
+- **Group names:** 13px, `#6e6e73` (4.9:1). This is the only text under 13.5px.
+- **Profile:** avatar, name, role and Sign Out sit under a thin divider. The avatar is pale blue with dark blue initials.
+- **Hide/show arrow:** 24px (the arrow leans the way the edge will move on hover), centred on the sidebar edge, with a 40px click area. It must stay clear of the logo mark in the narrow sidebar.
 - **Name:** up to two lines, then cut. The full name is in the tooltip.
 - **Short windows (620px high or less):** the menu scrolls inside the sidebar, so Sign Out is always reachable.
 - **Content:** starts 24px from the sidebar and ends 24px from the window edge, up to 1680px wide, then it stays centred. There is one width for all pages. Add a narrower one only when a page needs it.
@@ -252,7 +253,7 @@ Every page after login is: sidebar, page header, content, footer. `Layout.jsx` d
 
 - Text needs 4.5:1, large text and field edges 3:1. Checked on 2026-12-23: 174 kinds of text on all pages at 390px and 1440px. All pass except the disabled "Reset password" button (4.03:1), and WCAG does not require contrast for disabled buttons.
 - Keyboard focus is a 3px blue ring. On `--night` or `--slate` use a white ring, because blue there is under 3:1.
-- Aim for 44px touch targets. The smallest control is the 28px sidebar arrow, which has a 40px click area (WCAG 2.2 AA minimum is 24px).
+- Aim for 44px touch targets. The smallest control is the 24px sidebar arrow, which has a 40px click area (WCAG 2.2 AA minimum is 24px).
 - Never use colour alone: risk has a word, SHAP has + or − and hidden text, estimated values say "(estimated)".
 - SHAP bars (2.6-2.95:1) and the light-background gauge (from 2.2:1) are under 3:1. This is accepted because the same value is always written beside them.
 - Animations stop when the user asks for reduced motion.
