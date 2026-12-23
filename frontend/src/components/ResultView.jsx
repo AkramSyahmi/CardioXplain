@@ -166,7 +166,8 @@ function Narrative({ text, desktop, estimated }) {
   // The saved text can name an assumed value like a real one, so the assumed values are listed beside it.
   const assumed = desktop && estimated.length > 0 && (
     <p role="note" className="story-assumed">
-      <Icon name="alert" /><span><strong>Estimated, not measured:</strong> {typicalValues(estimated)}.</span>
+      <Icon name="alert" /><span><strong>Estimated, not measured:</strong> {typicalValues(estimated)}. These
+        are assumed typical values, not your own readings.</span>
     </p>
   );
   if (!groups) return <><div className="lead"><Prose>{text}</Prose></div>{assumed}</>;

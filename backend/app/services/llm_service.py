@@ -87,9 +87,9 @@ def _percent(score):
     return risk_percent(score)
 
 
-def _factor_lines(top):
+def _factor_lines(top, estimated=()):
     return "\n".join(
-        f"- {item['label']} (value: {item['value']}): "
+        f"- {item['label']} (value: {item['value']}{', assumed, not measured' if item['feature'] in estimated else ''}): "
         f"{'raises' if item['shap'] > 0 else 'lowers'} the risk by {abs(item['shap']) * 100:.1f} percentage points"
         for item in top[:3]
     )
@@ -124,8 +124,8 @@ def _fallback_narrative(risk_score, category, top, estimated=()):
         direction = "increased" if top[0]["shap"] > 0 else "lowered"
         text += f"The factor that most affected this result is {top[0]['label']}, which {direction} your risk. "
     if estimated:
-        text += (f"This result is estimated because typical values were used for: {_estimated_labels(estimated)}. "
-                 "Getting these measured would make it more accurate. ")
+        text += (f"This result is estimated because typical values were assumed for: {_estimated_labels(estimated)}. "
+                 "They are not your own readings. Getting these measured would make it more accurate. ")
     return text + DISCLAIMER + " Please consult a healthcare professional."
 
 
@@ -136,11 +136,13 @@ def risk_narrative(risk_score, category, top, estimated=(), values=None):
     prompt = (
         f"Predicted risk category: {category}\n"
         f"Predicted probability: {_percent(risk_score)}%\n"
-        + (f"Top contributing factors (from SHAP):\n{_factor_lines(top)}\n" if top else "")
+        + (f"Top contributing factors (from SHAP):\n{_factor_lines(top, estimated)}\n" if top else "")
         + ("Lifestyle (the model itself only uses Yes/No for these):\n"
            + "\n".join(_lifestyle_lines(values)) + "\n" if values else "")
-        + (f"The user did not know these values, so typical values were used: {_estimated_labels(estimated)}. "
-           "Mention that the result is an estimate and suggest getting them measured.\n" if estimated else "")
+        + (f"The user did not know these values, so typical values were assumed: {_estimated_labels(estimated)}. "
+           "Whenever you mention one of them, call it an assumed value. Never present it as the user's own "
+           "reading, and never call it normal, healthy, good or high for this user, because nobody measured it. "
+           "Say that the result is an estimate and suggest getting these values measured.\n" if estimated else "")
         + "Write one short paragraph (about 80-120 words) in simple, non-technical language that "
           "explains what this result means and which factors affected it most. "
           "End by recommending the user consult a healthcare professional."

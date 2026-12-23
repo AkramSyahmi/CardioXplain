@@ -69,26 +69,26 @@
 
 /* Desktop. Everything is under .result-wide, so the simulator's chart and the phone layout keep their look. */
 @media (min-width: 1101px) {
-  .result-wide { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--card-gap); }
+  .result-wide { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr); gap: var(--card-gap); }
   .result-wide > :is(.result-inputs, .factors, .dash-actions) { grid-column: 1 / -1; }
   .result-wide .title-icon { display: none; } /* card titles have no icon, as on the dashboard */
 
   /* Score */
   .result-wide .risk-card { display: flex; flex-direction: column; }
-  .result-wide .risk-card .gauge { margin-top: auto; }
-  .result-wide .risk-meaning { margin-top: 20px; margin-bottom: auto; font-weight: 500; text-wrap: pretty; }
-  .result-wide .estimate { margin-top: 12px; padding: 14px 18px; background: rgba(246, 200, 95, 0.12); font-size: var(--text-md); line-height: 1.5; }
-  .result-wide .risk-meaning + .estimate { margin-top: 24px; }
-  .result-wide .estimate strong { display: block; font-size: 1.05rem; }
+  .result-wide .risk-card .card-title { margin-bottom: 4px; }
+  .result-wide .risk-card .gauge { margin: auto 0; gap: 10px; }
+  .result-wide .risk-meaning { max-width: none; margin: 16px 0 0; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-weight: 500; text-wrap: balance; } /* a footer, level with the disclaimer beside it */
+  .result-wide .estimate { margin-top: 10px; padding: 12px 16px; background: rgba(246, 200, 95, 0.12); font-size: var(--text-md); line-height: 1.45; }
+  .result-wide .risk-meaning + .estimate { margin-top: 16px; }
 
   /* In plain words: the largest text on the page after the score */
   .result-wide .narrative { display: flex; flex-direction: column; }
   .result-wide .narrative .lead { max-width: 60ch; font-size: 1.25rem; font-weight: 500; line-height: 1.6; letter-spacing: -0.01em; text-wrap: pretty; }
-  .result-wide .story { max-width: 70ch; margin-bottom: 28px; font-size: 1.0625rem; font-weight: 500; line-height: 1.6; text-wrap: pretty; }
+  .result-wide .story { max-width: 70ch; margin-bottom: 20px; font-size: 1.0625rem; font-weight: 500; line-height: 1.55; text-wrap: pretty; }
   .result-wide .story p { margin: 0; }
-  .result-wide .story p + p { margin-top: 12px; }
+  .result-wide .story p + p { margin-top: 10px; }
   .result-wide .story-opening { font-size: 1.375rem; font-weight: 600; line-height: 1.4; letter-spacing: -0.018em; }
-  .result-wide .story h3 { margin: 26px 0 6px; font-size: 1.0625rem; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+  .result-wide .story h3 { margin: 20px 0 4px; font-size: 1.0625rem; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
 
   /* Amber = a typical value stood in for a measurement. Always with the word "estimated". */
   .result-wide .narrative .story-assumed { display: flex; gap: 10px; margin: 8px 0 12px; padding: 10px 14px; border-radius: var(--r-md); background: var(--estimated-soft); color: var(--estimated-ink); font-size: var(--text-md); line-height: 1.5; }
@@ -142,5 +142,9 @@
   .result-wide .ledger-axis { column-gap: 16px; }
   .result-wide .ledger-note { max-width: 90ch; }
   .result-wide .dash-actions { margin-top: 28px; }
+}
+@media (min-width: 1101px) and (max-width: 1439px) {
+  .result-wide :is(.story, .story h3) { font-size: 1rem; }
+  .result-wide .story-opening { font-size: 1.25rem; } /* narrower card: fewer lines, so the two top cards stay close in height */
 }
 @keyframes meter-fill { from { width: 0; } }

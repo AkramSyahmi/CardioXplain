@@ -105,6 +105,22 @@ def test_risk_narrative_fallback_when_llm_text_unsafe(fake_llm):
     assert source == "fallback" and "lowered" in text
 
 
+def test_risk_narrative_calls_estimated_values_assumed(fake_llm):
+    from app.services.llm_service import risk_narrative
+    top = [{"feature": "ap_hi", "label": "Systolic blood pressure", "value": 120, "shap": -0.08},
+           {"feature": "age", "label": "Age", "value": 50, "shap": 0.05}]
+    risk_narrative(0.35, "Low", top, ["ap_hi", "ap_lo"])
+    prompt = fake_llm.calls[0]["messages"][-1]["content"]
+    assert "Systolic blood pressure (value: 120, assumed, not measured)" in prompt
+    assert "Age (value: 50)" in prompt
+    assert "never call it normal, healthy" in prompt
+    risk_narrative(0.35, "Low", top)
+    assert "assumed" not in fake_llm.calls[1]["messages"][-1]["content"]
+    fake_llm.fail = True
+    text, _ = risk_narrative(0.35, "Low", top, ["ap_hi", "ap_lo"])
+    assert "not your own readings" in text
+
+
 def test_risk_narrative_prompt_has_safety_rules_and_data(fake_llm):
     from app.services.llm_service import SAFETY_RULES, risk_narrative
     top = [{"feature": "ap_hi", "label": "Systolic blood pressure", "value": 140, "shap": 0.15},
