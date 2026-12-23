@@ -45,3 +45,12 @@
   .topbar { box-shadow: 1px 0 0 var(--line); }
   .trend-toggle button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--line-button); }
 }
+
+/* 10. Dashboard surfaces, strongest to quietest: navy risk card, white content cards, blue-grey number tiles.
+   Only the dashboard has .stat-main and .dash-cards, so other pages keep their colours. */
+@media (min-width: 1101px) {
+  .stat-main ~ .stat { background: var(--tile-quiet); border-color: var(--line-card); }
+  .sk-tile:first-child:nth-last-child(3) ~ .sk-tile { --tile: var(--tile-quiet); } /* same colour while loading */
+  .dash-cards > .card { border-color: var(--line-card); }
+  .dash-cards :is(.today, .trend-compare) { --panel: var(--panel-quiet); }
+}

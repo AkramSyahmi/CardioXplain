@@ -27,7 +27,7 @@ Every shared value lives in `frontend/src/styles/tokens.css`. This page explains
 
 | Group | Tokens |
 |---|---|
-| Surfaces | `--ground #f5f7fa` page, `--tile #fff` card, `--panel #f5f6f8` quiet area, `--night #0f1216`, `--slate #0f172a to #1e293b` |
+| Surfaces | `--ground #f5f7fa` page, `--tile #fff` card, `--panel #f5f6f8` quiet area, `--tile-quiet #e9edf5` dashboard number tiles, `--panel-quiet #f1f3f7` items inside dashboard cards (both desktop only), `--night #0f1216`, `--slate #0f172a to #1e293b` |
 | Text | `--ink #101317`, `--ink-2 #5b636e`, `--ink-3 #646c78`, `--on-dark #d5dae1`, `--on-dark-2 #a7b0bb` |
 | Lines | `--line #e2e6eb`, `--line-2 #d5dae1`, `--line-button #c9ced6`, `--field-line #868f9c` |
 | Actions | `--blue #2155f5`, `--blue-dark #1442cc` hover, `--blue-soft #e5ecff` |

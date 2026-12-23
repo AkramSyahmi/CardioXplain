@@ -6,6 +6,8 @@
   --ground: #f5f7fa;  /* page */
   --tile: #ffffff;    /* cards, fields */
   --panel: #f5f6f8;   /* quiet area inside a card */
+  --tile-quiet: #e9edf5;  /* less important number tiles on the desktop dashboard */
+  --panel-quiet: #f1f3f7; /* items inside a white dashboard card */
   --night: #0f1216;   /* black menu item, login panel, phone tab bar */
   --night-2: #1b2027; /* hover on --night */
   --slate: linear-gradient(135deg, #0f172a, #1e293b); /* dark risk cards (dashboard and result page) */
@@ -21,6 +23,7 @@
 
   /* Lines */
   --line: #e2e6eb;
+  --line-card: #dde2ea;  /* edge of dashboard cards */
   --line-2: #d5dae1;     /* line on the grey page, empty progress track */
   --line-button: #c9ced6; /* edge of white buttons */
   --field-line: #868f9c; /* edge of anything you can fill in or tick: 3.3:1 on white (WCAG 1.4.11 needs 3:1) */
