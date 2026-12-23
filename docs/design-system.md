@@ -89,7 +89,8 @@ Styled after apple.com. The values were measured on apple.com/store on 2026-12-2
 | Shadow | `2px 4px 12px` black at 8%; 16% on hover |
 | Hover | grows to 1.01 over 0.3s, only on cards that are links; off when the user asks for less motion |
 | Text | `#1d1d1f`; quieter text `#515154`, darker than Apple's `#6e6e73` so small text is easy to read |
-| Width | content stops at 1440px and is centred |
+| Width | content stops at 1440px and is centred; side space grows with the window, from 24px to 40px |
+| Sections | 20px between cards, 48px before the quick actions and before the footer |
 | Padding | 24px inside every white card, 32px from 1440px |
 | Buttons on white | grey pill without an outline |
 
