@@ -129,6 +129,7 @@ describe("desktop", () => {
   beforeEach(() => {
     vi.stubGlobal("matchMedia", (query) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} }));
     vi.stubGlobal("scrollBy", () => {});
+    vi.stubGlobal("scrollTo", () => {});
   });
   afterEach(() => vi.unstubAllGlobals());
 
@@ -170,6 +171,29 @@ describe("desktop", () => {
     finish(new Response(JSON.stringify({ error: UNAVAILABLE }), { status: 503 }));
     expect(await screen.findByRole("alert")).toHaveTextContent(UNAVAILABLE);
     expect(screen.getByLabelText("Your question")).toHaveValue("What is cholesterol?");
+    expect(screen.queryByRole("list", { name: "Suggested questions" })).not.toBeInTheDocument(); // only under an answer
+  });
+
+  test("New Conversation empties the chat and drops an answer that comes too late", async () => {
+    const api = mockApi({ "GET /auth/me": [200, { user: USER }] });
+    const real = api.getMockImplementation();
+    const waiting = [];
+    api.mockImplementation((url, o) => (url === "/api/navigator" ? new Promise((done) => { waiting.push(done); }) : real(url, o)));
+    const reply = (text) => new Response(JSON.stringify({ reply: text, disclaimer: "" }), { status: 200 });
+    renderApp("/navigator");
+    await screen.findByLabelText("Your question");
+    expect(screen.queryByRole("button", { name: "New Conversation" })).not.toBeInTheDocument();
+    await ask("Old question");
+    await userEvent.click(screen.getByRole("button", { name: "New Conversation" }));
+    expect(screen.getByRole("heading", { name: "How can I help you today?" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Your question")).toHaveFocus();
+    await ask("New question");
+    waiting[0](reply("Late answer"));
+    waiting[1](reply("Right answer"));
+    expect(await screen.findByText("Right answer")).toBeInTheDocument();
+    expect(screen.queryByText("Late answer")).not.toBeInTheDocument();
+    expect(screen.queryByText("Old question")).not.toBeInTheDocument();
+    expect(sentBodies(api).at(-1)).toEqual({ message: "New question", history: [] }); // nothing of the old chat is sent
   });
 
   test("without a result it says so in the welcome text", async () => {

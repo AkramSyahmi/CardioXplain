@@ -37,6 +37,8 @@ export default function NavigatorPage() {
   const [busy, setBusy] = useState(false);
   const [latest, setLatest] = useState(); // undefined: not known, null: no assessment yet
   const desktop = useMedia("(min-width: 1101px)");
+  const chat = useRef(0); // goes up with every new conversation, so a late answer to the old one is dropped
+  const head = useRef(null);
   const log = useRef(null);
   const dock = useRef(null);
   const input = useRef(null);
@@ -81,7 +83,7 @@ export default function NavigatorPage() {
     window.scrollTo({ top: scrollBefore.current + grown, behavior: "instant" });
   }, [question, busy, desktop]);
 
-  // Desktop: the page scrolls, not a box. Show the newest question and its answer above the question box;
+  // Desktop: the page scrolls, not a box. Show the newest question and its answer between the title and the question box;
   // a long answer stops with its question at the top, so it is read from the first line.
   useEffect(() => {
     const question = desktop && [...log.current.querySelectorAll(".msg-user")].at(-1);
@@ -90,7 +92,7 @@ export default function NavigatorPage() {
     const left = path.current && (from < path.current.from - 40 || from > path.current.to + 40);
     if (!busy && left) return; // the user scrolled away while waiting
     const room = window.innerHeight - dock.current.offsetHeight;
-    const by = Math.min(question.getBoundingClientRect().top - 24, log.current.getBoundingClientRect().bottom + 24 - room);
+    const by = Math.min(question.getBoundingClientRect().top - head.current.offsetHeight - 8, log.current.getBoundingClientRect().bottom + 24 - room);
     path.current = { from, to: from + Math.max(by, 0) };
     if (by <= 0) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -102,18 +104,31 @@ export default function NavigatorPage() {
     if (!message || busy) return;
     // Leave out errors and the questions they belong to: those go back into the box to be sent again.
     const history = messages.filter((m, i) => m.role !== "error" && messages[i + 1]?.role !== "error").map(({ role, content }) => ({ role, content }));
+    const mine = chat.current;
     setMessages((current) => [...current, { role: "user", content: message }]);
     setQuestion("");
     setBusy(true);
     try {
       const data = await apiRequest("/navigator", { method: "POST", body: { message, history } });
+      if (chat.current !== mine) return;
       setMessages((current) => [...current, { role: "assistant", content: data.reply }]);
     } catch (err) {
+      if (chat.current !== mine) return;
       setMessages((current) => [...current, { role: "error", content: err.message }]);
       setQuestion((typed) => typed || message);
     } finally {
-      setBusy(false);
+      if (chat.current === mine) setBusy(false);
     }
+  }
+
+  function startAgain() {
+    chat.current += 1;
+    path.current = null;
+    setMessages([]);
+    setQuestion("");
+    setBusy(false);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    input.current.focus({ preventScroll: true });
   }
 
   function submit(event) {
@@ -181,14 +196,16 @@ export default function NavigatorPage() {
   if (desktop) {
     const started = messages.length > 0;
     const asked = messages.map((m) => m.content);
-    const ideas = suggested.filter((text) => !asked.includes(text));
+    // At the start, and after that only under an answer: not while waiting and not under an error.
+    const ideas = started && messages.at(-1).role !== "assistant" ? [] : suggested.filter((text) => !asked.includes(text));
     // The clicked question leaves the page, so the focus moves to the question box.
     const ask = (text) => { send(text); input.current.focus({ preventScroll: true }); };
     return (
       <div className={started ? "navigator is-started" : "navigator"}>
-        <header className="nav-welcome">
+        <header className="nav-welcome" ref={head}>
           {!started && <span className="nav-icon" aria-hidden="true"><Icon name="pulse" size={32} /></span>}
           <h1>Care Navigator</h1>
+          {started && <button type="button" className="new-chat" onClick={startAgain}><Icon name="plus" size={18} />New Conversation</button>}
           {!started && (
             <>
               <h2>How can I help you today?</h2>
@@ -210,7 +227,7 @@ export default function NavigatorPage() {
               </li>
             )}
           </ol>
-          {!busy && ideas.length > 0 && (
+          {ideas.length > 0 && (
             <ul className={ideas.length === 4 ? "ideas ideas-even" : "ideas"} aria-label="Suggested questions">
               {ideas.map((text) => <li key={text}><button type="button" onClick={() => ask(text)}>{text}</button></li>)}
             </ul>

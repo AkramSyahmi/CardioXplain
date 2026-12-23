@@ -36,9 +36,10 @@ def ask():
     prediction = latest_prediction(g.user.user_id)
     category = prediction.risk_category if prediction else None
     top = (prediction.shap.all_shap_values[:3] if prediction and prediction.shap else None)
+    estimated = (prediction.estimated_fields or []) if prediction else []
     messages = [*_clean_history(data.get("history")), {"role": "user", "content": message.strip()}]
     try:
-        reply = navigator_reply(messages, category, top)
+        reply = navigator_reply(messages, category, top, estimated)
     except LLMUnavailable:
         db.session.commit()  # keep the LLM_CALL log
         return jsonify(error="The Virtual Care Navigator is currently unavailable. Please try again later."), 503

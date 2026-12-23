@@ -172,10 +172,11 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 
 - Desktop has its own layout in `NavigatorPage.jsx`; the messages, form and safety texts are shared with phones.
 - The page scrolls, not a box. `.nav-dock` (emergency line, question box, disclaimer) is sticky at the bottom.
-- Answers are open text on the page, in a 760px column. Only the user's own messages (blue) and errors (red) have a bubble.
+- Answers are open text on the page, at most 740px wide. They start where the text in the question box starts, and blue bubbles end where the send button ends. Only the user's own messages (blue) and errors (red) have a bubble.
 - The question box grows with the text, then scrolls inside. The page moves by the same amount, so the last answer is never covered.
 - A new answer scrolls into view, but a long one stops with its question at the top. Someone who scrolled away is left there.
-- Suggested questions are cards at the start, then small pills under the latest answer. A question already asked is left out.
+- Suggested questions are cards at the start, then small pills under the latest answer only (not while waiting, not under an error). A question already asked is left out.
+- After the first question, the title and "New Conversation" stay at the top. The button clears the chat at once, and a late answer to the old chat is dropped.
 - "Privacy and limits" is a native popover. It opens above the emergency line and never covers it.
 - The dots mean "working". The words "Preparing an answer..." are always beside them.
 

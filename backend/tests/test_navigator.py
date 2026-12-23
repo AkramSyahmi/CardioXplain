@@ -80,3 +80,29 @@ def test_navigator_does_not_store_messages(client, user_headers, fake_llm):
 
 def test_navigator_admin_is_forbidden(client, admin_headers):
     assert ask(client, admin_headers, {"message": QUESTION}).status_code == 403
+
+
+def test_navigator_tells_assumed_values_from_entered_ones(client, user_headers, fake_llm, valid_input):
+    client.post("/api/predict", json={**valid_input, "ap_hi": "unknown", "ap_lo": "unknown"}, headers=user_headers)
+    ask(client, user_headers, {"message": QUESTION})
+    system = fake_llm.calls[-1]["system"]
+    assert "(value: 120, assumed, not measured)" in system or "(value: 80, assumed, not measured)" in system
+    assert "typical values were assumed: " in system and "Never present it as the user's own reading" in system
+
+
+def test_navigator_entered_values_are_not_called_assumed(client, user_headers, fake_llm, valid_input):
+    client.post("/api/predict", json=valid_input, headers=user_headers)
+    ask(client, user_headers, {"message": QUESTION})
+    system = fake_llm.calls[-1]["system"]
+    assert "assumed" not in system and "entered by the user" in system
+
+
+def test_navigator_prompt_uses_words_and_names_only_main_factors(app, fake_llm):
+    from app.services.llm_service import navigator_reply
+    top = [{"feature": "cholesterol", "label": "Cholesterol level", "value": 2, "shap": 0.1},
+           {"feature": "smoke", "label": "Smoking", "value": 0, "shap": -0.1}]
+    with app.app_context():
+        navigator_reply([{"role": "user", "content": QUESTION}], "Low", top, ["gluc"])
+    system = fake_llm.calls[-1]["system"]
+    assert "(value: Above normal)" in system and "(value: No)" in system
+    assert "lucose" not in system  # assumed too, but not a main factor, so the assistant is not told

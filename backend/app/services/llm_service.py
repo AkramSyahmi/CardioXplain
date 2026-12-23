@@ -112,9 +112,24 @@ def _lifestyle_lines(v):
     return [f"- Smoking: {smoking}", f"- Alcohol intake: {alcohol}", f"- Physical activity: {activity}"]
 
 
+LEVELS = {1: "Normal", 2: "Above normal", 3: "Well above normal"}
+
+
+def _in_words(item):
+    """A factor with its stored code in words, e.g. cholesterol 2 -> "Above normal", smoke 0 -> "No"."""
+    words = {"cholesterol": LEVELS, "gluc": LEVELS, "smoke": YES_NO, "alco": YES_NO, "active": YES_NO}
+    return {**item, "value": words.get(item["feature"], {}).get(item["value"], item["value"])}
+
+
 def _estimated_labels(estimated):
     from ml.features import FEATURE_LABELS
     return ", ".join(FEATURE_LABELS[name].lower() for name in estimated)
+
+
+def _estimated_rule(estimated):
+    return (f"The user did not know these values, so typical values were assumed: {_estimated_labels(estimated)}. "
+            "Whenever you mention one of them, call it an assumed value. Never present it as the user's own "
+            "reading, and never call it normal, healthy, good or high for this user, because nobody measured it. ")
 
 
 def _fallback_narrative(risk_score, category, top, estimated=()):
@@ -139,9 +154,7 @@ def risk_narrative(risk_score, category, top, estimated=(), values=None):
         + (f"Top contributing factors (from SHAP):\n{_factor_lines(top, estimated)}\n" if top else "")
         + ("Lifestyle (the model itself only uses Yes/No for these):\n"
            + "\n".join(_lifestyle_lines(values)) + "\n" if values else "")
-        + (f"The user did not know these values, so typical values were assumed: {_estimated_labels(estimated)}. "
-           "Whenever you mention one of them, call it an assumed value. Never present it as the user's own "
-           "reading, and never call it normal, healthy, good or high for this user, because nobody measured it. "
+        + (_estimated_rule(estimated) +
            "Say that the result is an estimate and suggest getting these values measured.\n" if estimated else "")
         + "Write one short paragraph (about 80-120 words) in simple, non-technical language that "
           "explains what this result means and which factors affected it most. "
@@ -344,10 +357,12 @@ def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in
     return week_data
 
 
-def navigator_reply(messages, category=None, top=None):
+def navigator_reply(messages, category=None, top=None, estimated=()):
     """Virtual Care Navigator answer (UC-700). messages: cleaned chat ending with the user's question.
 
     The user's latest risk result is added to the system prompt so answers are personal.
+    estimated: inputs the user did not know. Only those among the main factors are named, because the page
+    promises that the assistant sees nothing else.
     Raises LLMUnavailable if the LLM fails or the reply is unsafe.
     """
     system = ("You are CardioXplain's Virtual Care Navigator. You answer questions about "
@@ -359,7 +374,13 @@ def navigator_reply(messages, category=None, top=None):
     if category:
         system += f"\nThe user's latest risk category is {category}."
         if top:
-            system += f" Main factors in their result:\n{_factor_lines(top)}"
+            system += f" Main factors in their result:\n{_factor_lines([_in_words(item) for item in top], estimated)}"
+            assumed = [item["feature"] for item in top if item["feature"] in estimated]
+            if assumed:
+                system += ("\n" + _estimated_rule(assumed) + "Suggest getting them measured. "
+                           "The other values above were entered by the user.")
+            else:
+                system += "\nThe values above were entered by the user."
     text = chat(system, messages)
     if not is_safe(text):
         log_event("LLM_UNSAFE", "navigator reply blocked")
