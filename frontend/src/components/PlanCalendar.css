@@ -73,13 +73,12 @@
   .plan {
     --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.6l4 4L18 8'/%3E%3C/svg%3E") center / contain no-repeat;
     --done: #23935a; /* --success, a little darker: the white tick on it passes 3:1 */
-    --settle: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .plan .plan-week { margin-bottom: var(--card-gap); transition: margin 0.45s var(--settle); }
+  .plan .plan-week { margin-bottom: var(--card-gap); transition: margin var(--move); }
   .plan .plan-week.is-open { margin-bottom: 32px; }
 
   /* A week folds to its header: height and opacity together, and it can turn back halfway. */
-  .week-fold { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 0.45s var(--settle), opacity 0.3s, visibility 0.45s; }
+  .week-fold { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--move), opacity var(--glide), visibility 0.4s; }
   .plan-week.is-open .week-fold { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
   .week-fold > div { position: relative; min-width: 0; min-height: 0; overflow: clip; overflow-clip-margin: 32px; } /* the margin leaves room for the cards' shadows; relative keeps the screen-reader texts inside the fold, or they lengthen the page */
 
@@ -89,7 +88,7 @@
   .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .ring circle { fill: none; stroke-width: var(--ring-line); }
   .ring-track { stroke: var(--line); }
-  .ring-fill { stroke: var(--success); stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset 0.8s var(--settle), opacity 0.2s; }
+  .ring-fill { stroke: var(--success); stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset var(--arrive), opacity var(--quick); }
 
   /* The week */
   .plan .plan-week-head { display: grid; position: relative; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 1fr auto 1fr; gap: 0 24px; margin: 0; }
@@ -105,17 +104,17 @@
   .week-toggle::after { content: ""; position: absolute; inset: -12px; border-radius: var(--r-lg); }
   .page > main button.week-toggle:focus-visible { outline: none; }
   .week-toggle:focus-visible::after { outline: 3px solid var(--blue); }
-  .week-chevron { grid-area: 1 / 3 / 4; align-self: center; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--panel); color: var(--ink-2); transition: background-color 0.25s, transform 0.45s var(--settle); }
+  .week-chevron { grid-area: 1 / 3 / 4; align-self: center; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--panel); color: var(--ink-2); transition: background-color var(--glide), transform var(--move); }
   .week-chevron::before { content: ""; width: 10px; height: 10px; margin-top: -5px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
   .plan-week.is-open .week-chevron { transform: rotate(180deg); }
   .plan-week-head:has(.week-toggle:hover) .week-chevron { background: var(--panel-hover); color: var(--ink); }
 
   /* Day buttons: seven equal columns. A soft panel glides to the open day; its date is blue. */
   .plan .day-bar { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin: 24px 0 0; padding: 0; overflow: visible; }
-  .day-marker { position: absolute; inset: 0 auto 0 0; width: calc(100% / 7); border-radius: var(--r-lg); background: var(--panel); transform: translateX(calc(var(--place) * 100%)); transition: transform 0.45s var(--settle); }
+  .day-marker { position: absolute; inset: 0 auto 0 0; width: calc(100% / 7); border-radius: var(--r-lg); background: var(--panel); transform: translateX(calc(var(--place) * 100%)); transition: transform var(--move); }
   .plan .day-pill { position: relative; width: auto; gap: 8px; padding: 14px 0 12px; border-radius: var(--r-lg); background: none; color: var(--ink-2); font-size: var(--text-md); font-weight: 600; }
   .day-pill .ring { --ring-line: 7; width: 60px; height: 60px; }
-  .plan .day-pill b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; transition: background-color 0.3s, color 0.3s; }
+  .plan .day-pill b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; transition: background-color var(--glide), color var(--glide); }
   .plan .day-pill small { font-size: 0.875rem; }
   .plan .day-pill:hover b { background: var(--panel-hover); }
   .plan .day-pill[aria-label*="Today"] b { color: var(--blue); }
@@ -125,23 +124,22 @@
   .plan .day-pill[aria-label*="All done"] small { color: var(--success-ink); }
   .plan .day-pill[aria-pressed="true"] .ring-track { stroke: var(--line-2); }
   /* A finished day also gets a tick, so it does not depend on the green alone. */
-  .day-pill .ring::before, .day-pill .ring::after { content: ""; position: absolute; z-index: 1; top: -3px; right: -3px; width: 22px; height: 22px; border-radius: 50%; transform: scale(0); transition: transform 0.4s 0.35s var(--settle); }
+  .day-pill .ring::before, .day-pill .ring::after { content: ""; position: absolute; z-index: 1; top: -3px; right: -3px; width: 22px; height: 22px; border-radius: 50%; transform: scale(0); transition: transform var(--move) 0.35s; }
   .day-pill .ring::before { background: var(--done); box-shadow: 0 0 0 2px var(--tile); }
   .day-pill .ring::after { background: #fff; mask: var(--tick); scale: 0.82; }
   .day-pill .ring.is-full::before, .day-pill .ring.is-full::after { transform: none; }
 
   /* The open day */
   .plan .plan-day { display: grid; gap: var(--card-gap); margin-top: 32px; padding: 0; border: 0; }
-  .plan-day[data-from="later"] { animation: day-later 0.45s var(--settle); }
-  .plan-day[data-from="earlier"] { animation: day-earlier 0.45s var(--settle); }
+  .plan-day[data-from="later"] { animation: day-later var(--move); }
+  .plan-day[data-from="earlier"] { animation: day-earlier var(--move); }
   .plan .plan-day-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0 0 4px; }
   .plan .plan-day-date { font-size: 1.05rem; }
   .plan .plan-day-head h3 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.035em; }
   .plan .today-status { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 10px 16px; }
   .day-count { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .day-cheer { justify-self: end; color: var(--ink-2); font-size: 1.05rem; font-weight: 500; animation: day-cheer 0.4s ease-out; }
+  .day-cheer { justify-self: end; color: var(--ink-2); font-size: 1.05rem; font-weight: 500; animation: fade-in var(--glide); }
   .plan .today-progress { grid-column: 1 / -1; height: 10px; }
-  .plan .today-progress span { transition: width 0.6s var(--settle); }
 
   /* Morning, afternoon, evening */
   .plan .slot { grid-template-columns: 48px 132px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 16px; padding: 12px var(--card-pad); }
@@ -154,35 +152,29 @@
   .plan .task + .task { border-top: 1px solid var(--line); }
   .plan .task label { grid-template-columns: 28px minmax(0, 1fr); gap: 16px; padding: 16px 0; }
   .plan .task:has(.steps) label { padding-bottom: 4px; }
-  .plan .task-text { max-width: 72ch; font-size: 1.125rem; font-weight: 600; line-height: 1.45; letter-spacing: -0.012em; text-wrap: pretty; transition: color 0.3s; }
+  .plan .task-text { max-width: 72ch; font-size: 1.125rem; font-weight: 600; line-height: 1.45; letter-spacing: -0.012em; text-wrap: pretty; transition: color var(--glide); }
   .plan .tag { display: block; margin: 0 0 2px; padding: 0; background: none; color: var(--time); font-size: var(--text-md); font-weight: 600; letter-spacing: 0; }
 
   /* Round tick: the green grows from the middle, then the tick is drawn from left to right. */
-  .plan .task input { appearance: none; position: relative; width: 28px; height: 28px; padding: 0; margin: 3px 0 0; border: 2px solid #8f949b; border-radius: 50%; background: none; cursor: pointer; transition: border-color 0.25s, transform 0.2s var(--settle); }
+  .plan .task input { appearance: none; position: relative; width: 28px; height: 28px; padding: 0; margin: 3px 0 0; border: 2px solid #8f949b; border-radius: 50%; background: none; cursor: pointer; transition: border-color var(--glide), transform var(--quick); }
   .plan .task label:hover input:not(:checked) { border-color: var(--done); }
   .plan .task label:active input { transform: scale(0.88); }
   .plan .task input::before, .plan .task input::after { content: ""; position: absolute; inset: -2px; }
-  .plan .task input::before { border-radius: 50%; background: var(--done); transform: scale(0); transition: transform 0.35s var(--settle); }
-  .plan .task input::after { background: #fff; mask: var(--tick); clip-path: inset(0 100% 0 0); transition: clip-path 0.15s; }
+  .plan .task input::before { border-radius: 50%; background: var(--done); transform: scale(0); transition: transform var(--move); }
+  .plan .task input::after { background: #fff; mask: var(--tick); clip-path: inset(0 100% 0 0); transition: clip-path var(--quick); }
   .plan .task input:checked { border-color: var(--done); }
   .plan .task input:checked::before { transform: none; }
-  .plan .task input:checked::after { clip-path: inset(0); transition: clip-path 0.3s 0.12s ease-out; }
+  .plan .task input:checked::after { clip-path: inset(0); transition: clip-path var(--glide) 0.12s; }
 
   /* How to do it */
   .plan .steps { margin-left: 44px; padding-bottom: 10px; }
   .plan .steps summary { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0; list-style: none; }
   .plan .steps summary::-webkit-details-marker { display: none; }
-  .plan .steps summary::after { content: ""; width: 7px; height: 7px; margin: -4px 0 0 2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.35s var(--settle); }
+  .plan .steps summary::after { content: ""; width: 7px; height: 7px; margin: -4px 0 0 2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--move); }
   .plan .steps[open] summary::after { transform: translateY(3px) rotate(225deg); }
   .plan .task ol { max-width: 72ch; margin: 0; padding: 4px 0 8px 22px; font-size: 1rem; line-height: 1.55; }
   .plan .task ol li + li { margin-top: 6px; }
   .plan .task ol li::marker { color: var(--time); font-weight: 700; }
-}
-@media (min-width: 1101px) and (prefers-reduced-motion: no-preference) {
-  /* Opens to its own height. A browser without this opens it at once. */
-  .plan details { interpolate-size: allow-keywords; }
-  .plan details::details-content { height: 0; overflow: clip; opacity: 0; transition: height 0.4s var(--settle), opacity 0.3s, content-visibility 0.4s allow-discrete; }
-  .plan details[open]::details-content { height: auto; opacity: 1; }
 }
 @media (min-width: 1101px) and (forced-colors: active) {
   .plan .task input { appearance: auto; }
@@ -190,4 +182,3 @@
 }
 @keyframes day-later { from { opacity: 0; transform: translateX(32px); } }
 @keyframes day-earlier { from { opacity: 0; transform: translateX(-32px); } }
-@keyframes day-cheer { from { opacity: 0; } }

@@ -7,6 +7,7 @@ import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import { formatDate } from "../format.js";
 import useMedia from "../useMedia.js";
+import { scrollBehavior } from "../motion.js";
 import "./NavigatorPage.css";
 
 const GREETING =
@@ -95,8 +96,7 @@ export default function NavigatorPage() {
     const by = Math.min(question.getBoundingClientRect().top - head.current.offsetHeight - 8, log.current.getBoundingClientRect().bottom + 24 - room);
     path.current = { from, to: from + Math.max(by, 0) };
     if (by <= 0) return;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollBy({ top: by, behavior: calm ? "auto" : "smooth" });
+    window.scrollBy({ top: by, behavior: scrollBehavior() });
   }, [messages, busy, desktop]);
 
   async function send(text) {

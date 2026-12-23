@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { calm } from "./motion.js";
 
 /**
  * The number as it is shown: it counts quickly to a new value, starting from what is on the screen now. A typed value
@@ -10,7 +11,7 @@ export default function useCounted(value, typed = false) {
   useEffect(() => {
     const from = Number(now.current), to = Number(value);
     const show = (next) => { now.current = next; setShown(next); };
-    if (typed || value === "" || from === to || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    if (typed || value === "" || from === to || calm()) {
       show(value);
       return undefined;
     }

@@ -109,12 +109,12 @@
   .login-tabs { position: relative; gap: 0; margin-bottom: 28px; padding: 4px; background: #e8e8ed; }
   .login-tabs::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc(50% - 4px); border-radius: var(--pill); background: var(--tile); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16); }
   .login-tabs:has(#tab-register[aria-selected="true"])::before { transform: translateX(100%); }
-  .login-tabs button, .login-tabs button:hover:not(:disabled) { position: relative; background: none; color: #515154; font-weight: 600; transition: color 0.25s; }
+  .login-tabs button, .login-tabs button:hover:not(:disabled) { position: relative; background: none; color: #515154; font-weight: 600; transition: color var(--glide); }
   .login-tabs button:hover:not(:disabled), .login-tabs button[aria-selected="true"], .login-tabs button[aria-selected="true"]:hover:not(:disabled) { background: none; color: #1d1d1f; }
   .login-tabs button:focus-visible { outline-offset: 2px; }
 
   /* Same fields as New Assessment. */
-  .login-form form { --ink: #1d1d1f; --ink-2: #515154; --r-md: 14px; --glide: 0.3s cubic-bezier(0, 0, 0.5, 1); color: var(--ink); }
+  .login-form form { --ink: #1d1d1f; --ink-2: #515154; --r-md: 14px; color: var(--ink); }
   .login-form .field { margin-bottom: 20px; }
   .login-form .field .help { margin-top: 0; font-size: 0.9rem; text-wrap: balance; }
   .login-form .field input { min-height: 52px; padding-left: 16px; outline: 2px solid transparent; outline-offset: -1px; font-size: 1.05rem; font-weight: 500; transition: border-color var(--glide), outline-color var(--glide), box-shadow var(--glide); }
@@ -123,7 +123,7 @@
   .login-form .field:has(.field-error) input { box-shadow: 0 0 0 1px var(--error-ink); }
   .login-form .field:has(.field-error) input:focus-visible { border-color: var(--error-ink); outline-color: var(--error-ink); box-shadow: 0 0 0 5px rgba(180, 35, 42, 0.12); }
   .eye { top: 6px; right: 6px; }
-  .login-submit { margin-top: 8px; font-size: 1.0625rem; transition: background-color 0.3s, transform 0.3s; }
+  .login-submit { margin-top: 8px; font-size: 1.0625rem; transition: background-color var(--glide), transform var(--glide); }
   .login-status { border-radius: 14px; font-weight: 500; }
   .login-note { color: #515154; font-size: 0.9rem; }
 }
@@ -157,14 +157,13 @@
   .quick-login { view-transition-name: login-quick; }
   .login-note { view-transition-name: login-note; }
   ::view-transition { pointer-events: none; } /* clicks still reach the page */
-  ::view-transition-group(*) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  ::view-transition-group(*) { animation-duration: 0.4s; animation-timing-function: var(--settle); }
   ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.25s; }
   /* The old title is gone before the new one comes, so the two are never read on top of each other. */
   ::view-transition-old(login-title), ::view-transition-old(login-lead) { animation-duration: 0.08s; }
   ::view-transition-new(login-title), ::view-transition-new(login-lead) { animation-delay: 0.08s; }
   ::view-transition-group(login-name), ::view-transition-group(login-confirm), ::view-transition-group(login-status) { z-index: -1; } /* under the parts that glide past */
   ::view-transition-old(*):only-child { animation: login-leave 0.08s ease-out both; }
-  ::view-transition-new(*):only-child { animation: login-enter 0.4s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  ::view-transition-new(*):only-child { --rise: -10px; animation: rise-in var(--move) 0.08s both; }
 }
 @keyframes login-leave { to { opacity: 0; } }
-@keyframes login-enter { from { opacity: 0; transform: translateY(-10px); } }

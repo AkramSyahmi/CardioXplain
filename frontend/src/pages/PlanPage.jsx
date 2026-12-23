@@ -8,6 +8,7 @@ import PageHeader from "../components/PageHeader.jsx";
 import PlanCalendar, { NextWeek } from "../components/PlanCalendar.jsx";
 import { formatDateTime } from "../format.js";
 import useMedia from "../useMedia.js";
+import { scrollBehavior } from "../motion.js";
 import "./PlanPage.css";
 import Skeleton from "../components/Skeleton.jsx";
 
@@ -36,8 +37,7 @@ function GenerateButton({ job, disabled, onClick, children, note = true }) {
 function Failure({ failed, retry }) {
   const box = useRef(null);
   useEffect(() => {
-    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    box.current.scrollIntoView?.({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+    box.current.scrollIntoView?.({ block: "nearest", behavior: scrollBehavior() });
   }, []);
   const { job, status, message, riskCategory } = failed;
   const unsure = status === 0 || (status >= 500 && status !== 503); // no proper answer: the server may still have saved it
@@ -97,8 +97,7 @@ export default function PlanPage() {
     // The button that was clicked is gone, so the focus goes to the new week, unless it is already somewhere else.
     if (fresh.kind === "new" || document.activeElement === document.body) card?.querySelector("h2").focus({ preventScroll: true });
     if (!fresh.follow) return;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    card?.scrollIntoView?.({ block: fresh.kind === "new" ? "start" : "nearest", behavior: calm ? "auto" : "smooth" });
+    card?.scrollIntoView?.({ block: fresh.kind === "new" ? "start" : "nearest", behavior: scrollBehavior() });
   }, [fresh]);
 
   async function request(path, body, waitingText, nextJob) {

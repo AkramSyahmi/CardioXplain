@@ -74,7 +74,7 @@ export default function Layout({ children }) {
           </Link>
           {!narrow && (
             <button type="button" className="sidebar-toggle" onClick={toggleSidebar} title={hidden ? "Show menu" : "Hide menu"}>
-              <Icon name={hidden ? "right" : "left"} />
+              <Icon name="left" />
               <span className="visually-hidden">{hidden ? "Show menu" : "Hide menu"}</span>
             </button>
           )}

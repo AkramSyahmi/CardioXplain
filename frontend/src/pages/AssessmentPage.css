@@ -25,7 +25,7 @@
   .assessment-form .field:has(.field-error) :is(input, select) { box-shadow: 0 0 0 1px var(--error-ink); }
   .assessment-form .field:has(.field-error) :is(input, select):focus-visible { outline-color: var(--error-ink); box-shadow: 0 0 0 5px rgba(180, 35, 42, 0.12); }
   .assessment-form :is(.field-error, .form-error, .field select ~ .help) { interpolate-size: allow-keywords; overflow: clip; animation: form-open var(--glide); } /* opens to its own height, so the form below slides */
-  .assessment-form :is(.bmi-text, .bmi-value, .estimated-note) { animation: form-in var(--glide); }
+  .assessment-form :is(.bmi-text, .bmi-value, .estimated-note) { --rise: -4px; animation: rise-in var(--glide); }
 
   /* "I don't know": a plain tick box with its explanation under it. */
   .assessment-form .unknown-row { display: grid; gap: 0; margin-top: 12px; }
@@ -47,12 +47,10 @@
   .assessment-form .assess-submit { gap: 32px; margin-top: 12px; }
   .assessment-form .assess-submit button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: 240px; min-height: 60px; padding: 0 36px; font-size: 1.15rem; letter-spacing: -0.01em; }
   .assessment-form .assess-submit button:disabled { opacity: 1; background: var(--blue-dark); cursor: progress; } /* working, not unavailable */
-  .assessment-form .assess-submit button:disabled::before { content: ""; width: 18px; height: 18px; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; border-radius: 50%; animation: form-spin 0.9s linear infinite; }
+  .assessment-form .assess-submit button:disabled::before { content: ""; width: 18px; height: 18px; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; border-radius: 50%; animation: spin 1s linear infinite; }
 }
 @media (min-width: 1101px) and (forced-colors: active) {
   .assessment-form .check-chip input { appearance: auto; } /* Windows high contrast needs the browser's own tick */
   .assessment-form :is(.field input, .field select, .check-chip input):not(:focus-visible) { outline-style: none; } /* it would show see-through lines */
 }
-@keyframes form-in { from { opacity: 0; transform: translateY(-4px); } }
 @keyframes form-open { from { height: 0; margin-top: -8px; padding-block: 0; opacity: 0; } }
-@keyframes form-spin { to { transform: rotate(360deg); } }

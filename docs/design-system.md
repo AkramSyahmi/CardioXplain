@@ -187,6 +187,24 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - "Privacy and limits" is a native popover. It opens above the emergency line and never covers it.
 - The dots mean "working". The words "Preparing an answer..." are always beside them.
 
+## Motion (desktop)
+
+Everything is in `styles/motion.css`. Use a token and a shared animation before writing a new one. Phones keep their own short transitions.
+
+| Token | Value | Use it for |
+|---|---|---|
+| `--quick` | 0.2s | Things that follow the pointer: chart tip, pop-up help |
+| `--glide` | 0.3s | A change of state: hover, colour, focus, a fade |
+| `--move` | 0.4s | A change of place or size: a thumb, a fold, an arrow, the sidebar |
+| `--arrive` | 0.7s | Something new: a card, a bar, a ring that fills |
+| `--settle`, `--travel` | curves | `--settle` stops softly; `--travel` is for the gauge and the chart line |
+
+- Shared animations: `fade-in`, `rise-in` (distance in `--rise`), `grow-in` (bars), `spin`.
+- A new page, and each part whose data arrives later, fades in. The sidebar stays still.
+- A press answers in 0.1s and eases back in 0.3s.
+- While loading, the skeleton keeps the footer below the window, so nothing jumps.
+- JavaScript that moves something asks `calm()` or `scrollBehavior()` in `motion.js` first. CSS is switched off by `base.css` when the user asks for less motion.
+
 ## Components
 
 | Need | Use |

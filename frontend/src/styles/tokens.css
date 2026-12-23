@@ -152,7 +152,6 @@
     --r-xl: 28px; --r-lg: 20px; --r-md: 14px;
     --card-shadow: 2px 4px 12px rgba(0, 0, 0, 0.08);
     --card-shadow-hover: 2px 4px 16px rgba(0, 0, 0, 0.16);
-    --glide: 0.3s cubic-bezier(0, 0, 0.5, 1); /* every hover and press */
     --text-xs: 0.9rem; --text-sm: 0.9rem; --text-md: 0.95rem; --text-label: 1rem; --h-sm: 40px;
     --h2: 1.4rem;
     --card-gap: 20px;

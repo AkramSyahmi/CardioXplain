@@ -58,8 +58,8 @@
   .sim-actions button[type="submit"] { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: 240px; font-size: 1.15rem; }
   /* Working: the button keeps its size and colour, the word fades over and a thin ring turns beside it. */
   .sim-actions button[type="submit"]:disabled { opacity: 1; background: var(--blue-dark); cursor: progress; }
-  .sim-actions button[type="submit"]:disabled span { animation: sim-word 0.3s ease-out; }
-  .sim-actions button[type="submit"]:disabled::before { content: ""; width: 20px; height: 20px; border-radius: 50%; background: conic-gradient(transparent 10%, #fff); mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); animation: form-spin 0.9s linear infinite, sim-word 0.3s ease-out; }
+  .sim-actions button[type="submit"]:disabled span { animation: fade-in var(--glide); }
+  .sim-actions button[type="submit"]:disabled::before { content: ""; width: 20px; height: 20px; border-radius: 50%; background: conic-gradient(transparent 10%, #fff); mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); animation: spin 1s linear infinite, fade-in var(--glide); }
 
   /* Result */
   .sim-wide > [role="status"]:empty { position: absolute; } /* still announced, but takes no row */
@@ -99,15 +99,14 @@
   .sim-wide .exact { margin-top: 12px; }
 
   /* Opening a result: the panel rises, the marker, score and difference move together, then the category and values show. */
-  .sim-wide .compare, .sim-wide .narrative { animation: sim-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .sim-wide .compare, .sim-wide .narrative { animation: rise-in var(--arrive) backwards; }
   .sim-wide .narrative { animation-delay: 0.15s; }
-  .sim-wide .gauge-detailed svg, .risk-diff strong { animation: gauge-sweep 1.2s 0.5s cubic-bezier(0.4, 0, 0.1, 1) backwards; }
+  .sim-wide .gauge-detailed svg, .risk-diff strong { animation: gauge-sweep 1.2s 0.5s var(--travel) backwards; }
   .risk-diff strong { --score: 1; --from: 0; --sweep: var(--score); }
-  .compare-arrow ~ .compare-side .chip { animation: sim-word 0.4s 1.3s ease-out backwards; } /* its category is not shown beside a number still on its way */
-  .changed-values li { animation: sim-word 0.5s 1.3s ease-out backwards; }
+  .compare-arrow ~ .compare-side .chip { animation: fade-in var(--glide) 1.3s backwards; } /* its category is not shown beside a number still on its way */
+  .changed-values li { animation: fade-in var(--glide) 1.3s backwards; }
 }
 @media (min-width: 1101px) and (prefers-reduced-motion: reduce) {
   .sim-actions button[type="submit"]:disabled::before { display: none; } /* a ring that does not turn looks stuck; the word says it */
 }
-@keyframes sim-word { from { opacity: 0; } }
-@keyframes sim-rise { from { opacity: 0; transform: translateY(24px); } }
+

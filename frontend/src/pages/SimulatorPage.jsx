@@ -14,6 +14,7 @@ import SliderField from "../components/SliderField.jsx";
 import YesNoField from "../components/YesNoField.jsx";
 import useGrowingBars from "../useGrowingBars.js";
 import useMedia from "../useMedia.js";
+import { scrollBehavior } from "../motion.js";
 import "./SimulatorPage.css";
 import Skeleton from "../components/Skeleton.jsx";
 
@@ -123,9 +124,8 @@ export default function SimulatorPage() {
   useEffect(() => {
     if (!simulation) return;
     heading.current.focus({ preventScroll: true });
-    const matches = (query) => window.matchMedia?.(query).matches;
-    if (matches("(min-width: 1101px)")) {
-      heading.current.scrollIntoView?.({ block: "start", behavior: matches("(prefers-reduced-motion: reduce)") ? "auto" : "smooth" });
+    if (window.matchMedia?.("(min-width: 1101px)").matches) {
+      heading.current.scrollIntoView?.({ block: "start", behavior: scrollBehavior() });
     } else comparison.current.querySelector(".compare").scrollIntoView?.({ block: "nearest" });
   }, [simulation]);
 

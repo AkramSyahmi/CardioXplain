@@ -1,0 +1,48 @@
+/* Motion: every timing, curve and shared animation of the desktop look. Use these before writing a new one.
+   Phones and tablets (1100px and narrower) keep their own short transitions.
+   base.css switches all transitions and animations off for people who ask for less motion. */
+:root {
+  --settle: cubic-bezier(0.22, 1, 0.36, 1); /* starts fast, stops softly */
+  --travel: cubic-bezier(0.4, 0, 0.1, 1); /* starts and stops softly: a line being drawn, the gauge */
+
+  --quick: 0.2s cubic-bezier(0, 0, 0.5, 1); /* follows the pointer: chart tip, pop-up help */
+  --glide: 0.3s cubic-bezier(0, 0, 0.5, 1); /* changes state: hover, colour, focus, a fade */
+  --move: 0.4s var(--settle); /* changes place or size: a thumb, a fold, an arrow, the sidebar */
+  --arrive: 0.7s var(--settle); /* new on the page: a card, a bar, a ring that fills */
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(var(--rise, 24px)); } } /* set --rise for a shorter way, or a minus value to come from above */
+@keyframes grow-in { from { width: 0; } }
+@keyframes spin { to { rotate: 360deg; } }
+
+@media (min-width: 1101px) {
+  /* A new page fades in beside a still sidebar, and so does each part whose data arrives later. Only opacity, so nothing
+     moves and sticky parts keep working. :where() adds no weight: a part with an animation of its own keeps that one. */
+  :where(.page > main > *, .page-side > *, .dash > *, .drivers > :not(.card-head), .today > :not(.card-head), .history-table tbody tr) { animation: fade-in var(--glide); }
+  /* Data often comes at once. The grey shapes wait a moment, so they do not flash. */
+  .page > main .skeleton { animation: fade-in var(--glide) 0.12s backwards; }
+
+  /* No jumps while loading: the footer stays under the window, and the score panel already has its height for three factors. */
+  .page > main > .skeleton { min-height: 100vh; align-content: start; }
+  .dash .drivers:has(.skeleton) { min-height: 341px; }
+
+  :root:has(.shell) { scrollbar-gutter: stable; } /* short and long pages keep the same width */
+
+  /* Pressing answers at once; letting go eases back. */
+  :is(.page > main, .topbar) :is(a, button):active:not(:disabled) { transition-duration: 0.1s; }
+
+  .page > main :is(input, select, textarea) { transition: border-color var(--glide), background-color var(--glide); }
+  .page > main .history-table td { transition: background-color var(--glide); }
+  .segmented label { transition: background-color var(--glide), border-color var(--glide), color var(--glide); }
+  .page > main .today-progress span { transition: width var(--arrive); }
+  .today-task { transition: color var(--glide); }
+  .drivers .driver-bar span { animation: grow-in var(--arrive) 0.1s backwards; }
+  .how[open] .how-note { animation: fade-in var(--quick); }
+}
+@media (min-width: 1101px) and (prefers-reduced-motion: no-preference) {
+  /* Every <details> opens to its own height, except the pop-up ones. A browser without this opens it at once. */
+  .page > main details:not(.how, .pw-reset) { interpolate-size: allow-keywords; }
+  .page > main details:not(.how, .pw-reset)::details-content { height: 0; overflow: clip; opacity: 0; transition: height var(--move), opacity var(--glide), content-visibility 0.4s allow-discrete; }
+  .page > main details:not(.how, .pw-reset)[open]::details-content { height: auto; opacity: 1; }
+}

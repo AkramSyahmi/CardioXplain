@@ -18,4 +18,3 @@
 .sk-line:nth-child(3n + 1) { width: 90%; }
 
 @keyframes sk-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }

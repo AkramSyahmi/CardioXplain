@@ -171,8 +171,8 @@
   /* Show All / Show Fewer: each extra task opens to its own height while it fades in and slides down 8px. The card and
      everything below follow. These are transitions, so a second click turns back from wherever the tasks are.
      base.css switches all transitions off for people who ask for less motion. */
-  .dash .today-tasks .extra { --unfold: 0.42s cubic-bezier(0.4, 0, 0.15, 1); display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--unfold), border-top-width var(--unfold), visibility var(--unfold); }
-  .dash .today-tasks .extra label { min-height: 0; overflow: clip; overflow-clip-margin: 6px; transition: padding-block var(--unfold), opacity var(--unfold), transform var(--unfold); } /* 6px leaves room for the focus ring */
+  .dash .today-tasks .extra { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--move), border-top-width var(--move), visibility 0.4s; }
+  .dash .today-tasks .extra label { min-height: 0; overflow: clip; overflow-clip-margin: 6px; transition: padding-block var(--move), opacity var(--move), transform var(--move); } /* 6px leaves room for the focus ring */
   .dash .today-tasks .folded { grid-template-rows: 0fr; border-top-width: 0; visibility: hidden; }
   .dash .today-tasks .folded label { padding-block: 0; opacity: 0; transform: translateY(-8px); }
 

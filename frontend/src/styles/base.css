@@ -1,6 +1,7 @@
 /* Base styles and shared classes. Values come from tokens.css. */
 @import "./tokens.css";
 @import "./forms.css";
+@import "./motion.css";
 
 * { box-sizing: border-box; }
 

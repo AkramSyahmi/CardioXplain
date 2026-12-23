@@ -7,6 +7,7 @@ import PageHeader from "../components/PageHeader.jsx";
 import Icon from "../components/Icon.jsx";
 import { described, estimatedNames, formatDate } from "../format.js";
 import useMedia from "../useMedia.js";
+import { scrollBehavior } from "../motion.js";
 import "./AssessmentPage.css";
 
 const NUMBER_FIELDS = ["age", "height", "weight", "ap_hi", "ap_lo", "cholesterol", "gluc",
@@ -89,9 +90,8 @@ export default function AssessmentPage() {
   function showFirstError(wrong) {
     const field = document.getElementById(Object.keys(EMPTY).find((name) => wrong[name]));
     if (!desktop || !field) return;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     field.focus({ preventScroll: true });
-    field.scrollIntoView?.({ block: "center", behavior: calm ? "auto" : "smooth" });
+    field.scrollIntoView?.({ block: "center", behavior: scrollBehavior() });
   }
 
   function change(event) {

@@ -107,7 +107,7 @@
   .result-wide .tile .unit { margin-left: 5px; font-size: 1rem; letter-spacing: 0; color: var(--ink-2); }
   .result-wide .meter { height: 8px; border-radius: 4px; background: var(--line); }
   .result-wide .meter span { display: none; }
-  .result-wide .meter::before { content: ""; width: calc(var(--done) * 100%); border-radius: 4px; background: var(--blue); animation: meter-fill 0.9s 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .result-wide .meter::before { content: ""; width: calc(var(--done) * 100%); border-radius: 4px; background: var(--blue); animation: grow-in var(--arrive) 0.2s backwards; }
   .result-wide .tile-sub { margin-top: auto; font-size: var(--text-md); }
   .result-wide .tile-estimated .tile-icon { background: var(--estimated-soft); color: var(--estimated-ink); }
   .result-wide .tile-estimated .tile-sub { color: var(--estimated-ink); font-weight: 700; }
@@ -147,4 +147,3 @@
   .result-wide :is(.story, .story h3) { font-size: 1rem; }
   .result-wide .story-opening { font-size: 1.25rem; } /* narrower card: fewer lines, so the two top cards stay close in height */
 }
-@keyframes meter-fill { from { width: 0; } }

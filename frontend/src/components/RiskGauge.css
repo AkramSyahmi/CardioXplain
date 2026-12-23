@@ -28,7 +28,7 @@
 
 /* Desktop result page: the score leads, the arc shows where it sits. */
 .gauge-detailed { gap: 14px; }
-.gauge-detailed .gauge-read { bottom: 8%; font-size: 7.5rem; letter-spacing: -0.06em; line-height: 0.9; animation: gauge-fade 0.5s 0.2s ease-out backwards; }
+.gauge-detailed .gauge-read { bottom: 8%; font-size: 7.5rem; letter-spacing: -0.06em; line-height: 0.9; animation: gauge-fade var(--move) 0.2s backwards; }
 .gauge-detailed .gauge-read .unit { font-size: 0.4em; color: var(--on-dark-2); opacity: 1; }
 .gauge-detailed .chip { padding: 8px 18px; font-size: 1.1rem; }
 .gauge-detailed .gauge-scale { font-size: var(--text-md); font-weight: 500; }
@@ -38,7 +38,7 @@
 .gauge-track { stroke: color-mix(in srgb, var(--tone) 60%, #8b93a1); opacity: 0.66; }
 /* One number, --sweep, runs from 0 to the score. It turns the marker and lights each tick as the marker passes. */
 @property --sweep { syntax: "<number>"; inherits: true; initial-value: 0; }
-.gauge-detailed svg { --sweep: var(--score); animation: gauge-sweep 1.2s 0.1s cubic-bezier(0.4, 0, 0.1, 1) backwards; }
+.gauge-detailed svg { --sweep: var(--score); animation: gauge-sweep 1.2s 0.1s var(--travel) backwards; }
 .gauge-lit { opacity: clamp(0, (var(--sweep) - var(--t)) * 40 + 1, 1); }
 .gauge-needle { transform-origin: 200px 226px; transform: rotate(calc((var(--sweep) - var(--score)) * 180deg)); }
 .gauge-detailed .gauge-needle-gap { stroke: var(--slate-mid); stroke-width: 16; }

@@ -86,10 +86,9 @@
    of the narrow sidebar. */
 @media (min-width: 1101px) {
   .shell {
-    --slide: 240ms;
     display: grid;
     grid-template-columns: 248px minmax(0, 1fr);
-    transition: grid-template-columns var(--slide) var(--ease);
+    transition: grid-template-columns var(--move);
   }
   .topbar {
     position: sticky;
@@ -106,13 +105,14 @@
     gap: 28px;
     background: var(--tile);
   }
-  .sidebar-head { display: flex; align-items: center; min-height: 30px; padding-left: 14px; transition: padding var(--slide) var(--ease); } /* logo starts where the menu icons start */
-  .logo { width: 159px; overflow: hidden; transition: width var(--slide) var(--ease); } /* = logo image width at 30px tall */
-  .logo img { height: 30px; max-width: none; transition: height var(--slide) var(--ease); }
+  .sidebar-head { display: flex; align-items: center; min-height: 30px; padding-left: 14px; transition: padding var(--move); } /* logo starts where the menu icons start */
+  .logo { width: 159px; overflow: hidden; transition: width var(--move); } /* = logo image width at 30px tall */
+  .logo img { height: 30px; max-width: none; transition: height var(--move); }
   .mainnav { flex-direction: column; background: none; box-shadow: none; padding: 0; border-radius: 0; }
-  .mainnav a { min-height: var(--h-lg); padding: 0 14px; gap: 10px; overflow: hidden; }
+  .mainnav a { min-height: var(--h-lg); padding: 0 14px; gap: 10px; overflow: hidden; transition: background-color var(--glide), color var(--glide), transform var(--glide); }
+  .mainnav a:active { transform: scale(0.98); }
   .mainnav a .icon, .signout .icon { flex: none; } /* icons never squeeze when the sidebar narrows */
-  .nav-label, .signout-label { transition: opacity 160ms ease; }
+  .nav-label, .signout-label { transition: opacity var(--quick); }
   /* Hide/show arrow: a small round handle centred on the sidebar edge, level with the logo, so it moves with the edge
      and stays clear of the logo mark when the sidebar is narrow. */
   .sidebar-toggle {
@@ -129,13 +129,16 @@
     border: 1px solid var(--line-button);
     background: var(--tile);
     color: var(--ink-2);
+    transition: background-color var(--glide), color var(--glide), transform var(--glide);
   }
+  .sidebar-toggle .icon { transition: rotate var(--move); }
+  .shell-rail .sidebar-toggle .icon { rotate: 180deg; } /* the arrow turns with the edge */
   .sidebar-toggle::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; } /* 40px area to click */
   .sidebar-toggle:hover:not(:disabled) { background: var(--panel); color: var(--ink); }
   /* Who is signed in, above the Sign Out button, under a thin divider. */
   .me { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px 0; }
   .avatar { margin-left: 2px; }
-  .me-text { position: static; width: auto; height: auto; margin: 0; padding-left: 10px; clip: auto; align-self: center; white-space: normal; transition: opacity 160ms ease; }
+  .me-text { position: static; width: auto; height: auto; margin: 0; padding-left: 10px; clip: auto; align-self: center; white-space: normal; transition: opacity var(--quick); }
   .me-name, .me-text small { display: block; width: 160px; } /* fixed, so the name does not wrap again while the sidebar narrows */
   /* Long names use two lines before they are cut; the full name is in the tooltip. */
   .me-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--text-label); font-weight: 600; line-height: 1.3; }
@@ -153,7 +156,7 @@
     font-size: var(--text-label);
     font-weight: 600;
     overflow: hidden;
-    transition: width var(--slide) var(--ease), background-color 0.15s, color 0.15s;
+    transition: width var(--move), background-color var(--glide), color var(--glide), transform var(--glide);
   }
   .signout:hover:not(:disabled) { background: #fdeef0; color: var(--error-ink); }
 }
@@ -176,7 +179,7 @@
   .shell-rail .signout { width: 48px; }
 }
 @media (min-width: 1101px) and (prefers-reduced-motion: reduce) {
-  .shell, .sidebar-head, .logo, .logo img, .nav-label, .signout-label, .me-text, .signout { transition: none; }
+  .mainnav a:active, .topbar button:active:not(:disabled) { transform: none; }
 }
 .sidebar-toggle { display: none; } /* phones have the bottom tab bar instead */
 @media (min-width: 1101px) {
