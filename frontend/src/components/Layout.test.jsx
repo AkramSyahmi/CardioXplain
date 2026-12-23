@@ -40,3 +40,13 @@ test("the sidebar can be hidden to icons and shown again", async () => {
   // Links stay reachable while the sidebar is small.
   expect(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
 });
+
+test("a new page opens at the top, not where the last page was scrolled to", async () => {
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, { predictions: [], message: "No assessments yet." }] });
+  renderApp("/dashboard");
+  const link = await screen.findByRole("link", { name: "Care Navigator" });
+  document.documentElement.scrollTop = 500;
+  await userEvent.click(link);
+  expect(await screen.findByRole("heading", { name: "Care Navigator" })).toBeInTheDocument();
+  expect(document.documentElement.scrollTop).toBe(0);
+});

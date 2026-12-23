@@ -96,11 +96,25 @@ Numbers in tables and metrics use equal-width digits.
 | Page title row | `<PageHeader>` |
 | Loading | `<Skeleton>` |
 
+## Page shell (desktop)
+
+Every page after login is: sidebar, page header, content, footer. `Layout.jsx` draws the sidebar and footer, so pages never add their own.
+
+- **Sidebar:** 248px, or 80px with icons only (user's choice, and always at 1101-1279px). The menu icons, avatar and Sign Out icon share one vertical line 40px from the left. That line is also the middle of the narrow sidebar, so nothing moves sideways when it narrows.
+- **Rows:** menu links and Sign Out are 48px high with 14px side padding, a 20px icon and a 10px gap.
+- **Hide/show arrow:** 28px, centred on the sidebar edge, with a 40px click area. It must stay clear of the logo mark in the narrow sidebar.
+- **Name:** up to two lines, then cut. The full name is in the tooltip.
+- **Short windows (620px high or less):** the menu scrolls inside the sidebar, so Sign Out is always reachable.
+- **Content:** starts 32px from the sidebar and ends 32px from the window edge. Over 1920px wide it stays centred. There is one width for all pages. Add a narrower one only when a page needs it.
+- **Page header:** always `<PageHeader>`: icon, title, one line of text, and a fact or the main action on the right. It is 104px high. Facts are plain text and end where the cards end.
+- **Footer:** the line crosses the whole page and the text lines up with the content. On short pages it sits at the bottom of the window.
+- **Scrolling:** the window is the only page scroller. Long tables, the chat and the short-window menu may scroll inside themselves. A new page opens at the top.
+
 ## Accessibility
 
 - Text needs 4.5:1, large text and field edges 3:1. Checked on 2026-12-23: 174 kinds of text on all pages at 390px and 1440px. All pass except the disabled "Reset password" button (4.03:1), and WCAG does not require contrast for disabled buttons.
 - Keyboard focus is a 3px blue ring. On `--night` or `--slate` use a white ring, because blue there is under 3:1.
-- Aim for 44px touch targets. The smallest control is the 28px sidebar arrow (WCAG 2.2 AA minimum is 24px).
+- Aim for 44px touch targets. The smallest control is the 28px sidebar arrow, which has a 40px click area (WCAG 2.2 AA minimum is 24px).
 - Never use colour alone: risk has a word, SHAP has + or − and hidden text, estimated values say "(estimated)".
 - SHAP bars (2.6-2.95:1) and the light-background gauge (from 2.2:1) are under 3:1. This is accepted because the same value is always written beside them.
 - Animations stop when the user asks for reduced motion.
@@ -120,6 +134,8 @@ Not design-system work. Fix each one with its page.
 | Result | Exact numbers can show "-0.0%, Lowers risk" while the chart shows "0.0%" | Low |
 | Login | The Create account tab still says "Welcome back" | Low |
 | Tablet | Logo and Sign Out sit together in the middle of the top bar | Low |
+| Dashboard and others | The Back button returns near the top, because the page is still loading when the browser restores the scroll position | Low |
+| Result at 1280px | The percent labels under the SHAP chart sit very close together | Low |
 
 ## Clinical wording: what the code supports
 

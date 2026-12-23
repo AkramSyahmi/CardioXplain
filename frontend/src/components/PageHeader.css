@@ -22,4 +22,6 @@
 /* Desktop: every page header is the same height, so pages line up. */
 @media (min-width: 1101px) {
   .page-header { flex-wrap: nowrap; min-height: 104px; margin-bottom: 24px; }
+  .page-side { gap: 10px 16px; }
+  .page-side .chip { padding: 0; } /* plain text, so it ends exactly where the cards end */
 }

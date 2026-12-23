@@ -18,6 +18,7 @@
 
   /* 5. One distance from a card's title to its content everywhere. */
   .card-head, .card-title, .form-section h2 { margin-bottom: 16px; }
+  .card-title { font-size: 1.3rem; } /* titles with an icon: same size as every other card title */
 }
 
 /* 6. Laptops: one explore button per row, so long labels never wrap into the arrow. */

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router";
+import { useLayoutEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate, useNavigationType } from "react-router";
 import { homeFor, useAuth } from "../auth.jsx";
 import logo from "../assets/logo-full.png";
 import useMedia from "../useMedia.js";
@@ -35,11 +35,18 @@ function initials(name) {
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const how = useNavigationType();
   const links = user.role === "admin" ? ADMIN_LINKS : USER_LINKS;
   const [hidden, setHidden] = useState(savedHidden);
   // Small laptops always get the icon-only sidebar, so the page keeps its width.
   const narrow = useMedia("(min-width: 1101px) and (max-width: 1279px)");
   const rail = hidden || narrow;
+
+  // A new page opens at the top. Back and Forward (POP) keep the browser's own scroll position.
+  useLayoutEffect(() => {
+    if (how !== "POP") document.documentElement.scrollTop = 0;
+  }, [pathname, how]);
 
   function toggleSidebar() {
     setHidden(!hidden);
