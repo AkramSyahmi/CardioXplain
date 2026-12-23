@@ -23,30 +23,44 @@ function tickColour(t) {
   return "rgb(229,72,77)";
 }
 
-export default function RiskGauge({ percent, category, size = "large" }) {
+/** detailed: the desktop result page. Marks where Moderate and High start and shows the score as a white bar on the arc. */
+export default function RiskGauge({ percent, category, size = "large", detailed = false }) {
   const value = percent / 100;
   const cx = 200, cy = 210, inner = 150, outer = 190;
+  const at = (radius, t) => [cx + radius * Math.cos(Math.PI * (1 - t)), cy - radius * Math.sin(Math.PI * (1 - t))];
   const ticks = Array.from({ length: TICKS }, (_, i) => {
     const t = i / (TICKS - 1);
     const angle = Math.PI * (1 - t);
-    const long = i % 10 === 0;
+    const long = detailed ? i === 20 || i === 35 : i % 10 === 0; // detailed: 40% and 70%
     const r1 = long ? inner - 10 : inner;
     const on = t <= value + 1e-9;
     return (
-      <line key={i} data-on={on} x1={cx + r1 * Math.cos(angle)} y1={cy - r1 * Math.sin(angle)}
+      <line key={i} className="gauge-tick" style={{ "--t": t }} data-on={on} x1={cx + r1 * Math.cos(angle)} y1={cy - r1 * Math.sin(angle)}
         x2={cx + outer * Math.cos(angle)} y2={cy - outer * Math.sin(angle)} stroke={tickColour(t)}
         strokeWidth={long ? 6 : 5} strokeLinecap="round" opacity={on ? 1 : 0.18} />
     );
   });
-  const needle = Math.PI * (1 - Math.min(Math.max(value, 0), 1));
+  const place = Math.min(Math.max(value, 0), 1);
+  const needle = Math.PI * (1 - place);
+  const [markX1, markY1] = at(inner - 8, place);
+  const [markX2, markY2] = at(outer + 6, place);
 
   return (
-    <figure className={`gauge gauge-${size}`}>
+    <figure className={`gauge gauge-${size}${detailed ? " gauge-detailed" : ""}`}>
       <div className="gauge-dial">
-        <svg viewBox="0 0 400 230" role="img" aria-label={`Risk gauge: ${percent} percent, ${category} risk`}>
+        <svg viewBox={detailed ? "0 0 400 244" : "0 0 400 230"} role="img" aria-label={`Risk gauge: ${percent} percent, ${category} risk`}>
           {ticks}
-          <circle cx={cx + (inner - 26) * Math.cos(needle)} cy={cy - (inner - 26) * Math.sin(needle)} r="7"
-            fill="currentColor" />
+          {detailed && [0, 40, 70, 100].map((mark) => {
+            const [x, y] = mark % 100 ? at(inner - 26, mark / 100) : [at((inner + outer) / 2, mark / 100)[0], cy + 26];
+            return <text key={mark} className="gauge-mark" x={x} y={y + (mark % 100 ? 5 : 0)} textAnchor="middle">{mark}</text>;
+          })}
+          {detailed ? (
+            <g className="gauge-needle" style={{ "--turn": `${place * -180}deg` }}>
+              <line className="gauge-needle-gap" x1={markX1} y1={markY1} x2={markX2} y2={markY2} />
+              <line className="gauge-needle-bar" x1={markX1} y1={markY1} x2={markX2} y2={markY2} />
+            </g>
+          ) : <circle cx={cx + (inner - 26) * Math.cos(needle)} cy={cy - (inner - 26) * Math.sin(needle)} r="7"
+            fill="currentColor" />}
         </svg>
         <p className="gauge-read" aria-hidden="true">{percent}<span className="unit">%</span></p>
       </div>

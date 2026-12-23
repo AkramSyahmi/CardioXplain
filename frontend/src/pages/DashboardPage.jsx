@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { apiRequest } from "../api.js";
 import { useAuth } from "../auth.jsx";
+import ActionCards from "../components/ActionCards.jsx";
 import HistoryTable from "../components/HistoryTable.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import Icon from "../components/Icon.jsx";
@@ -139,16 +140,7 @@ export default function DashboardPage() {
         )}
         <section className="dash-actions" aria-labelledby="actions-heading">
           <h2 id="actions-heading">Quick actions<span className="dash-tagline"><b>.</b> Choose what to do next.</span></h2>
-          <ul className="actions">
-            {QUICK_ACTIONS.map(([to, label, icon, tone, about]) => (
-              <li key={to}>
-                <Link className={`action action-${tone}`} to={to}>
-                  <span className="action-icon"><Icon name={icon} /></span>
-                  <span>{label} <small>{about}</small></span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ActionCards items={QUICK_ACTIONS} />
         </section>
       </div>
     </>

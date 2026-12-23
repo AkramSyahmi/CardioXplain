@@ -25,3 +25,20 @@
 @media (max-width: 720px) {
   .gauge-large .gauge-read { font-size: 3.8rem; }
 }
+
+/* Desktop result page: the score leads, the arc shows where it sits. */
+.gauge-detailed { gap: 14px; }
+.gauge-detailed .gauge-read { bottom: 8%; font-size: 7.5rem; letter-spacing: -0.06em; line-height: 0.9; animation: gauge-fade 0.5s 0.2s ease-out backwards; }
+.gauge-detailed .gauge-read .unit { font-size: 0.4em; color: var(--on-dark-2); opacity: 1; }
+.gauge-detailed .chip { padding: 8px 18px; font-size: 1.1rem; }
+.gauge-detailed .gauge-scale { font-size: var(--text-md); font-weight: 500; }
+.gauge-mark { fill: var(--on-dark-2); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gauge-needle line { stroke-linecap: round; }
+.gauge-needle-gap { stroke: var(--slate-mid); stroke-width: 15; }
+.gauge-needle-bar { stroke: #fff; stroke-width: 7; }
+/* The marker travels from 0 to the score, and each tick lights up as it passes. */
+.gauge-needle { transform-origin: 200px 210px; animation: gauge-sweep 1s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+.gauge-detailed .gauge-tick[data-on="true"] { animation: gauge-light 0.3s calc(var(--t) * 0.8s) ease-out backwards; }
+@keyframes gauge-sweep { from { transform: rotate(var(--turn)); } }
+@keyframes gauge-light { from { opacity: 0.18; } }
+@keyframes gauge-fade { from { opacity: 0; } }

@@ -1,7 +1,5 @@
-.result { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--card-gap); align-items: start; }
+.result { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap); align-items: start; }
 .result-col { display: grid; gap: var(--card-gap); min-width: 0; }
-/* The left column (gauge + inputs) is shorter, so it stays in view while the explanation scrolls. */
-.result-col:first-child { position: sticky; top: 16px; }
 
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .card-head h2, .card-head .card-title { margin: 0; }
@@ -63,12 +61,67 @@
 .explore small { display: block; font-size: var(--text-xs); font-weight: 500; color: var(--ink-2); }
 .explore .btn:has(.go) { padding-right: 8px; }
 
-@media (max-width: 1100px) {
-  .result { grid-template-columns: minmax(0, 1fr); }
-  .result-col:first-child { position: static; }
-}
 @media (max-width: 560px) {
   .explore { grid-template-columns: minmax(0, 1fr); }
   .tile { min-height: 130px; padding: 14px; }
   .tile .big-num { font-size: 1.7rem; }
+}
+
+/* Desktop. Everything is under .result-wide, so the simulator's chart and the phone layout keep their look. */
+@media (min-width: 1101px) {
+  .result-wide { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--card-gap); }
+  .result-wide > :is(.result-inputs, .factors, .dash-actions) { grid-column: 1 / -1; }
+  .result-wide .title-icon { display: none; } /* card titles have no icon, as on the dashboard */
+
+  /* Score */
+  .result-wide .risk-card { display: flex; flex-direction: column; }
+  .result-wide .risk-card .gauge { margin-top: auto; }
+  .result-wide .risk-meaning { margin-top: 20px; margin-bottom: auto; font-weight: 500; text-wrap: pretty; }
+  .result-wide .estimate { margin-top: 12px; padding: 14px 18px; background: rgba(246, 200, 95, 0.12); font-size: var(--text-md); line-height: 1.5; }
+  .result-wide .risk-meaning + .estimate { margin-top: 24px; }
+  .result-wide .estimate strong { display: block; font-size: 1.05rem; }
+
+  /* In plain words: the largest text on the page after the score */
+  .result-wide .narrative { display: flex; flex-direction: column; }
+  .result-wide .narrative .lead { max-width: 60ch; font-size: 1.25rem; font-weight: 500; line-height: 1.6; letter-spacing: -0.01em; text-wrap: pretty; }
+  .result-wide .disclaimer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); font-weight: 500; }
+  .result-wide .disclaimer em { font-style: normal; }
+
+  /* The user's numbers */
+  .result-wide .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--card-gap); }
+  .result-wide .tile { justify-content: flex-start; min-height: 184px; padding: 24px; background: var(--tile); }
+  .result-wide .tile-top { color: var(--ink-2); font-weight: 500; }
+  .result-wide .tile-icon { background: var(--blue-soft); color: var(--blue); }
+  .result-wide .tile .big-num { font-size: 2.6rem; }
+  .result-wide .tile .unit { margin-left: 5px; font-size: 1rem; letter-spacing: 0; color: var(--ink-2); }
+  .result-wide .meter { height: 8px; }
+  .result-wide .meter span.on { background: var(--blue); }
+  .result-wide .tile-sub { margin-top: auto; font-size: var(--text-md); }
+  .result-wide .tile-estimated .tile-icon { background: var(--estimated-soft); color: var(--estimated-ink); }
+  .result-wide .tile-estimated .tile-sub { color: var(--estimated-ink); font-weight: 700; }
+  .result-wide .lifestyle { margin: 4px 0 0; font-weight: 500; }
+  .result-wide .lifestyle small { color: var(--ink-2); font-size: var(--text-md); }
+
+  /* Chart: thin tracks, one solid colour each way, one dashed baseline through all rows */
+  .result-wide .main-pushes { grid-template-columns: auto auto 1fr; gap: 4px 40px; margin-bottom: 20px; padding: 0; background: none; font-size: 1.05rem; }
+  .result-wide .ledger { --cols: 28px minmax(200px, 260px) minmax(0, 1fr) 92px; }
+  .result-wide .ledger-intro { max-width: 90ch; margin-bottom: 24px; font-weight: 500; }
+  .result-wide .ledger-row { column-gap: 16px; }
+  .result-wide .ledger-icon { --round: 28px; background: none; color: var(--ink-2); }
+  .result-wide .ledger-name small { margin-top: 2px; font-size: var(--text-sm); color: var(--ink-2); }
+  .result-wide .ledger-bar { height: 44px; border-radius: 0; background: linear-gradient(var(--panel), var(--panel)) center / 100% 12px no-repeat; }
+  .result-wide .ledger-seg { top: 16px; bottom: 16px; border-radius: 4px; transform-origin: left; }
+  .result-wide .ledger-seg.up { background: var(--xai-up); }
+  .result-wide .ledger-seg.down { background: var(--xai-down); transform-origin: right; }
+  .result-wide .ledger-link { top: 28px; height: 42px; border-color: var(--xai-baseline); }
+  .result-wide .ledger-avg { top: -5px; bottom: -5px; border-left-width: 1px; }
+  .result-wide .ledger-effect { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+  .result-wide .ledger-total { padding-top: 16px; }
+  .result-wide .ledger-total .ledger-icon { background: none; color: var(--ink); }
+  .result-wide .ledger-total .ledger-effect { font-size: 1.75rem; font-weight: 800; }
+  .result-wide .ledger-you { top: 8px; bottom: 8px; }
+  .result-wide .ledger-you::after { top: -26px; font-size: var(--text-sm); }
+  .result-wide .ledger-axis { column-gap: 16px; }
+  .result-wide .ledger-note { max-width: 90ch; }
+  .result-wide .dash-actions { margin-top: 28px; }
 }

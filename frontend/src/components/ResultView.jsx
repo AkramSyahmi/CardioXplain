@@ -1,7 +1,10 @@
 // Risk result: score, SHAP explanation (UC-300), LLM narrative (UC-400). Figure 3.29.
+import { useEffect, useRef } from "react";
 import Markdown from "react-markdown";
 import { Link } from "react-router";
 import { effectText, effectWord, valueWithUnit } from "../format.js";
+import useMedia from "../useMedia.js";
+import ActionCards from "./ActionCards.jsx";
 import Icon from "./Icon.jsx";
 import RiskGauge from "./RiskGauge.jsx";
 import ShapLedger from "./ShapLedger.jsx";
@@ -146,73 +149,120 @@ function InputTiles({ inputs, estimated }) {
 }
 
 const EXPLORE = [
-  ["/simulator", "What-If Lifestyle Simulator", "See how lifestyle changes move the estimate"],
-  ["/plan", "View Health Action Plan", "Daily tasks based on your result"],
-  ["/navigator", "Ask the Care Navigator", "Questions about heart health"],
-  ["/history", "View All History", "Every assessment you have done"],
+  ["/simulator", "What-If Lifestyle Simulator", "gauge", "sage", "See how lifestyle changes move the estimate"],
+  ["/plan", "View Health Action Plan", "calendar", "butter", "Daily tasks based on your result"],
+  ["/navigator", "Ask the Care Navigator", "chat", "lavender", "Questions about heart health"],
+  ["/history", "View All History", "list", "sky", "Every assessment you have done"],
 ];
+
+/** Desktop: each bar of the chart grows from its starting point when it first scrolls into view. */
+function useGrowingBars(box, desktop) {
+  useEffect(() => {
+    if (!desktop || typeof IntersectionObserver === "undefined") return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      entries.filter((entry) => entry.isIntersecting).forEach(({ target }, i) => {
+        observer.unobserve(target);
+        target.querySelector(".ledger-seg").animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+          { duration: 600, delay: i * 60, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "backwards" });
+      });
+    });
+    box.current.querySelectorAll(".ledger-row:not(.ledger-total) .ledger-bar").forEach((bar) => observer.observe(bar));
+    return () => observer.disconnect();
+  }, [box, desktop]);
+}
 
 export default function ResultView({ result }) {
   const estimated = result.estimated_fields ?? [];
+  const desktop = useMedia("(min-width: 1101px)");
+  const box = useRef(null);
+  useGrowingBars(box, desktop);
+
+  const risk = (
+    <section className="card card-dark risk-card" aria-labelledby="risk-heading">
+      <h2 id="risk-heading" className="card-title"><span className="title-icon"><Icon name="heart" /></span>Risk score</h2>
+      <RiskGauge percent={result.risk_percent} category={result.risk_category} detailed={desktop} />
+      <p className="risk-meaning">
+        How likely the model thinks cardiovascular disease is present now, not a forecast for future years.
+        Low, Moderate and High are this project's groups, not clinical ones.
+      </p>
+      <Limits estimated={estimated} age={result.inputs.age} />
+    </section>
+  );
+  const inputs = (
+    <section className="result-inputs" aria-label="Your inputs">
+      <InputTiles inputs={result.inputs} estimated={estimated} />
+      <LifestyleNote inputs={result.inputs} />
+    </section>
+  );
+  const factors = (
+    <section className="card factors" aria-labelledby="shap-heading">
+      <div className="card-head">
+        <h2 id="shap-heading" className="card-title"><span className="title-icon"><Icon name="list" /></span>What moved your risk</h2>
+        <span className="chip">SHAP explanation</span>
+      </div>
+      {result.shap ? (
+        <>
+          <MainPushes shap={result.shap} estimated={estimated} />
+          <ShapLedger shap={result.shap} riskScore={result.risk_score} riskPercent={result.risk_percent} estimated={estimated} />
+          <details className="exact">
+            <summary>Show exact numbers</summary>
+            <ShapTable shap={result.shap} estimated={estimated} />
+          </details>
+        </>
+      ) : (
+        <p role="alert">{result.shap_error ?? "No explanation was saved for this result."}</p>
+      )}
+    </section>
+  );
+  const story = (
+    <section className="card narrative" aria-labelledby="story-heading">
+      <h2 id="story-heading" className="card-title"><span className="title-icon"><Icon name="chat" /></span>In plain words</h2>
+      {result.narrative ? (
+        // LLM replies may use **bold**; only paragraphs and emphasis are shown, never raw HTML.
+        <div className="lead">
+          <Markdown allowedElements={["p", "strong", "em"]} unwrapDisallowed>{result.narrative.text}</Markdown>
+        </div>
+      ) : <p>No narrative was saved for this result.</p>}
+      {/* The ready-made text already ends with it. */}
+      {!result.narrative?.text.includes(result.disclaimer) && <p className="disclaimer"><em>{result.disclaimer}</em></p>}
+    </section>
+  );
+
+  // Desktop: the score beside what it means, the user's numbers, the chart, then the next steps. The page is built in
+  // that order, so the Tab key follows what is on the screen.
+  if (desktop) {
+    return (
+      <div className="result-wide" ref={box}>
+        {risk}
+        {story}
+        {inputs}
+        {factors}
+        <section className="dash-actions" aria-labelledby="explore-heading">
+          <h2 id="explore-heading">Explore your results<span className="dash-tagline"><b>.</b> Choose what to do next.</span></h2>
+          <ActionCards items={EXPLORE} />
+        </section>
+      </div>
+    );
+  }
   return (
     <div className="result">
       <div className="result-col">
-        <section className="card card-dark risk-card" aria-labelledby="risk-heading">
-          <h2 id="risk-heading" className="card-title"><span className="title-icon"><Icon name="heart" /></span>Risk score</h2>
-          <RiskGauge percent={result.risk_percent} category={result.risk_category} />
-          <p className="risk-meaning">
-            How likely the model thinks cardiovascular disease is present now, not a forecast for future years.
-            Low, Moderate and High are this project's groups, not clinical ones.
-          </p>
-          <Limits estimated={estimated} age={result.inputs.age} />
-        </section>
-        <section className="result-inputs" aria-label="Your inputs">
-          <InputTiles inputs={result.inputs} estimated={estimated} />
-          <LifestyleNote inputs={result.inputs} />
-        </section>
+        {risk}
+        {inputs}
         <section aria-labelledby="explore-heading">
           <h2 id="explore-heading" className="visually-hidden">Explore your results</h2>
           <ul className="explore">
             {/* Only the main next step (the simulator) gets the blue arrow. */}
-            {EXPLORE.map(([to, label, about], i) => (
+            {EXPLORE.map(([to, label, , , about], i) => (
               <li key={to}><Link className="btn btn-light" to={to}><span>{label} <small>{about}</small></span>{i === 0 && <span className="go"><Icon name="arrow" /></span>}</Link></li>
             ))}
           </ul>
         </section>
       </div>
-
       <div className="result-col">
-        <section className="card" aria-labelledby="shap-heading">
-          <div className="card-head">
-            <h2 id="shap-heading" className="card-title"><span className="title-icon"><Icon name="list" /></span>What moved your risk</h2>
-            <span className="chip">SHAP explanation</span>
-          </div>
-          {result.shap ? (
-            <>
-              <MainPushes shap={result.shap} estimated={estimated} />
-              <ShapLedger shap={result.shap} riskScore={result.risk_score} riskPercent={result.risk_percent} estimated={estimated} />
-              <details className="exact">
-                <summary>Show exact numbers</summary>
-                <ShapTable shap={result.shap} estimated={estimated} />
-              </details>
-            </>
-          ) : (
-            <p role="alert">{result.shap_error ?? "No explanation was saved for this result."}</p>
-          )}
-        </section>
-
-        <section className="card narrative" aria-labelledby="story-heading">
-          <h2 id="story-heading" className="card-title"><span className="title-icon"><Icon name="chat" /></span>In plain words</h2>
-          {result.narrative ? (
-            // LLM replies may use **bold**; only paragraphs and emphasis are shown, never raw HTML.
-            <div className="lead">
-              <Markdown allowedElements={["p", "strong", "em"]} unwrapDisallowed>{result.narrative.text}</Markdown>
-            </div>
-          ) : <p>No narrative was saved for this result.</p>}
-          {/* The ready-made text already ends with it. */}
-          {!result.narrative?.text.includes(result.disclaimer) && <p className="disclaimer"><em>{result.disclaimer}</em></p>}
-        </section>
-
+        {factors}
+        {story}
       </div>
     </div>
   );

@@ -135,6 +135,14 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - Order: four `StatTile`s, `<RiskTrend tall>` across the page, then the table. Phones and tablets show the table only.
 - The average is rounded down, like every other risk percent (`averagePercent` in `format.js`).
 
+### Assessment Result
+
+- Desktop order: score beside "In plain words", four number tiles, SHAP chart, action cards. `ResultView` builds the page in that order, so the Tab key follows the screen. Phones keep their own order.
+- Desktop styles are under `.result-wide` in `ResultView.css`. The simulator's chart and gauges do not use them.
+- `<RiskGauge detailed>` marks 40 and 70 and shows the score as a white bar on the arc.
+- `<ActionCards>` inside a `.dash-actions` section gives the same large links as the dashboard.
+- An estimated tile stays white. Its icon and the words "Estimated value" are amber.
+
 ## Components
 
 | Need | Use |

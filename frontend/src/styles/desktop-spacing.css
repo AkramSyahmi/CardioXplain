@@ -20,11 +20,6 @@
   .card-head, .card-title, .form-section h2 { margin-bottom: 16px; }
 }
 
-/* 6. Laptops: one explore button per row, so long labels never wrap into the arrow. */
-@media (min-width: 1101px) and (max-width: 1599px) {
-  .explore { grid-template-columns: minmax(0, 1fr); }
-}
-
 /* 7. Lighter supporting text, outlined suggestion buttons. */
 @media (min-width: 1101px) {
   .page-lead { font-weight: 400; }
@@ -74,9 +69,32 @@
   :is(.dash .recent, .history-list) .history-table th { width: 26%; }
   :is(.dash .recent, .history-list) .history-table th:first-child { width: 30%; }
   :is(.dash .recent, .history-list) .history-table th:last-child { width: auto; }
+
+  /* Action cards (<ActionCards>: dashboard and result page). The whole card is the link, so the whole card answers the mouse. */
+  main .dash-actions h2 { margin-bottom: 20px; font-size: 1.75rem; }
+  .dash-tagline { display: inline; color: var(--ink-2); }
+  .dash-tagline b { color: var(--ink); }
+  .dash-actions .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--card-gap); }
+  .dash-actions .action { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; height: 100%; min-height: 216px; padding: var(--card-pad); border: 0; border-radius: var(--r-xl); background: var(--tile); font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.03em; box-shadow: var(--card-shadow); transition: box-shadow var(--glide), transform var(--glide); }
+  .dash-actions .action:hover { transform: scale(1.01); box-shadow: var(--card-shadow-hover); }
+  .dash-actions .action:active { transform: scale(0.985); }
+  .dash-actions .action small { max-width: calc(100% - 52px); margin-top: 8px; text-wrap: balance; font-size: 1rem; line-height: 1.4; letter-spacing: 0; color: var(--ink-2); }
+  .dash-actions .action > span:last-child { width: 100%; }
+  .action-icon { --round: 56px; }
+  .action-icon .icon { width: 26px; height: 26px; }
+  .action-sky .action-icon { background: var(--sky); }
+  .action-sage .action-icon { background: var(--sage); }
+  .action-butter .action-icon { background: var(--butter); }
+  .action-lavender .action-icon { background: var(--lavender); }
+  /* Round arrow in the corner of each card. */
+  .dash-actions .action::before { content: ""; position: absolute; right: var(--card-pad); bottom: var(--card-pad); width: 36px; height: 36px; border-radius: 50%; background: var(--panel-hover); transition: background-color var(--glide); }
+  .dash-actions .action::after { content: ""; position: absolute; right: calc(var(--card-pad) + 15px); bottom: calc(var(--card-pad) + 14px); width: 8px; height: 8px; border: solid var(--ink-2); border-width: 2px 2px 0 0; transform: rotate(45deg); transition: border-color var(--glide); }
+  .dash-actions .action:hover::before { background: var(--blue); }
+  .dash-actions .action:hover::after { border-color: #fff; }
 }
 @media (min-width: 1101px) and (prefers-reduced-motion: reduce) {
   .page > main :is(a, button):active:not(:disabled) { transform: none; }
+  .dash-actions .action:hover, .dash-actions .action:active { transform: none; }
 }
 
 /* 10. Dashboard only: how its cards are arranged.
@@ -173,37 +191,14 @@
   /* Row 3: recent results. */
   .dash:has(.stat-main) > .recent { grid-area: 6 / 1 / 7 / -1; margin-top: var(--card-gap); }
 
-  /* Row 4: quick actions. The whole card is the link, so the whole card answers the mouse. */
+  /* Row 4: quick actions. */
   .dash .dash-actions { margin: 48px 0 0; }
   .dash:has(.stat-main) .dash-actions { grid-area: 7 / 1 / 8 / -1; }
   .dash:not(:has(.stat-main)) .dash-actions { margin-top: 0; }
-  .dash .dash-actions h2 { margin-bottom: 20px; font-size: 1.75rem; }
-  .dash-tagline { display: inline; color: var(--ink-2); }
-  .dash-tagline b { color: var(--ink); }
-  .dash .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--card-gap); }
-  .dash .action { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; height: 100%; min-height: 216px; padding: var(--card-pad); border: 0; border-radius: var(--r-xl); background: var(--tile); font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.03em; box-shadow: var(--card-shadow); transition: box-shadow var(--glide), transform var(--glide); }
-  .dash .action:hover { transform: scale(1.01); box-shadow: var(--card-shadow-hover); }
-  .dash .action:active { transform: scale(0.985); }
-  .dash .action small { max-width: calc(100% - 52px); margin-top: 8px; text-wrap: balance; font-size: 1rem; line-height: 1.4; letter-spacing: 0; color: var(--ink-2); }
-  .dash .action > span:last-child { width: 100%; }
-  .action-icon { --round: 56px; }
-  .action-icon .icon { width: 26px; height: 26px; }
-  .action-sky .action-icon { background: var(--sky); }
-  .action-sage .action-icon { background: var(--sage); }
-  .action-butter .action-icon { background: var(--butter); }
-  .action-lavender .action-icon { background: var(--lavender); }
-  /* Round arrow in the corner of each card. */
-  .dash .action::before { content: ""; position: absolute; right: var(--card-pad); bottom: var(--card-pad); width: 36px; height: 36px; border-radius: 50%; background: var(--panel-hover); transition: background-color var(--glide); }
-  .dash .action::after { content: ""; position: absolute; right: calc(var(--card-pad) + 15px); bottom: calc(var(--card-pad) + 14px); width: 8px; height: 8px; border: solid var(--ink-2); border-width: 2px 2px 0 0; transform: rotate(45deg); transition: border-color var(--glide); }
-  .dash .action:hover::before { background: var(--blue); }
-  .dash .action:hover::after { border-color: #fff; }
 
   /* Loading: one large shape where the navy panel will be. */
   .sk-tiles > .sk-tile:first-child:nth-last-child(3) { grid-column: 1 / -1; min-height: 360px; }
   .sk-tile:first-child:nth-last-child(3) ~ .sk-tile { display: none; }
-}
-@media (min-width: 1101px) and (prefers-reduced-motion: reduce) {
-  .dash .action:hover, .dash .action:active { transform: none; }
 }
 @media (min-width: 1101px) and (max-width: 1439px) {
   /* Laptops: the count and the button share one row, which keeps the navy panel compact. */

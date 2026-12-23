@@ -16,30 +16,7 @@
 .recent > .btn { align-self: flex-start; } /* no assessments yet */
 .recent-summary b { color: var(--ink); }
 
-/* Four columns, so the cards line up with the four-column number row at the top. */
 .dash-actions { margin-top: 8px; }
-.actions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--card-gap); }
-.actions li { display: grid; }
-.action {
-  display: grid;
-  align-content: space-between;
-  gap: 18px;
-  min-height: 160px;
-  padding: 20px;
-  border: 1px solid rgba(16, 19, 23, 0.07);
-  border-radius: var(--r-lg);
-  color: var(--ink);
-  text-decoration: none;
-  font-weight: 700;
-  transition: transform 0.2s var(--ease);
-}
-.action:hover { color: var(--ink); transform: translateY(-2px); }
-.action small { display: block; margin-top: 4px; font-size: var(--text-md); font-weight: 500; line-height: 1.4; color: #3f4752; }
-.action-sky { background: var(--sky); }
-.action-sage { background: var(--sage); }
-.action-butter { background: var(--butter); }
-.action-lavender { background: var(--lavender); }
-.action-icon { background: rgba(255, 255, 255, 0.75); }
 
 @media (max-width: 1100px) {
   .dash:not(:has(.stats)) { margin-top: 16px; } /* loading or error: only the quick actions show */
@@ -49,14 +26,8 @@
   .dash > .recent { order: 3; }
   .dash > .today { order: 4; }
   .dash > .dash-actions { order: 5; }
-  .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
   .recent table { font-size: var(--text-md); }
   .recent th, .recent td { padding: 10px; }
-}
-/* Phones: one action per row, icon beside the text, so four rows stay short. */
-@media (max-width: 560px) {
-  .actions { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .action { grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 14px; min-height: 0; padding: 16px; }
 }

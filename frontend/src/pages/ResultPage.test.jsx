@@ -93,3 +93,17 @@ test("a new result from the form is shown at once and then gets its saved date",
   expect(screen.getByText("41%")).toBeInTheDocument();
   expect(api.mock.calls.filter(([url]) => url === "/api/history/7")).toHaveLength(1);
 });
+
+test("desktop: the score comes first, then its meaning, the numbers, the chart and the next steps", async () => {
+  vi.stubGlobal("matchMedia", (query) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} }));
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history/7": [200, { ...RESULT, estimated_fields: ["ap_hi"], inputs: { ...RESULT.inputs, age: 23 } }] });
+  renderApp("/result/7");
+  await screen.findByRole("img", { name: /^Risk gauge: 41 percent/ });
+  const names = within(screen.getByRole("main")).getAllByRole("region").map((part) => part.getAttribute("aria-label") ?? document.getElementById(part.getAttribute("aria-labelledby")).textContent);
+  expect(names).toEqual(["Risk score", "In plain words", "Your inputs", "What moved your risk", "Explore your results. Choose what to do next."]);
+  expect(screen.getByText("Estimated result.")).toBeInTheDocument();
+  expect(screen.getByText("Less reliable at your age.")).toBeInTheDocument();
+  expect(screen.getByText(RESULT.disclaimer)).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /^What-If Lifestyle Simulator/ })).toHaveAttribute("href", "/simulator");
+  vi.unstubAllGlobals();
+});
