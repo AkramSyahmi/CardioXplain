@@ -88,7 +88,9 @@ Styled after apple.com. The values were measured on apple.com/store on 2026-12-2
 | Cards | white, no edge, 28px corners, 20px apart |
 | Shadow | `2px 4px 12px` black at 8%; 16% on hover |
 | Hover | grows to 1.01 over 0.3s, only on cards that are links; off when the user asks for less motion |
-| Text | `#1d1d1f`, quieter text `#6e6e73` |
+| Text | `#1d1d1f`; quieter text `#515154`, darker than Apple's `#6e6e73` so small text is easy to read |
+| Width | content stops at 1440px and is centred |
+| Padding | 24px inside every white card, 32px from 1440px |
 | Buttons on white | grey pill without an outline |
 
 Order: the score and why (navy panel), the trend beside today's plan, recent results, quick actions. When there is no plan for today, the trend takes the whole row and the plan becomes one line under it.
