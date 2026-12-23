@@ -91,7 +91,9 @@ Numbers in tables and metrics use equal-width digits.
 | Icon or number in a circle | the shared rule in `base.css`; set `--round` to change the size |
 | Risk chip | `.chip` + `categoryClass(category)` |
 | Account status | `.chip .chip-active` |
-| Field error | `<FieldError>` inside `.field`; the field edge turns red by itself |
+| Field error | `<FieldError>` inside `.field`; the field edge turns red by itself. Give the field `aria-invalid` and `aria-describedby="name-error"` (see `LoginPage.jsx`) |
+| Password box | `PasswordField` in `LoginPage.jsx` (show/hide button). Move it to `components/` if another page needs it |
+| Message above the login form | `.login-status` with `.login-info`, `.login-success` or `.login-error`; one at a time |
 | Wide table | wrap it in `.table-scroll` |
 | Page title row | `<PageHeader>` |
 | Loading | `<Skeleton>` |
@@ -128,11 +130,13 @@ Not design-system work. Fix each one with its page.
 | Result, New Assessment | Text says the model uses only Yes/No for lifestyle, but cigarettes per day do change the score (CHANGES.md #29) | High |
 | Result, Simulator | "Average person" and "average risk in the data" describe the training data, where about half the people have CVD, not the public | High |
 | Result, Dashboard | SHAP effects are percentage points but are written as "%" | Medium |
-| All forms | Error text is not linked to its field for screen readers (`aria-invalid`, `aria-describedby`) | Medium |
-| All forms, login | A failed submit shows a yellow (warning) box, not an error style | Medium |
+| Assessment, Simulator, User Management | Error text is not linked to its field for screen readers (`aria-invalid`, `aria-describedby`) | Medium |
+| Assessment, Simulator, User Management | A failed submit shows a yellow (warning) box, not an error style | Medium |
 | Result on phones | The "You" label can cover part of the total beside it | Medium |
 | Result | Exact numbers can show "-0.0%, Lowers risk" while the chart shows "0.0%" | Low |
-| Login | The Create account tab still says "Welcome back" | Low |
+| Login | No "Forgot password": only an administrator can reset a password. It needs backend work | Medium |
+| Login | Registering with a used email says so, which lets someone check if an email has an account | Low |
+| Login | No privacy page, although health inputs are sent to DeepSeek for the written advice | Medium |
 | Tablet | Logo and Sign Out sit together in the middle of the top bar | Low |
 | Dashboard and others | The Back button returns near the top, because the page is still loading when the browser restores the scroll position | Low |
 | Result at 1280px | The percent labels under the SHAP chart sit very close together | Low |

@@ -13,7 +13,7 @@ export function homeFor(user) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(Boolean(getToken()));
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(null); // { kind: "info" | "error", text }
 
   useEffect(() => {
     // Restore a saved login when the page is opened or refreshed.
@@ -22,14 +22,15 @@ export function AuthProvider({ children }) {
         .then((data) => setUser(data.user))
         // api.js already forgets the token on a 401; any other failure (server down) keeps the login
         .catch((err) => {
-          if (err.status !== 401) setNotice(err.message);
+          if (err.status !== 401) setNotice({ kind: "error", text: err.message });
         })
         .finally(() => setLoading(false));
     }
-    // api.js fires this on any 401 (expired, invalid or deactivated login).
+    // api.js fires this on any 401 (login expired, password changed, account deactivated or deleted).
     const onLogout = () => {
       setUser(null);
-      setNotice("Please log in again.");
+      // The server gives one answer for every reason, so do not guess that the session "expired".
+      setNotice({ kind: "info", text: "You have been signed out. Please sign in again to continue." });
     };
     window.addEventListener("auth:logout", onLogout);
     return () => window.removeEventListener("auth:logout", onLogout);
@@ -39,7 +40,7 @@ export function AuthProvider({ children }) {
     const data = await apiRequest("/auth/login", { method: "POST", body: { email, password } });
     setToken(data.token);
     setUser(data.user);
-    setNotice("");
+    setNotice(null);
     return data.user;
   }
 
@@ -50,7 +51,7 @@ export function AuthProvider({ children }) {
   function logout() {
     clearToken();
     setUser(null);
-    setNotice("");
+    setNotice(null);
   }
 
   return (

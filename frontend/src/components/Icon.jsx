@@ -1,5 +1,5 @@
 // Line icons (24x24, stroke = currentColor). Decorative: the text next to them carries the meaning.
-// The health-factor icons (pulse, drop, tube, body, ruler, weight, smoke, wine) are from Lucide (ISC licence).
+// The health-factor icons (pulse, drop, tube, body, ruler, weight, smoke, wine) and the eye are from Lucide (ISC licence).
 const PATHS = {
   home: <path d="M4 11 12 4l8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.5a.5.5 0 0 1-.5-.5Z" />,
   heart: <path d="M12 20.5 4.3 13a4.6 4.6 0 0 1 6.5-6.5L12 7.7l1.2-1.2a4.6 4.6 0 0 1 6.5 6.5Z" />,
@@ -28,6 +28,8 @@ const PATHS = {
   right: <path d="m9.5 6 6 6-6 6" />,
   user: <><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></>,
   chart: <path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" />,
+  eye: <><path d="M2.1 12.3a1 1 0 0 1 0-.7 10.8 10.8 0 0 1 19.8 0 1 1 0 0 1 0 .7 10.8 10.8 0 0 1-19.8 0" /><circle cx="12" cy="12" r="3" /></>,
+  eyeOff: <><path d="M2.1 12.3a1 1 0 0 1 0-.7 10.8 10.8 0 0 1 19.8 0 1 1 0 0 1 0 .7 10.8 10.8 0 0 1-19.8 0" /><circle cx="12" cy="12" r="3" /><path d="m4 4 16 16" /></>,
   logout: <><path d="M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4" /><path d="M14 8l4 4-4 4M18 12H9" /></>,
 };
 

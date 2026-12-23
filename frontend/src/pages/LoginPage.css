@@ -12,19 +12,41 @@
 
 .login-tabs { display: flex; gap: 4px; padding: 5px; margin-bottom: 20px; border-radius: var(--pill); background: var(--panel); }
 .login-tabs button { flex: 1; background: transparent; color: var(--ink-2); }
-.login-tabs button:hover:not(:disabled) { background: var(--tile); color: var(--ink); }
-.login-tabs button[aria-selected="true"] { background: var(--night); color: #fff; }
+.login-tabs button[aria-selected="false"]:hover { background: var(--tile); color: var(--ink); }
+.login-tabs button[aria-selected="true"], .login-tabs button[aria-selected="true"]:hover { background: var(--night); color: #fff; }
 
-.login-status { padding: 12px 16px; border-radius: var(--r-md); background: var(--success-soft); color: var(--success-ink); font-weight: 600; }
+/* The message above the form: blue = information, green = done, red = something failed. */
+.login-status { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 20px; padding: 12px 16px; border-radius: var(--r-md); font-weight: 600; }
+.login-status .icon { flex: none; margin-top: 2px; }
+.login-info { background: var(--info-soft); color: var(--ink); }
+.login-info .icon { color: var(--blue); }
+.login-success { background: var(--success-soft); color: var(--success-ink); }
+.login-error { background: var(--error-soft); color: var(--error-ink); }
+
+/* Show/hide password: a round button inside the right end of the box. */
+.password-box { position: relative; }
+.password-box input { padding-right: 52px; }
+.password-box input::-ms-reveal { display: none; } /* Edge adds its own eye */
+.eye {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: var(--h-compact);
+  min-height: var(--h-compact);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  color: var(--ink-2);
+}
+.eye:hover:not(:disabled) { background: var(--panel); color: var(--ink); }
+.eye:focus-visible { outline-offset: 0; }
 .login-submit { width: 100%; min-height: var(--h-xl); margin-top: 4px; }
-.login-note { margin: 18px 0 0; }
-.login-switch { display: none; }
+.login-note { margin: 18px 0 0; font-size: var(--text-md); line-height: 1.5; }
 .quick-login { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: var(--r-md); }
 .quick-login p { margin: 0 auto 0 0; font-size: 0.85rem; font-weight: 700; color: var(--ink-2); }
 .quick-login button { min-height: 36px; padding: 0 14px; background: var(--panel); color: var(--ink); }
 .quick-login button:hover:not(:disabled) { background: var(--blue-soft); }
-.link-button { min-height: 0; padding: 0; background: none; color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.link-button:hover:not(:disabled) { background: none; color: var(--blue-dark); }
 
 @media (max-width: 820px) {
   .login-tabs button { padding: 0 8px; }
@@ -56,8 +78,7 @@
   .login-more { margin: 14px 0 0; max-width: 380px; color: var(--on-dark); font-size: 1rem; font-weight: 400; line-height: 1.55; text-wrap: balance; }
 
   .login-panel { display: grid; align-content: center; min-width: 0; padding: 48px clamp(32px, 4vw, 64px); }
-  .login-switch { display: block; margin: 20px 0 0; text-align: center; color: var(--ink-2); font-weight: 600; }
-  .login-panel h1 { font-size: clamp(2.4rem, 3.4vw, 3.4rem); }
+  .login-panel h1 { font-size: clamp(2.4rem, 3.4vw, 2.8rem); } /* "Create your account" stays on one line */
 }
 @media (min-width: 1024px) {
   .login { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); } /* 45% / 55% */

@@ -62,6 +62,7 @@ test("create account shows field errors from the API, then success switches to s
   await userEvent.type(screen.getByLabelText("Confirm password"), "weakpass");
   await userEvent.click(screen.getByRole("button", { name: "Create my account" }));
   expect(await screen.findByText(rule)).toBeInTheDocument();
+  expect(screen.getByLabelText("Password")).toHaveAccessibleDescription(rule); // the error replaces the hint
   await userEvent.click(screen.getByRole("button", { name: "Create my account" }));
   expect(await screen.findByText("Registration successful. Please log in.")).toBeInTheDocument();
   expect(screen.queryByLabelText("Confirm password")).not.toBeInTheDocument();
@@ -93,7 +94,9 @@ test("logout event sends user to login", async () => {
   renderApp("/dashboard");
   await screen.findByRole("heading", { name: "Dashboard" });
   window.dispatchEvent(new Event("auth:logout"));
-  expect(await screen.findByText("Please log in again.")).toBeInTheDocument();
+  // The server does not say why (expired, new password, deactivated), so the message must not guess.
+  const message = await screen.findByText("You have been signed out. Please sign in again to continue.");
+  expect(message).toHaveClass("login-info");
 });
 
 test("sign out returns to login and forgets the token", async () => {
@@ -105,27 +108,76 @@ test("sign out returns to login and forgets the token", async () => {
   expect(localStorage.getItem("cardioxplain_token")).toBeNull();
 });
 
-test("wrong password does not also say please log in again", async () => {
+test("wrong password does not also say you have been signed out", async () => {
   mockApi({ "POST /auth/login": [401, { error: "Invalid email or password" }] });
   renderApp("/login");
   await signIn("ali@mail.com", "wrong");
   await screen.findByText("Invalid email or password");
-  expect(screen.queryByText("Please log in again.")).not.toBeInTheDocument();
+  expect(screen.queryByText(/You have been signed out/)).not.toBeInTheDocument();
 });
 
 test("refresh while the backend is down keeps the saved login and says why", async () => {
   setToken("t1");
   globalThis.fetch = vi.fn(() => Promise.resolve({ ok: false, status: 500, json: () => Promise.reject(new SyntaxError()) }));
   renderApp("/dashboard");
-  expect(await screen.findByText("Cannot reach the server. Please check that the backend is running.")).toBeInTheDocument();
+  expect(await screen.findByText("Cannot reach the server. Please check that the backend is running.")).toHaveClass("login-error");
   expect(localStorage.getItem("cardioxplain_token")).toBe("t1");
 });
 
-test("the link under the form switches between sign in and create account", async () => {
+test("the tabs switch between sign in and create account, by mouse and arrow keys", async () => {
   mockApi({});
   renderApp("/login");
-  await userEvent.click(await screen.findByRole("button", { name: "Create an account" }));
-  expect(screen.getByLabelText("Confirm password")).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("button", { name: "Sign in instead" }));
+  await userEvent.click(await screen.findByRole("tab", { name: "Create account" }));
+  expect(screen.getByRole("heading", { name: "Create your account" })).toBeInTheDocument();
+  expect(screen.getByRole("tabpanel", { name: "Create account" })).toBeInTheDocument();
+  expect(screen.getByLabelText("Password")).toHaveAccessibleDescription(/At least 8 characters/);
+  await userEvent.keyboard("{ArrowLeft}");
+  expect(screen.getByRole("tab", { name: "Sign in" })).toHaveFocus();
+  expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
   expect(screen.queryByLabelText("Confirm password")).not.toBeInTheDocument();
+});
+
+test("show password keeps what was typed, does not send the form, and hides again on the other tab", async () => {
+  const api = mockApi({});
+  renderApp("/login");
+  const box = await screen.findByLabelText("Password");
+  expect(box).toHaveAttribute("type", "password");
+  await userEvent.type(box, "Passw0rd!");
+  await userEvent.click(screen.getByRole("button", { name: "Show password" }));
+  expect(screen.getByLabelText("Password")).toHaveAttribute("type", "text");
+  expect(screen.getByLabelText("Password")).toHaveValue("Passw0rd!");
+  expect(api).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("tab", { name: "Create account" }));
+  expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
+  expect(screen.getByRole("button", { name: "Show confirm password" })).toBeInTheDocument();
+});
+
+test("while signing in, the button says so and cannot be pressed twice", async () => {
+  let reply;
+  globalThis.fetch = vi.fn(() => new Promise((resolve) => { reply = resolve; }));
+  renderApp("/login");
+  await signIn();
+  const button = screen.getByRole("button", { name: "Signing in..." });
+  expect(button).toBeDisabled();
+  await userEvent.type(screen.getByLabelText("Password"), "{Enter}");
+  expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  reply({ ok: false, status: 401, json: () => Promise.resolve({ error: "Invalid email or password" }) });
+  expect(await screen.findByRole("button", { name: "Sign in" })).toBeEnabled();
+  expect(screen.getByRole("alert")).toHaveClass("login-error");
+  expect(screen.getByLabelText("Email address")).toHaveValue("ali@mail.com");
+});
+
+test("a field error is linked to its field", async () => {
+  mockApi({ "POST /auth/register": [400, { error: "Please correct the highlighted fields.", fields: { email: "Please enter a valid email address." } }] });
+  renderApp("/login");
+  await userEvent.click(await screen.findByRole("tab", { name: "Create account" }));
+  await userEvent.type(screen.getByLabelText("Full name"), "Ali Ahmad");
+  await userEvent.type(screen.getByLabelText("Email address"), "ali@mail");
+  await userEvent.type(screen.getByLabelText("Password"), "Passw0rd!");
+  await userEvent.type(screen.getByLabelText("Confirm password"), "Passw0rd!");
+  await userEvent.click(screen.getByRole("button", { name: "Create my account" }));
+  expect(await screen.findByText("Please enter a valid email address.")).toBeInTheDocument();
+  expect(screen.getByLabelText("Email address")).toBeInvalid();
+  expect(screen.getByLabelText("Email address")).toHaveAccessibleDescription("Please enter a valid email address.");
+  expect(screen.getByLabelText("Password")).toHaveAccessibleDescription(/At least 8 characters/);
 });
