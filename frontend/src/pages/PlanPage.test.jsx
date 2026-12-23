@@ -212,3 +212,20 @@ test("an existing plan comes first; making a new one is a folded option below it
   expect(newPlan).not.toHaveAttribute("open");
   expect(weekHeading.compareDocumentPosition(newPlan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
+
+test("desktop: rings, counts and cheer follow the ticks, and ticks are still saved", async () => {
+  vi.stubGlobal("matchMedia", (query) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} }));
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, plan(7, [week(1, 16)])] });
+  renderApp("/plan");
+  expect(await screen.findByText("Start with one small task.")).toBeInTheDocument();
+  expect(screen.getByText("0 of 2 done")).toBeInTheDocument(); // morning
+  for (const box of screen.getAllByRole("checkbox")) await userEvent.click(box);
+  expect(screen.getByText("4 of 4 tasks done")).toBeInTheDocument();
+  expect(screen.getByText("Everything is done. Well done!")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Mon 16, All done" })).toHaveAttribute("aria-pressed", "true");
+  expect(await screen.findByText("14")).toBeInTheDocument(); // 4 of 28, in the ring
+  expect(JSON.parse(localStorage.getItem("cardioxplain_plan_7_2026-11-16T09:00:00"))).toHaveLength(4);
+  await userEvent.click(screen.getByRole("button", { name: "Tue 17" }));
+  expect(screen.getByRole("region", { name: "Tue 17 Nov 2026, Day 2: Day 2 focus" })).toBeInTheDocument();
+  vi.unstubAllGlobals();
+});

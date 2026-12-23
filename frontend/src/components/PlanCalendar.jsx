@@ -1,5 +1,6 @@
 // Day-by-day calendar health action plan (UC-1000, CHANGES.md #25). Ticks are kept in this browser.
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { formatDay } from "../format.js";
 
 function todayIso() {
@@ -7,6 +8,8 @@ function todayIso() {
   const pad = (n) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
+import useCounted from "../useCounted.js";
+import useMedia from "../useMedia.js";
 import Icon from "./Icon.jsx";
 import "./PlanCalendar.css";
 
@@ -41,6 +44,31 @@ const taskIds = (day) => BLOCKS.flatMap(([block]) => day.blocks[block].map((_, i
 // Steps with a safety reminder ("stop if you feel dizzy", "ask your doctor") start open, never folded away.
 const SAFETY = /dizz|breathless|chest|unwell|doctor|healthcare/i;
 
+/** Desktop: a circle that fills as tasks are ticked. The words beside it say the same, so it is hidden from screen readers. */
+function Ring({ done, total, children }) {
+  const part = total ? done / total : 0;
+  return (
+    <span className={part === 1 ? "ring is-full" : "ring"} aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <circle className="ring-track" cx="50" cy="50" r="44" />
+        <circle className="ring-fill" cx="50" cy="50" r="44" pathLength="100" style={{ strokeDashoffset: 100 - part * 100, opacity: part ? 1 : 0 }} />
+      </svg>
+      {children}
+    </span>
+  );
+}
+
+function WeekRing({ done, total }) {
+  const percent = useCounted(Math.floor((done / total) * 100)); // rounded down: 100% only when every task is done
+  return <Ring done={done} total={total}><b>{percent}<small>%</small></b></Ring>;
+}
+
+function encouragement(done, total) {
+  if (done === total) return "Everything is done. Well done!";
+  if (done === 0) return "Start with one small task.";
+  return total - done === 1 ? "Just one task left." : `Good progress, ${total - done} tasks left.`;
+}
+
 export default function PlanCalendar({ plan }) {
   const storageKey = ticksKey(plan);
   const [ticks, setTicks] = useState(() => loadTicks(storageKey));
@@ -49,6 +77,8 @@ export default function PlanCalendar({ plan }) {
   const today = todayIso();
   const [saved, setSaved] = useState(true);
   const countDone = (ids) => ids.filter((id) => ticks.has(id)).length;
+  const desktop = useMedia("(min-width: 1101px)");
+  const [from, setFrom] = useState(""); // desktop: the side the next day comes in from
   const [openDay, setOpenDay] = useState(() => (allDays.find((day) => day.date === today) ?? allDays[0])?.day);
 
   function toggle(id) {
@@ -57,6 +87,18 @@ export default function PlanCalendar({ plan }) {
     else next.add(id);
     setTicks(next);
     setSaved(saveTicks(storageKey, next));
+  }
+
+  function show(day, button) {
+    if (day === openDay) return;
+    const top = button.getBoundingClientRect().top;
+    flushSync(() => {
+      setFrom(day > openDay ? "later" : "earlier");
+      setOpenDay(day);
+    });
+    // Opening a day in a later week closes the one above it; the button you clicked stays where it was.
+    const moved = button.getBoundingClientRect().top - top;
+    if (desktop && moved) window.scrollBy({ top: moved, behavior: "instant" });
   }
 
   return (
@@ -69,32 +111,41 @@ export default function PlanCalendar({ plan }) {
       {!saved && <p role="alert">Your browser is blocking storage, so your ticks will be lost when you leave this page.</p>}
       {plan.calendar.weeks.map((week) => {
         const weekIds = week.days.flatMap(taskIds);
-        return (
-        <section key={week.week} className="card plan-week">
+        const place = week.days.findIndex((day) => day.day === openDay);
+        const overview = (
+          <>
           <div className="plan-week-head">
+            {desktop && <WeekRing done={countDone(weekIds)} total={weekIds.length} />}
             <h2>Week {week.week}: {week.theme}</h2>
             <span className="help">Whole week: {countDone(weekIds)} of {weekIds.length} tasks done</span>
           </div>
           <nav className="day-bar" aria-label={`Days in week ${week.week}`}>
+            {desktop && place >= 0 && <span className="day-marker" style={{ "--place": place }} aria-hidden="true" />}
             {week.days.map((day) => {
               const [weekday, date] = formatDay(day.date).split(" ");
               const ids = taskIds(day);
               const states = [day.date === today && "Today", countDone(ids) === ids.length && "All done"].filter(Boolean);
               return (
                 <button key={day.day} type="button" className="day-pill" aria-pressed={openDay === day.day}
-                  aria-label={[`${weekday} ${date}`, ...states].join(", ")} onClick={() => setOpenDay(day.day)}>
-                  {weekday}<b>{date}</b>
+                  aria-label={[`${weekday} ${date}`, ...states].join(", ")} onClick={(event) => show(day.day, event.currentTarget)}>
+                  {weekday}
+                  {desktop ? <Ring done={countDone(ids)} total={ids.length}><b>{date}</b></Ring> : <b>{date}</b>}
                   {/* An empty line keeps every button the same height. */}
                   <small>{states.join(", ") || "\u00a0"}</small>
                 </button>
               );
             })}
           </nav>
+          </>
+        );
+        return (
+        <section key={week.week} className={desktop ? "plan-week" : "card plan-week"}>
+          {desktop ? <div className="card week-card">{overview}</div> : overview}
           {week.days.filter((day) => day.day === openDay).map((day) => {
             const ids = taskIds(day);
             const done = countDone(ids);
             return (
-              <section key={day.day} id={`day-${day.day}`} className="plan-day"
+              <section key={day.day} id={`day-${day.day}`} className="plan-day" data-from={(desktop && from) || undefined}
                 aria-label={`${formatDay(day.date)}, Day ${day.day}: ${day.title}`}>
                 <div className="plan-day-head">
                   <div>
@@ -102,16 +153,20 @@ export default function PlanCalendar({ plan }) {
                     <h3>Day {day.day}: {day.title}</h3>
                   </div>
                   <div className="today-status">
-                    <span className="chip" role="status">{done} of {ids.length} tasks done</span>
+                    <span className={desktop ? "day-count" : "chip"} role="status">{done} of {ids.length} tasks done</span>
+                    {desktop && <span className="day-cheer" key={encouragement(done, ids.length)}>{encouragement(done, ids.length)}</span>}
                     <span className="today-progress" aria-hidden="true">
                       <span style={{ width: `${(done / ids.length) * 100}%` }} />
                     </span>
                   </div>
                 </div>
-                {BLOCKS.map(([block, blockName, icon]) => (
-                  <div key={block} className={`slot time-${block}`}>
+                {BLOCKS.map(([block, blockName, icon]) => {
+                  const left = day.blocks[block].filter((_, i) => !ticks.has(`${day.day}-${block}-${i}`)).length;
+                  return (
+                  <div key={block} className={`slot time-${block}${desktop ? " card" : ""}`}>
                     <span className="slot-icon"><Icon name={icon} /></span>
                     <h4>{blockName}</h4>
+                    {desktop && <p className={left ? "slot-count" : "slot-count is-done"}>{left ? `${day.blocks[block].length - left} of ${day.blocks[block].length} done` : "All done"}</p>}
                     <ul className="tasks">
                       {day.blocks[block].map((task, i) => {
                         const id = `${day.day}-${block}-${i}`;
@@ -140,7 +195,8 @@ export default function PlanCalendar({ plan }) {
                       })}
                     </ul>
                   </div>
-                ))}
+                  );
+                })}
               </section>
             );
           })}

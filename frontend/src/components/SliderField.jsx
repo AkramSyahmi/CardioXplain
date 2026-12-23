@@ -1,35 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { described } from "../format.js";
+import useCounted from "../useCounted.js";
 import FieldError from "./FieldError.jsx";
 import "./SliderField.css";
 
 const signed = (n) => `${n < 0 ? "−" : "+"}${Math.abs(Number(n.toFixed(1)))}`;
-
-/**
- * The number as it is shown: it counts quickly to a value set by the slider or Reset, starting from what is on the
- * screen now. A typed value shows at once. The form always holds the real value, so nothing in between is ever sent.
- */
-function useCounted(value, typed) {
-  const [shown, setShown] = useState(value);
-  const now = useRef(value);
-  useEffect(() => {
-    const from = Number(now.current), to = Number(value);
-    const show = (next) => { now.current = next; setShown(next); };
-    if (typed || value === "" || from === to || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      show(value);
-      return undefined;
-    }
-    let started;
-    let frame = requestAnimationFrame(function step(time) {
-      started ??= time;
-      const t = Math.min((time - started) / 220, 1);
-      show(t === 1 ? value : String(Math.round(to + (from - to) * (1 - t) ** 3)));
-      if (t < 1) frame = requestAnimationFrame(step);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [value, typed]);
-  return typed ? value : shown;
-}
 
 /**
  * A number box and a slider for the same value, with a mark at the original value.
