@@ -132,4 +132,9 @@
 
 @media (max-width: 720px) { :root { --page-pad: 16px; } }
 @media (min-width: 1101px) { :root { --text-xs: 0.85rem; } } /* nothing under 13.5px for users aged 35-54 */
+/* Desktop is flat: cards are held by a 1px edge, not a shadow. The edge is see-through, so it also suits tinted tiles.
+   Only things that float over the page (dialog, pop-up help) keep a shadow, set in their own CSS. */
+@media (min-width: 1101px) {
+  :root { --hairline: 1px solid rgba(15, 23, 42, 0.1); --card-shadow: none; --shadow: none; }
+}
 @media (min-width: 1440px) { :root { --card-gap: 20px; } }

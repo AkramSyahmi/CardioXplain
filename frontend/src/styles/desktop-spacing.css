@@ -30,7 +30,7 @@
 @media (min-width: 1101px) {
   .page-lead { font-weight: 400; }
   .tile-sub, .plan-generated { font-weight: 500; }
-  .suggestions button { box-shadow: none; border: 1px solid var(--line); }
+  .suggestions button { border: 1px solid var(--line); }
   .suggestions button:hover:not(:disabled) { border-color: var(--line-button); }
 }
 
@@ -38,4 +38,10 @@
 @media (min-width: 1101px) and (max-width: 1365px) {
   table.history-table { min-width: 0; }
   .history-table th, .history-table td { padding-left: 10px; padding-right: 10px; }
+}
+
+/* 9. Flat look: lines instead of shadows. Both lines are drawn with box-shadow, so nothing changes size. */
+@media (min-width: 1101px) {
+  .topbar { box-shadow: 1px 0 0 var(--line); }
+  .trend-toggle button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--line-button); }
 }

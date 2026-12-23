@@ -138,7 +138,7 @@ tbody tr:last-child th { border-bottom: 0; }
 ul, ol { padding-left: 20px; }
 
 /* Utility classes shared by components and pages. */
-/* White cards on the light page: a hairline edge and a very soft shadow keep them readable as cards. */
+/* White cards on the light page: a hairline edge keeps them readable as cards (phones also get a very soft shadow). */
 .card, .stat, .tile { border: var(--hairline); box-shadow: var(--card-shadow); }
 .card { background: var(--tile); border-radius: var(--r-xl); padding: var(--card-pad); min-width: 0; }
 .card-dark { background: var(--slate) border-box; border-color: transparent; color: #fff; }
