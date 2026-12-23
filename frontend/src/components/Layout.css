@@ -112,7 +112,8 @@
     background: #fbfbfd;
   }
   .sidebar-head { display: flex; align-items: center; justify-content: center; min-height: 30px; } /* logo in the middle at every width; the arrow is positioned on the edge, so it does not count */
-  .logo { width: 159px; overflow: hidden; transition: width var(--move); } /* = logo image width at 30px tall */
+  .logo { width: 159px; overflow: hidden; cursor: pointer; transition: width var(--move), opacity 0.2s ease-in-out; } /* = logo image width at 30px tall */
+  .topbar .logo:hover { opacity: 0.85; }
   .logo img { height: 30px; max-width: none; transition: height var(--move); }
   .mainnav { flex-direction: column; gap: 20px; background: none; box-shadow: none; padding: 0; border-radius: 0; }
   .nav-group { position: relative; display: flex; flex-direction: column; gap: 2px; }
