@@ -121,15 +121,11 @@ test("refresh while the backend is down keeps the saved login and says why", asy
   expect(localStorage.getItem("cardioxplain_token")).toBe("t1");
 });
 
-test("the eye button shows and hides the password", async () => {
+test("the link under the form switches between sign in and create account", async () => {
   mockApi({});
   renderApp("/login");
-  const password = await screen.findByLabelText("Password");
-  await userEvent.type(password, "Passw0rd!");
-  expect(password).toHaveAttribute("type", "password");
-  await userEvent.click(screen.getByRole("button", { name: "Show password" }));
-  expect(password).toHaveAttribute("type", "text");
-  expect(password).toHaveValue("Passw0rd!");
-  await userEvent.click(screen.getByRole("button", { name: "Hide password" }));
-  expect(password).toHaveAttribute("type", "password");
+  await userEvent.click(await screen.findByRole("button", { name: "Create an account" }));
+  expect(screen.getByLabelText("Confirm password")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Sign in instead" }));
+  expect(screen.queryByLabelText("Confirm password")).not.toBeInTheDocument();
 });
