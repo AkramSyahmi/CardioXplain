@@ -4,7 +4,8 @@ import { useNavigate } from "react-router";
 import { apiRequest } from "../api.js";
 import FieldError from "../components/FieldError.jsx";
 import PageHeader from "../components/PageHeader.jsx";
-import { formatDate } from "../format.js";
+import Icon from "../components/Icon.jsx";
+import { estimatedNames, formatDate } from "../format.js";
 
 const NUMBER_FIELDS = ["age", "height", "weight", "ap_hi", "ap_lo", "cholesterol", "gluc",
   "cigarettes_per_day", "drinks_per_week", "activity_minutes"];
@@ -27,30 +28,40 @@ function bmiOf(form) {
   return height > 0 && weight > 0 ? (weight / (height * height)).toFixed(2) : null;
 }
 
-function NumberField({ name, label, help, form, fields, onChange, disabled = false }) {
+/** Links a box to its error and help text for screen readers. */
+function described(fields, name, ...helpIds) {
+  return { "aria-invalid": Boolean(fields[name]),
+    "aria-describedby": [fields[name] && `${name}-error`, ...helpIds].filter(Boolean).join(" ") || undefined };
+}
+
+/** help: text under this box. helpId: a text shared with the box beside it. */
+function NumberField({ name, label, help, helpId, form, fields, onChange, disabled = false }) {
   return (
     <div className="field">
       <label htmlFor={name}>{label}</label>
       <input id={name} name={name} type="number" inputMode="decimal" disabled={disabled}
-        value={form[name] === "unknown" ? "" : form[name]} onChange={onChange} />
-      {help && <small className="help">{help}</small>}
+        value={form[name] === "unknown" ? "" : form[name]} onChange={onChange}
+        {...described(fields, name, help && `${name}-help`, helpId)} />
+      {help && <small id={`${name}-help`} className="help">{help}</small>}
       <FieldError fields={fields} name={name} />
     </div>
   );
 }
 
 function LevelField({ name, label, form, fields, onChange }) {
+  const unknown = form[name] === "unknown";
   return (
     <div className="field">
       <label htmlFor={name}>{label}</label>
-      <select id={name} name={name} value={form[name]} onChange={onChange}>
+      <select id={name} name={name} value={form[name]} onChange={onChange}
+        {...described(fields, name, unknown && `${name}-help`, "level-help")}>
         <option value="">Choose...</option>
         <option value="1">Normal</option>
         <option value="2">Above normal</option>
         <option value="3">Well above normal</option>
         <option value="unknown">I don't know</option>
       </select>
-      <small className="help">{UNSURE}</small>
+      {unknown && <small id={`${name}-help`} className="help">"Normal" will be used and your result will be marked as estimated.</small>}
       <FieldError fields={fields} name={name} />
     </div>
   );
@@ -96,6 +107,7 @@ export default function AssessmentPage() {
     }
   }
 
+  const estimated = Object.keys(form).filter((name) => form[name] === "unknown");
   const bmi = bmiOf(form);
   const shared = { form, fields, onChange: change };
 
@@ -105,16 +117,15 @@ export default function AssessmentPage() {
         {lastDate && <span className="chip">Last assessment: {formatDate(lastDate)}</span>}
         {lastDate === "" && <span className="chip">Your first assessment</span>}
       </PageHeader>
-      {error && <p role="alert">{error}</p>}
 
       <form className="assessment-form" onSubmit={submit} noValidate>
         <section className="card form-section" aria-labelledby="about-heading">
           <h2 id="about-heading"><span className="step-num" aria-hidden="true">1</span>About you</h2>
           <div className="field-grid">
-            <NumberField name="age" label="Age (years)" help="For adults aged 18 to 100." {...shared} />
+            <NumberField name="age" label="Age (years)" help="Adults aged 18 to 100." {...shared} />
             <div className="field">
               <label htmlFor="gender">Gender</label>
-              <select id="gender" name="gender" value={form.gender} onChange={change}>
+              <select id="gender" name="gender" value={form.gender} onChange={change} {...described(fields, "gender")}>
                 <option value="">Choose...</option>
                 <option value="male">Male</option>
                 <option value="female">Female</option>
@@ -124,24 +135,35 @@ export default function AssessmentPage() {
             <NumberField name="height" label="Height (cm)" {...shared} />
             <NumberField name="weight" label="Weight (kg)" {...shared} />
           </div>
-          {bmi && <p className="bmi-note">Your BMI: {bmi}</p>}
+          {/* Always there, so the cards do not change height while the user types. */}
+          <p className={bmi ? "bmi-note" : "bmi-note bmi-empty"}>
+            {bmi ? `Your BMI: ${bmi}` : "BMI: enter height and weight"}
+          </p>
         </section>
 
         <section className="card form-section" aria-labelledby="health-heading">
           <h2 id="health-heading"><span className="step-num" aria-hidden="true">2</span>Health measurements</h2>
-          <div className="field-grid">
-            <NumberField name="ap_hi" label="Systolic blood pressure (mmHg)" disabled={bpUnknown}
-              help="The two numbers from a blood pressure reading, e.g. 120/80: systolic is the first, diastolic the second."
-              {...shared} />
-            <NumberField name="ap_lo" label="Diastolic blood pressure (mmHg)" disabled={bpUnknown} {...shared} />
-            <div className="field field-wide">
-              <label className="check-chip">
-                <input type="checkbox" checked={bpUnknown} onChange={toggleBpUnknown} /> I don't know my blood pressure
-              </label>
-              <small className="help">A typical value (120/80) will be used and your result will be marked as estimated.</small>
+          <div className="field-group" role="group" aria-label="Blood pressure">
+            <div className="field-grid">
+              <NumberField name="ap_hi" label="Systolic blood pressure (mmHg)" disabled={bpUnknown} helpId="bp-help" {...shared} />
+              <NumberField name="ap_lo" label="Diastolic blood pressure (mmHg)" disabled={bpUnknown} helpId="bp-help" {...shared} />
             </div>
-            <LevelField name="cholesterol" label="Cholesterol level" {...shared} />
-            <LevelField name="gluc" label="Glucose level" {...shared} />
+            <small id="bp-help" className="help">
+              The two numbers in a reading, e.g. 120/80: systolic is the first, diastolic the second.
+            </small>
+            <div className="unknown-row">
+              <label className="check-chip">
+                <input type="checkbox" checked={bpUnknown} onChange={toggleBpUnknown} aria-describedby="bp-unknown-help" /> I don't know my blood pressure
+              </label>
+              <small id="bp-unknown-help" className="help">A typical value (120/80) will be used and your result will be marked as estimated.</small>
+            </div>
+          </div>
+          <div className="field-group" role="group" aria-label="Cholesterol and glucose">
+            <div className="field-grid">
+              <LevelField name="cholesterol" label="Cholesterol level" {...shared} />
+              <LevelField name="gluc" label="Glucose level" {...shared} />
+            </div>
+            <small id="level-help" className="help">{UNSURE}</small>
           </div>
         </section>
 
@@ -158,8 +180,15 @@ export default function AssessmentPage() {
           <p className="help">The risk model uses Yes/No for lifestyle; your amounts are used to personalise your advice.</p>
         </section>
 
-        <div className="submit-row">
-          <button type="submit" disabled={busy}>{busy ? "Analysing... (this can take up to 10 seconds)" : "Predict risk"}</button>
+        <div className="submit-row assess-submit">
+          <div>
+            {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{error}</p>}
+            <p className="help">
+              {estimated.length > 0 && <><b>Estimated inputs:</b> typical values will stand in for {estimatedNames(estimated)}. </>}
+              Your result is an estimate, not a medical diagnosis.
+            </p>
+          </div>
+          <button type="submit" disabled={busy}>{busy ? "Analysing... (this can take up to 10 seconds)" : "Predict Risk"}</button>
         </div>
       </form>
     </>

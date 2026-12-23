@@ -22,7 +22,8 @@ async function fillForm() {
 test("assessment shows BMI from height and weight", async () => {
   mockApi({ "GET /auth/me": [200, { user: USER }] });
   renderApp("/assessment");
-  await userEvent.type(await screen.findByLabelText("Height (cm)"), "170");
+  expect(await screen.findByText("BMI: enter height and weight")).toBeInTheDocument();
+  await userEvent.type(screen.getByLabelText("Height (cm)"), "170");
   await userEvent.type(screen.getByLabelText("Weight (kg)"), "80");
   expect(screen.getByText("Your BMI: 27.68")).toBeInTheDocument();
 });
@@ -30,7 +31,8 @@ test("assessment shows BMI from height and weight", async () => {
 test("assessment shows help text for unsure users", async () => {
   mockApi({ "GET /auth/me": [200, { user: USER }] });
   renderApp("/assessment");
-  expect((await screen.findAllByText("If you are unsure, choose \"I don't know\" and ask for a check at a clinic.")).length).toBe(2);
+  expect(await screen.findByText(/^If you are unsure, choose "I don't know"/)).toBeInTheDocument();
+  expect(screen.getByLabelText("Glucose level")).toHaveAccessibleDescription(/^If you are unsure/); // one text for both boxes
   expect(screen.getByText(/systolic is the first, diastolic the second/)).toBeInTheDocument();
 });
 
@@ -39,7 +41,7 @@ test("assessment sends the form and goes to the result page", async () => {
   renderApp("/assessment");
   await screen.findByLabelText("Age (years)");
   await fillForm();
-  await userEvent.click(screen.getByRole("button", { name: "Predict risk" }));
+  await userEvent.click(screen.getByRole("button", { name: "Predict Risk" }));
   expect(await screen.findByRole("heading", { name: "Assessment Result" })).toBeInTheDocument();
   const body = JSON.parse(api.mock.calls.find(([url]) => url === "/api/predict")[1].body);
   expect(body).toEqual({ age: 50, gender: "male", height: 170, weight: 80, ap_hi: 140, ap_lo: 90,
@@ -55,9 +57,12 @@ test("assessment shows field errors from the API", async () => {
   renderApp("/assessment");
   await screen.findByLabelText("Age (years)");
   await fillForm();
-  await userEvent.click(screen.getByRole("button", { name: "Predict risk" }));
+  await userEvent.click(screen.getByRole("button", { name: "Predict Risk" }));
   expect(await screen.findByText("Please correct the highlighted fields.")).toBeInTheDocument();
-  expect(screen.getByText("Systolic blood pressure must be between 60 and 300 mmHg.")).toBeInTheDocument();
+  expect(screen.getByLabelText("Systolic blood pressure (mmHg)")).toBeInvalid();
+  expect(screen.getByLabelText("Systolic blood pressure (mmHg)"))
+    .toHaveAccessibleDescription(/^Systolic blood pressure must be between 60 and 300 mmHg/);
+  expect(screen.getByLabelText("Age (years)")).toBeValid();
 });
 
 test("assessment button disabled while waiting", async () => {
@@ -67,7 +72,7 @@ test("assessment button disabled while waiting", async () => {
   renderApp("/assessment");
   await screen.findByLabelText("Age (years)");
   await fillForm();
-  await userEvent.click(screen.getByRole("button", { name: "Predict risk" }));
+  await userEvent.click(screen.getByRole("button", { name: "Predict Risk" }));
   const button = screen.getByRole("button", { name: /Analysing/ });
   expect(button).toBeDisabled();
   await userEvent.click(button);
@@ -82,8 +87,11 @@ test("unknown blood pressure and cholesterol are sent as unknown", async () => {
   await userEvent.click(screen.getByLabelText("I don't know my blood pressure"));
   expect(screen.getByLabelText("Systolic blood pressure (mmHg)")).toBeDisabled();
   expect(screen.getByLabelText("Diastolic blood pressure (mmHg)")).toBeDisabled();
+  expect(screen.queryByText(/"Normal" will be used/)).not.toBeInTheDocument();
   await userEvent.selectOptions(screen.getByLabelText("Cholesterol level"), "unknown");
-  await userEvent.click(screen.getByRole("button", { name: "Predict risk" }));
+  expect(screen.getByText(/"Normal" will be used/)).toBeInTheDocument();
+  expect(screen.getByText("Estimated inputs:").parentElement).toHaveTextContent("stand in for blood pressure and cholesterol.");
+  await userEvent.click(screen.getByRole("button", { name: "Predict Risk" }));
   await screen.findByRole("heading", { name: "Assessment Result" });
   const body = JSON.parse(api.mock.calls.find(([url]) => url === "/api/predict")[1].body);
   expect(body).toMatchObject({ ap_hi: "unknown", ap_lo: "unknown", cholesterol: "unknown", gluc: 1, age: 50 });

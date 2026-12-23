@@ -76,6 +76,13 @@ export function pointsVersus(difference, base) {
   return `${size} pt${size === 1 ? "" : "s"} ${difference > 0 ? "above" : "below"} ${base}`;
 }
 
+/** "blood pressure, cholesterol and glucose": the measurements the user did not know. */
+export function estimatedNames(fields) {
+  const names = [["ap_", "blood pressure"], ["cholesterol", "cholesterol"], ["gluc", "glucose"]]
+    .filter(([start]) => fields.some((field) => field.startsWith(start))).map(([, name]) => name);
+  return names.join(", ").replace(/, ([^,]*)$/, " and $1");
+}
+
 /** BMI group in plain words (WHO adult cut-offs: 18.5, 25, 30). */
 export function bmiRange(bmi) {
   if (bmi < 18.5) return "underweight";

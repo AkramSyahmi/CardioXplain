@@ -69,6 +69,25 @@
 @media (max-width: 1100px) {
   .assessment-form { grid-template-columns: minmax(0, 1fr); }
 }
+/* Desktop: the measurements need more room than age, height and weight. Both cards keep the same height. */
+@media (min-width: 1101px) {
+  .assessment-form { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .assessment-form .field { margin-bottom: 0; } /* the gaps below replace it, so every card ends 24px after its last line */
+  .assessment-form .field-grid { row-gap: 20px; }
+  .assessment-form .bmi-note { margin-top: 20px; }
+  .assessment-form .form-section > .help { margin: 16px 0 0; }
+}
+.field-group + .field-group { margin-top: 24px; }
+.field-group > .help { display: block; margin-top: 8px; }
+.unknown-row { display: flex; align-items: center; gap: 8px 14px; margin-top: 14px; }
+.unknown-row .check-chip { flex: none; }
+.bmi-note.bmi-empty { background: var(--panel); color: var(--ink-2); font-weight: 500; font-size: var(--text-md); }
+.assess-submit { justify-content: space-between; }
+.assess-submit > div { flex: 1 1 320px; }
+.assess-submit .help { margin: 0; }
+.assess-submit b { color: var(--ink); }
+.form-error[role="alert"] { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0 0 8px; background: var(--error-soft); color: var(--error-ink); font-weight: 600; }
+.form-error .icon { flex: none; }
 .form-section { margin-bottom: var(--card-gap); }
 .form-section h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .step-num {
@@ -85,4 +104,5 @@
 @media (max-width: 720px) {
   .field-grid { grid-template-columns: minmax(0, 1fr); }
   .submit-row button { width: 100%; }
+  .unknown-row { flex-direction: column; align-items: flex-start; }
 }

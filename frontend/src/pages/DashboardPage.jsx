@@ -11,7 +11,7 @@ import RiskDrivers from "../components/RiskDrivers.jsx";
 import RiskTrend from "../components/RiskTrend.jsx";
 import StatTile from "../components/StatTile.jsx";
 import TodayPlan from "../components/TodayPlan.jsx";
-import { formatDate, pointsVersus, timeBetween } from "../format.js";
+import { estimatedNames, formatDate, pointsVersus, timeBetween } from "../format.js";
 import "./DashboardPage.css";
 import Skeleton from "../components/Skeleton.jsx";
 
@@ -32,13 +32,6 @@ function RecentSummary({ percents }) {
       <span>All results: average <b>{average}%</b>, lowest <b>{Math.min(...percents)}%</b>, highest <b>{Math.max(...percents)}%</b></span>
     </p>
   );
-}
-
-/** "blood pressure, cholesterol and glucose": the measurements the user did not know (saved with the result). */
-function estimatedNames(fields) {
-  const names = [["ap_", "blood pressure"], ["cholesterol", "cholesterol"], ["gluc", "glucose"]]
-    .filter(([start]) => fields.some((field) => field.startsWith(start))).map(([, name]) => name);
-  return names.join(", ").replace(/, ([^,]*)$/, " and $1");
 }
 
 /** The one number people come for, so it is the only dark tile: score, category in words, and where it sits on the scale. */
