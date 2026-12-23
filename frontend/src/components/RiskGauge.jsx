@@ -26,16 +26,26 @@ function tickColour(t) {
 /** detailed: the desktop result page. Marks where Moderate and High start and shows the score as a white bar on the arc. */
 export default function RiskGauge({ percent, category, size = "large", detailed = false }) {
   const value = percent / 100;
-  const cx = 200, cy = 210, inner = 150, outer = 190;
+  const cx = 200, cy = detailed ? 226 : 210, inner = 150, outer = 190;
   const at = (radius, t) => [cx + radius * Math.cos(Math.PI * (1 - t)), cy - radius * Math.sin(Math.PI * (1 - t))];
   const ticks = Array.from({ length: TICKS }, (_, i) => {
     const t = i / (TICKS - 1);
     const angle = Math.PI * (1 - t);
-    const long = detailed ? i === 20 || i === 35 : i % 10 === 0; // detailed: 40% and 70%
-    const r1 = long ? inner - 10 : inner;
     const on = t <= value + 1e-9;
+    if (detailed) {
+      const [[x1, y1], [x2, y2]] = [at(inner, t), at(i === 20 || i === 35 ? outer + 8 : outer, t)]; // longer at 40% and 70%
+      const line = { x1, y1, x2, y2 };
+      return (
+        <g key={i} className="gauge-tick">
+          <line className="gauge-track" {...line} />
+          {on && <line className="gauge-lit" style={{ "--t": t }} stroke={tickColour(t)} {...line} />}
+        </g>
+      );
+    }
+    const long = i % 10 === 0;
+    const r1 = long ? inner - 10 : inner;
     return (
-      <line key={i} className="gauge-tick" style={{ "--t": t }} data-on={on} x1={cx + r1 * Math.cos(angle)} y1={cy - r1 * Math.sin(angle)}
+      <line key={i} className="gauge-tick" data-on={on} x1={cx + r1 * Math.cos(angle)} y1={cy - r1 * Math.sin(angle)}
         x2={cx + outer * Math.cos(angle)} y2={cy - outer * Math.sin(angle)} stroke={tickColour(t)}
         strokeWidth={long ? 6 : 5} strokeLinecap="round" opacity={on ? 1 : 0.18} />
     );
@@ -48,14 +58,14 @@ export default function RiskGauge({ percent, category, size = "large", detailed 
   return (
     <figure className={`gauge gauge-${size}${detailed ? " gauge-detailed" : ""}`}>
       <div className="gauge-dial">
-        <svg viewBox={detailed ? "0 0 400 244" : "0 0 400 230"} role="img" aria-label={`Risk gauge: ${percent} percent, ${category} risk`}>
+        <svg style={detailed ? { "--score": place } : undefined} viewBox={detailed ? "0 0 400 260" : "0 0 400 230"} role="img" aria-label={`Risk gauge: ${percent} percent, ${category} risk`}>
           {ticks}
           {detailed && [0, 40, 70, 100].map((mark) => {
-            const [x, y] = mark % 100 ? at(inner - 26, mark / 100) : [at((inner + outer) / 2, mark / 100)[0], cy + 26];
+            const [x, y] = mark % 100 ? at(outer + 23, mark / 100) : [at((inner + outer) / 2, mark / 100)[0], cy + 26];
             return <text key={mark} className="gauge-mark" x={x} y={y + (mark % 100 ? 5 : 0)} textAnchor="middle">{mark}</text>;
           })}
           {detailed ? (
-            <g className="gauge-needle" style={{ "--turn": `${place * -180}deg` }}>
+            <g className="gauge-needle">
               <line className="gauge-needle-gap" x1={markX1} y1={markY1} x2={markX2} y2={markY2} />
               <line className="gauge-needle-bar" x1={markX1} y1={markY1} x2={markX2} y2={markY2} />
             </g>

@@ -41,11 +41,12 @@ export default function ShapLedger({ shap, riskScore, riskPercent = percent(risk
   const { baseline, rows, scale } = ledgerRows(shap, riskScore);
   const pos = (x) => ((x - scale.lo) / (scale.hi - scale.lo)) * 100;
   const axis = axisTicks(scale);
+  const grid = { "--grid-from": `${pos(axis[0])}%`, "--grid-step": `${pos(axis[1]) - pos(axis[0])}%` };
   const start = <span className="ledger-avg" style={{ left: `${pos(baseline)}%` }} />;
   const smokingAdjusted = shap.some((item) => item.adjusted);
 
   return (
-    <div className="ledger">
+    <div className="ledger" style={grid}>
       <p className="ledger-intro">
         The chart starts at the model baseline ({percent(baseline)}%), the average estimate for a sample of its training
         data, not the public. Each factor then moves it up or down in percentage points (pts), to {simulated ? "the simulated" : "your"} {riskPercent}%.

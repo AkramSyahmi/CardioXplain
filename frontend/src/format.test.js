@@ -1,4 +1,4 @@
-import { bmiRange, logAction, logDescription, pointsVersus, timeBetween } from "./format.js";
+import { bmiRange, groupNarrative, logAction, logDescription, pointsVersus, timeBetween } from "./format.js";
 
 test("activity log codes read as plain words", () => {
   expect(logAction("DEACTIVATE_USER")).toBe("User deactivated");
@@ -23,4 +23,19 @@ test("points against another result and BMI ranges", () => {
     .toEqual(["5 pts below highest", "1 pt below highest", "Same as highest", "28 pts above highest"]);
   expect([18.4, 18.5, 24.99, 25, 30].map(bmiRange))
     .toEqual(["underweight", "healthy range", "healthy range", "overweight", "obese"]);
+});
+
+test("the written explanation is grouped without changing a word", () => {
+  const text = "Your result is **high**, about 86%. Systolic blood pressure (145) added 26.4 points. Cholesterol played a part. "
+    + "Your lifestyle may add to it. This is general education, not a diagnosis. Please see a healthcare professional.";
+  const groups = groupNarrative(text);
+  expect(groups.opening).toBe("Your result is **high**, about 86%.");
+  expect(groups.factors).toHaveLength(2);
+  expect(groups.advice).toBe("This is general education, not a diagnosis. Please see a healthcare professional.");
+  expect([groups.opening, ...groups.factors, groups.advice].join(" ")).toBe(text);
+  // Shown as it is: too short, no advice at the end, a list, or bold text running over two groups.
+  expect(groupNarrative("One sentence.")).toBeNull();
+  expect(groupNarrative("Risk is low. Age matters. Weight matters.")).toBeNull();
+  expect(groupNarrative("Risk is low.\n- Age matters.\n\nSee a doctor.")).toBeNull();
+  expect(groupNarrative("Risk **is low. Age** matters. See a doctor.")).toBeNull();
 });

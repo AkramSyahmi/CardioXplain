@@ -84,6 +84,11 @@
   /* In plain words: the largest text on the page after the score */
   .result-wide .narrative { display: flex; flex-direction: column; }
   .result-wide .narrative .lead { max-width: 60ch; font-size: 1.25rem; font-weight: 500; line-height: 1.6; letter-spacing: -0.01em; text-wrap: pretty; }
+  .result-wide .story { max-width: 62ch; margin-bottom: 24px; font-size: 1.1rem; font-weight: 500; line-height: 1.55; text-wrap: pretty; }
+  .result-wide .story p { margin: 0; }
+  .result-wide .story p + p { margin-top: 10px; }
+  .result-wide .story-opening { font-size: 1.4rem; font-weight: 600; line-height: 1.35; letter-spacing: -0.02em; }
+  .result-wide .story h3 { margin: 22px 0 4px; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; }
   .result-wide .disclaimer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); font-weight: 500; }
   .result-wide .disclaimer em { font-style: normal; }
 
@@ -94,25 +99,32 @@
   .result-wide .tile-icon { background: var(--blue-soft); color: var(--blue); }
   .result-wide .tile .big-num { font-size: 2.6rem; }
   .result-wide .tile .unit { margin-left: 5px; font-size: 1rem; letter-spacing: 0; color: var(--ink-2); }
-  .result-wide .meter { height: 8px; }
-  .result-wide .meter span.on { background: var(--blue); }
+  .result-wide .meter { height: 8px; border-radius: 4px; background: var(--line); }
+  .result-wide .meter span { display: none; }
+  .result-wide .meter::before { content: ""; width: calc(var(--done) * 100%); border-radius: 4px; background: var(--blue); animation: meter-fill 0.9s 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
   .result-wide .tile-sub { margin-top: auto; font-size: var(--text-md); }
   .result-wide .tile-estimated .tile-icon { background: var(--estimated-soft); color: var(--estimated-ink); }
   .result-wide .tile-estimated .tile-sub { color: var(--estimated-ink); font-weight: 700; }
   .result-wide .lifestyle { margin: 4px 0 0; font-weight: 500; }
   .result-wide .lifestyle small { color: var(--ink-2); font-size: var(--text-md); }
 
-  /* Chart: thin tracks, one solid colour each way, one dashed baseline through all rows */
+  /* Chart: hairline tracks, one solid colour each way, faint lines at the axis numbers, one dashed baseline */
   .result-wide .main-pushes { grid-template-columns: auto auto 1fr; gap: 4px 40px; margin-bottom: 20px; padding: 0; background: none; font-size: 1.05rem; }
   .result-wide .ledger { --cols: 28px minmax(200px, 260px) minmax(0, 1fr) 92px; }
   .result-wide .ledger-intro { max-width: 90ch; margin-bottom: 24px; font-weight: 500; }
   .result-wide .ledger-row { column-gap: 16px; }
   .result-wide .ledger-icon { --round: 28px; background: none; color: var(--ink-2); }
   .result-wide .ledger-name small { margin-top: 2px; font-size: var(--text-sm); color: var(--ink-2); }
-  .result-wide .ledger-bar { height: 44px; border-radius: 0; background: linear-gradient(var(--panel), var(--panel)) center / 100% 12px no-repeat; }
-  .result-wide .ledger-seg { top: 16px; bottom: 16px; border-radius: 4px; transform-origin: left; }
+  .result-wide .ledger-bar { height: 44px; border-radius: 0; background: linear-gradient(var(--panel), var(--panel)) center / 100% 4px no-repeat; }
+  .result-wide .ledger-bar::before {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+    background: repeating-linear-gradient(90deg, var(--line) var(--grid-from), var(--line) calc(var(--grid-from) + 1px), transparent calc(var(--grid-from) + 1px), transparent calc(var(--grid-from) + var(--grid-step)));
+  }
+  .result-wide .ledger-seg { top: 16px; bottom: 16px; border-radius: 6px; }
   .result-wide .ledger-seg.up { background: var(--xai-up); }
-  .result-wide .ledger-seg.down { background: var(--xai-down); transform-origin: right; }
+  .result-wide .ledger-seg.down { background: var(--xai-down); }
   .result-wide .ledger-link { top: 28px; height: 42px; border-color: var(--xai-baseline); }
   .result-wide .ledger-avg { top: -5px; bottom: -5px; border-left-width: 1px; }
   .result-wide .ledger-effect { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
@@ -125,3 +137,4 @@
   .result-wide .ledger-note { max-width: 90ch; }
   .result-wide .dash-actions { margin-top: 28px; }
 }
+@keyframes meter-fill { from { width: 0; } }

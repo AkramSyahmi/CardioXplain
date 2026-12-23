@@ -32,13 +32,15 @@
 .gauge-detailed .gauge-read .unit { font-size: 0.4em; color: var(--on-dark-2); opacity: 1; }
 .gauge-detailed .chip { padding: 8px 18px; font-size: 1.1rem; }
 .gauge-detailed .gauge-scale { font-size: var(--text-md); font-weight: 500; }
-.gauge-mark { fill: var(--on-dark-2); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.gauge-needle line { stroke-linecap: round; }
-.gauge-needle-gap { stroke: var(--slate-mid); stroke-width: 15; }
-.gauge-needle-bar { stroke: #fff; stroke-width: 7; }
-/* The marker travels from 0 to the score, and each tick lights up as it passes. */
-.gauge-needle { transform-origin: 200px 210px; animation: gauge-sweep 1s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
-.gauge-detailed .gauge-tick[data-on="true"] { animation: gauge-light 0.3s calc(var(--t) * 0.8s) ease-out backwards; }
-@keyframes gauge-sweep { from { transform: rotate(var(--turn)); } }
-@keyframes gauge-light { from { opacity: 0.18; } }
-@keyframes gauge-fade { from { opacity: 0; } }
+.gauge-mark { fill: var(--on-dark-2); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gauge-detailed line { stroke-width: 6; stroke-linecap: round; }
+.gauge-track { stroke: rgba(255, 255, 255, 0.22); }
+/* One number, --sweep, runs from 0 to the score. It turns the marker and lights each tick as the marker passes. */
+@property --sweep { syntax: "<number>"; inherits: true; initial-value: 0; }
+.gauge-detailed svg { --sweep: var(--score); animation: gauge-sweep 1.2s 0.1s cubic-bezier(0.4, 0, 0.1, 1) backwards; }
+.gauge-lit { opacity: clamp(0, (var(--sweep) - var(--t)) * 40 + 1, 1); }
+.gauge-needle { transform-origin: 200px 226px; transform: rotate(calc((var(--sweep) - var(--score)) * 180deg)); }
+.gauge-detailed .gauge-needle-gap { stroke: var(--slate-mid); stroke-width: 16; }
+.gauge-detailed .gauge-needle-bar { stroke: #fff; stroke-width: 7; }
+@keyframes gauge-sweep { from { --sweep: 0; } }
+@keyframes gauge-fade { from { opacity: 0; transform: scale(0.96); } }

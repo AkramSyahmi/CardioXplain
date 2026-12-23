@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import Markdown from "react-markdown";
 import { Link } from "react-router";
-import { effectText, effectWord, valueWithUnit } from "../format.js";
+import { effectText, effectWord, groupNarrative, valueWithUnit } from "../format.js";
 import useMedia from "../useMedia.js";
 import ActionCards from "./ActionCards.jsx";
 import Icon from "./Icon.jsx";
@@ -121,7 +121,7 @@ function InputTiles({ inputs, estimated }) {
         {minutes != null ? (
           <>
             <p className="big-num">{minutes}<span className="unit">min a week</span></p>
-            <span className="meter" aria-hidden="true">
+            <span className="meter" style={{ "--done": Math.min(minutes / 150, 1) }} aria-hidden="true">
               {Array.from({ length: 15 }, (_, i) => <span key={i} className={i < Math.floor(minutes / 10) ? "on" : ""} />)}
             </span>
             <p className="tile-sub">WHO guideline: 150</p>
@@ -155,7 +155,27 @@ const EXPLORE = [
   ["/history", "View All History", "list", "sky", "Every assessment you have done"],
 ];
 
-/** Desktop: each bar of the chart grows from its starting point when it first scrolls into view. */
+/** LLM replies may use **bold**; only paragraphs and emphasis are shown, never raw HTML. */
+function Prose({ children }) {
+  return <Markdown allowedElements={["p", "strong", "em"]} unwrapDisallowed>{children}</Markdown>;
+}
+
+/** The saved explanation. Desktop groups its sentences under short headings; the words and their order never change. */
+function Narrative({ text, desktop }) {
+  const groups = desktop ? groupNarrative(text) : null;
+  if (!groups) return <div className="lead"><Prose>{text}</Prose></div>;
+  return (
+    <div className="story">
+      <div className="story-opening"><Prose>{groups.opening}</Prose></div>
+      <h3>What affected it</h3>
+      <Prose>{groups.factors.join("\n\n")}</Prose>
+      <h3>What to do next</h3>
+      <Prose>{groups.advice}</Prose>
+    </div>
+  );
+}
+
+/** Desktop: when a row of the chart first scrolls into view, its bar grows from its starting point, then its link line shows. */
 function useGrowingBars(box, desktop) {
   useEffect(() => {
     if (!desktop || typeof IntersectionObserver === "undefined") return undefined;
@@ -163,11 +183,16 @@ function useGrowingBars(box, desktop) {
     const observer = new IntersectionObserver((entries) => {
       entries.filter((entry) => entry.isIntersecting).forEach(({ target }, i) => {
         observer.unobserve(target);
-        target.querySelector(".ledger-seg").animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
-          { duration: 600, delay: i * 60, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "backwards" });
+        const delay = i * 70;
+        const bar = target.querySelector(".ledger-seg");
+        // Clipped, not scaled, so the round ends keep their shape.
+        bar?.animate([{ clipPath: bar.classList.contains("down") ? "inset(0 0 0 100% round 6px)" : "inset(0 100% 0 0 round 6px)" },
+          { clipPath: "inset(0 0 0 0 round 6px)" }], { duration: 700, delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" });
+        target.querySelector(".ledger-link, .ledger-you").animate([{ opacity: 0 }, { opacity: 1 }],
+          { duration: 300, delay: delay + 250, easing: "ease-out", fill: "backwards" });
       });
     });
-    box.current.querySelectorAll(".ledger-row:not(.ledger-total) .ledger-bar").forEach((bar) => observer.observe(bar));
+    box.current.querySelectorAll(".ledger-bar").forEach((bar) => observer.observe(bar));
     return () => observer.disconnect();
   }, [box, desktop]);
 }
@@ -219,10 +244,7 @@ export default function ResultView({ result }) {
     <section className="card narrative" aria-labelledby="story-heading">
       <h2 id="story-heading" className="card-title"><span className="title-icon"><Icon name="chat" /></span>In plain words</h2>
       {result.narrative ? (
-        // LLM replies may use **bold**; only paragraphs and emphasis are shown, never raw HTML.
-        <div className="lead">
-          <Markdown allowedElements={["p", "strong", "em"]} unwrapDisallowed>{result.narrative.text}</Markdown>
-        </div>
+        <Narrative text={result.narrative.text} desktop={desktop} />
       ) : <p>No narrative was saved for this result.</p>}
       {/* The ready-made text already ends with it. */}
       {!result.narrative?.text.includes(result.disclaimer) && <p className="disclaimer"><em>{result.disclaimer}</em></p>}

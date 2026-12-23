@@ -120,3 +120,25 @@ export function bmiRange(bmi) {
   if (bmi < 25) return "healthy range";
   return bmi < 30 ? "overweight" : "obese";
 }
+
+const ADVICE = /professional|doctor|clinic|diagnos|educational? |get(ting)? .*(measured|checked)/i;
+
+/**
+ * Splits the written explanation into its opening, its factors and its closing advice, in the same order and with
+ * every word kept. Returns null when the text is too short or has a layout of its own; then it is shown as it is.
+ */
+export function groupNarrative(text) {
+  if (/^\s*([-*#>]|\d+\.)\s/m.test(text)) return null;
+  const sentences = text.trim().split(/(?<=[.!?][*"')]*)\s+(?=[*"'(]*[A-Z])/);
+  let end = sentences.length;
+  while (end > 1 && ADVICE.test(sentences[end - 1])) end -= 1;
+  const [opening, ...factors] = sentences.slice(0, end);
+  const advice = sentences.slice(end);
+  if (!factors.length || !advice.length) return null;
+  const paragraphs = [];
+  for (let i = 0; i < factors.length; i += 2) paragraphs.push(factors.slice(i, i + 2).join(" "));
+  const groups = { opening, factors: paragraphs, advice: advice.join(" ") };
+  // A bold phrase cut in two would show its stars.
+  const cut = [opening, ...paragraphs, groups.advice].some((part) => (part.match(/\*/g) ?? []).length % 2 || part.split("**").length % 2 === 0);
+  return cut ? null : groups;
+}
