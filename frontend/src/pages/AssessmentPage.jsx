@@ -6,6 +6,8 @@ import FieldError from "../components/FieldError.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import Icon from "../components/Icon.jsx";
 import { described, estimatedNames, formatDate } from "../format.js";
+import useMedia from "../useMedia.js";
+import "./AssessmentPage.css";
 
 const NUMBER_FIELDS = ["age", "height", "weight", "ap_hi", "ap_lo", "cholesterol", "gluc",
   "cigarettes_per_day", "drinks_per_week", "activity_minutes"];
@@ -29,10 +31,10 @@ function bmiOf(form) {
 }
 
 /** help: text under this box. helpId: a text shared with the box beside it. */
-function NumberField({ name, label, help, helpId, form, fields, onChange, disabled = false }) {
+function NumberField({ name, label, unit, help, helpId, form, fields, onChange, disabled = false }) {
   return (
     <div className="field">
-      <label htmlFor={name}>{label}</label>
+      <label htmlFor={name}>{label}{unit && <span className="label-unit"> ({unit})</span>}</label>
       <input id={name} name={name} type="number" inputMode="decimal" disabled={disabled}
         value={form[name] === "unknown" ? "" : form[name]} onChange={onChange}
         {...described(fields, name, help && `${name}-help`, helpId)} />
@@ -73,9 +75,28 @@ export default function AssessmentPage() {
   const [error, setError] = useState("");
   const [fields, setFields] = useState({});
   const [busy, setBusy] = useState(false);
+  const desktop = useMedia("(min-width: 1101px)");
+
+  // Desktop: a message goes away once its field is edited. The API checks everything again on submit.
+  function clearErrors(...names) {
+    if (!desktop || !names.some((name) => fields[name])) return;
+    const left = Object.fromEntries(Object.entries(fields).filter(([name]) => !names.includes(name)));
+    setFields(left);
+    if (Object.keys(left).length === 0) setError("");
+  }
+
+  // Desktop: go to the first field with a problem, because it can be above the visible part of the page.
+  function showFirstError(wrong) {
+    const field = document.getElementById(Object.keys(EMPTY).find((name) => wrong[name]));
+    if (!desktop || !field) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    field.focus({ preventScroll: true });
+    field.scrollIntoView?.({ block: "center", behavior: calm ? "auto" : "smooth" });
+  }
 
   function change(event) {
     setForm({ ...form, [event.target.name]: event.target.value });
+    clearErrors(event.target.name);
   }
 
   // "I don't know" (CHANGES.md #23): the backend uses typical values and marks the result as estimated.
@@ -83,6 +104,7 @@ export default function AssessmentPage() {
   function toggleBpUnknown(event) {
     const value = event.target.checked ? "unknown" : "";
     setForm({ ...form, ap_hi: value, ap_lo: value });
+    clearErrors("ap_hi", "ap_lo");
   }
 
   async function submit(event) {
@@ -98,6 +120,7 @@ export default function AssessmentPage() {
       setError(err.message);
       setFields(err.fields || {});
       setBusy(false);
+      showFirstError(err.fields || {});
     }
   }
 
@@ -116,7 +139,7 @@ export default function AssessmentPage() {
         <section className="card form-section" aria-labelledby="about-heading">
           <h2 id="about-heading"><span className="step-num" aria-hidden="true">1</span>About you</h2>
           <div className="field-grid">
-            <NumberField name="age" label="Age (years)" help="Adults aged 18 to 100." {...shared} />
+            <NumberField name="age" label="Age" unit="years" help="Adults aged 18 to 100." {...shared} />
             <div className="field">
               <label htmlFor="gender">Gender</label>
               <select id="gender" name="gender" value={form.gender} onChange={change} {...described(fields, "gender")}>
@@ -126,12 +149,12 @@ export default function AssessmentPage() {
               </select>
               <FieldError fields={fields} name="gender" />
             </div>
-            <NumberField name="height" label="Height (cm)" {...shared} />
-            <NumberField name="weight" label="Weight (kg)" {...shared} />
+            <NumberField name="height" label="Height" unit="cm" {...shared} />
+            <NumberField name="weight" label="Weight" unit="kg" {...shared} />
           </div>
           {/* Always there, so the cards do not change height while the user types. */}
           <p className={bmi ? "bmi-note" : "bmi-note bmi-empty"}>
-            {bmi ? `Your BMI: ${bmi}` : "BMI: enter height and weight"}
+            {bmi ? <>Your BMI: <span className="bmi-value">{bmi}</span></> : "BMI: enter height and weight"}
           </p>
         </section>
 
@@ -139,8 +162,8 @@ export default function AssessmentPage() {
           <h2 id="health-heading"><span className="step-num" aria-hidden="true">2</span>Health measurements</h2>
           <div className="field-group" role="group" aria-label="Blood pressure">
             <div className="field-grid">
-              <NumberField name="ap_hi" label="Systolic blood pressure (mmHg)" disabled={bpUnknown} helpId="bp-help" {...shared} />
-              <NumberField name="ap_lo" label="Diastolic blood pressure (mmHg)" disabled={bpUnknown} helpId="bp-help" {...shared} />
+              <NumberField name="ap_hi" label="Systolic blood pressure" unit="mmHg" disabled={bpUnknown} helpId="bp-help" {...shared} />
+              <NumberField name="ap_lo" label="Diastolic blood pressure" unit="mmHg" disabled={bpUnknown} helpId="bp-help" {...shared} />
             </div>
             <small id="bp-help" className="help">
               The two numbers in a reading, e.g. 120/80: systolic is the first, diastolic the second.
@@ -167,7 +190,7 @@ export default function AssessmentPage() {
             <NumberField name="cigarettes_per_day" label="Cigarettes per day" help="Enter 0 if you do not smoke." {...shared} />
             <NumberField name="drinks_per_week" label="Alcoholic drinks per week"
               help="One drink = a can of beer, a glass of wine or a shot. Enter 0 if you do not drink." {...shared} />
-            <NumberField name="activity_minutes" label="Moderate exercise (minutes per week)"
+            <NumberField name="activity_minutes" label="Moderate exercise" unit="minutes per week"
               help="Activities like brisk walking or cycling. 150 minutes or more a week counts as active (WHO guideline)."
               {...shared} />
           </div>

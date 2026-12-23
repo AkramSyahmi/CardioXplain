@@ -61,6 +61,7 @@ Used to update Chapter 3 and explain changes in Chapter 4.
 | 54 | 2026-12-23 | The desktop dashboard is wider (up to 1680px, was 1440px). Today's plan is now as tall as its own tasks, so opening it no longer stretches the risk chart card. | Large screens are used better and there is no blank area inside the chart card. | Dashboard screenshot |
 | 55 | 2026-12-23 | On desktop, Today's plan is now at least as tall as the risk chart card. It still grows when all tasks are shown, and the chart card keeps its size. | There was an empty space under Today's plan when it had few tasks. | Dashboard screenshot |
 | 56 | 2026-12-23 | On desktop, every page after login now uses the dashboard's look: same background, cards, shadow, corners, text sizes, buttons, tables, page width and hover. The values are kept in one place (`tokens.css`) and three unused colours were removed. Page layouts, the login page and phones are unchanged. | All pages look like one product, and later page changes only need the shared styles. | Screenshots of all desktop pages |
+| 57 | 2026-12-23 | New Assessment on desktop: larger fields with a softer focus ring, quieter units and section numbers, a plain tick box for unknown blood pressure, a clear BMI row and a bigger Predict Risk button. After a rejected form the page goes to the first wrong field, and a message disappears once its field is edited. The fields, rules and calculations are unchanged. | The form is easier to read and mistakes are easier to find and fix. | New Assessment screenshot |
 
 ## Report fixes to do
 

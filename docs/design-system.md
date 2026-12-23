@@ -115,6 +115,14 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - The plan is at least as tall as the trend card and grows with its tasks. Opening it never resizes the trend card.
 - 20px between cards, 48px before the quick actions and before the footer.
 
+### New Assessment form
+
+`pages/AssessmentPage.css`, everything under `.assessment-form`. The What-If form does not use it yet.
+
+- Fields are 52px high. The unit in a label is lighter than its name. Focus is a 2px blue edge with a soft ring around it.
+- After a rejected form, the page goes to the first wrong field. A message goes away once its field is edited. The API still decides what is valid.
+- The BMI row shows the number only. It does not judge it.
+
 ## Components
 
 | Need | Use |

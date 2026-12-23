@@ -25,7 +25,7 @@ test("assessment shows BMI from height and weight", async () => {
   expect(await screen.findByText("BMI: enter height and weight")).toBeInTheDocument();
   await userEvent.type(screen.getByLabelText("Height (cm)"), "170");
   await userEvent.type(screen.getByLabelText("Weight (kg)"), "80");
-  expect(screen.getByText("Your BMI: 27.68")).toBeInTheDocument();
+  expect(screen.getByText("27.68").parentElement).toHaveTextContent("Your BMI: 27.68");
 });
 
 test("assessment shows help text for unsure users", async () => {
@@ -63,6 +63,28 @@ test("assessment shows field errors from the API", async () => {
   expect(screen.getByLabelText("Systolic blood pressure (mmHg)"))
     .toHaveAccessibleDescription(/^Systolic blood pressure must be between 60 and 300 mmHg/);
   expect(screen.getByLabelText("Age (years)")).toBeValid();
+});
+
+test("desktop: goes to the first wrong field and clears its message once edited", async () => {
+  vi.stubGlobal("matchMedia", (query) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} }));
+  mockApi({
+    "GET /auth/me": [200, { user: USER }],
+    "POST /predict": [400, { error: "Please correct the highlighted fields.",
+      fields: { ap_hi: "Systolic is wrong.", height: "Height is wrong." } }],
+  });
+  renderApp("/assessment");
+  await screen.findByLabelText("Age (years)");
+  await fillForm();
+  await userEvent.click(screen.getByRole("button", { name: "Predict Risk" }));
+  await screen.findByText("Height is wrong.");
+  expect(screen.getByLabelText("Height (cm)")).toHaveFocus();
+  await userEvent.type(screen.getByLabelText("Height (cm)"), "1");
+  expect(screen.queryByText("Height is wrong.")).not.toBeInTheDocument();
+  expect(screen.getByText("Please correct the highlighted fields.")).toBeInTheDocument();
+  await userEvent.click(screen.getByLabelText("I don't know my blood pressure"));
+  expect(screen.queryByText("Systolic is wrong.")).not.toBeInTheDocument();
+  expect(screen.queryByText("Please correct the highlighted fields.")).not.toBeInTheDocument();
+  vi.unstubAllGlobals();
 });
 
 test("assessment button disabled while waiting", async () => {

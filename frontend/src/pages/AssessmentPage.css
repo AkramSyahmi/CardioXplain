@@ -1,0 +1,52 @@
+/* New Assessment on desktop. Phones and tablets use styles/forms.css only.
+   Everything is under .assessment-form, so forms on other pages keep their look. */
+@media (min-width: 1101px) {
+  /* Section title: a small, quiet number, so the title leads. */
+  .assessment-form .form-section h2 { margin-bottom: 24px; }
+  .assessment-form .step-num { --round: 32px; background: var(--blue-soft); color: var(--blue); font-size: 0.95rem; letter-spacing: 0; }
+
+  /* Fields */
+  .assessment-form .field-grid { gap: 24px 20px; }
+  .assessment-form .label-unit { color: var(--ink-2); font-weight: 500; }
+  .assessment-form .field :is(input, select) { min-height: 52px; padding-left: 16px; font-size: 1.05rem; font-weight: 500; transition: border-color var(--glide), background-color var(--glide), box-shadow var(--glide); }
+  .assessment-form select { background-position: right 16px center; }
+  .assessment-form select:has(option[value=""]:checked) { color: var(--ink-2); } /* nothing chosen yet */
+  .assessment-form .field :is(input, select):focus-visible { outline: 2px solid var(--blue); outline-offset: -1px; box-shadow: 0 0 0 5px rgba(33, 85, 245, 0.14); }
+  .assessment-form .field input:disabled { border-color: transparent; cursor: not-allowed; }
+  .assessment-form .field .help { margin-top: 0; }
+  .assessment-form .field-group > .help { margin-top: 10px; }
+  .assessment-form .field-group + .field-group { margin-top: 28px; }
+
+  /* A field with a problem: red edge, and the message eases in under it. */
+  .assessment-form .field:has(.field-error) :is(input, select) { box-shadow: 0 0 0 1px var(--error-ink); }
+  .assessment-form .field:has(.field-error) :is(input, select):focus-visible { outline-color: var(--error-ink); box-shadow: 0 0 0 5px rgba(180, 35, 42, 0.12); }
+  .assessment-form :is(.field-error, .form-error, .bmi-value, .field select ~ .help) { animation: form-in 0.3s cubic-bezier(0, 0, 0.5, 1); }
+
+  /* "I don't know": a plain tick box with its explanation under it. */
+  .assessment-form .unknown-row { display: grid; gap: 0; margin-top: 12px; }
+  .assessment-form .unknown-row .check-chip { gap: 12px; padding: 0; border: 0; border-radius: var(--r-xs); background: none; }
+  .assessment-form .unknown-row .help { padding-left: 34px; }
+  .assessment-form .check-chip input { appearance: none; flex: none; width: 22px; height: 22px; margin: 0; padding: 0; border-radius: 7px; background: var(--tile) center / 14px no-repeat; transition: border-color var(--glide), background-color var(--glide); }
+  .assessment-form .check-chip:hover input { border-color: var(--blue); }
+  .assessment-form .check-chip input:checked { border-color: var(--blue); background-color: var(--blue); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 7.5 3 3 6-7'/%3E%3C/svg%3E"); }
+
+  /* BMI: a quiet row at the bottom of the card. The row is always there, so nothing moves while the user types. */
+  .assessment-form .form-section:first-child { display: flex; flex-direction: column; }
+  .assessment-form .bmi-note { display: flex; align-items: center; justify-content: space-between; min-height: 64px; margin-top: auto; padding: 0 20px; border-radius: var(--r-md); background: var(--panel); color: var(--ink-2); font-size: 1rem; font-weight: 500; }
+  .assessment-form .field-grid:has(+ .bmi-note) { margin-bottom: 24px; }
+  .assessment-form .bmi-value { color: var(--ink); font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+
+  .assessment-form .form-section > .help { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+  /* The one main action */
+  .assessment-form .assess-submit { gap: 32px; margin-top: 12px; }
+  .assessment-form .assess-submit button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: 240px; min-height: 60px; padding: 0 36px; font-size: 1.15rem; letter-spacing: -0.01em; box-shadow: 0 6px 16px rgba(33, 85, 245, 0.24); transition: background-color var(--glide), box-shadow var(--glide), transform var(--glide); }
+  .assessment-form .assess-submit button:hover:not(:disabled) { box-shadow: 0 8px 22px rgba(33, 85, 245, 0.32); }
+  .assessment-form .assess-submit button:disabled { opacity: 1; background: var(--blue-dark); box-shadow: none; cursor: progress; } /* working, not unavailable */
+  .assessment-form .assess-submit button:disabled::before { content: ""; width: 18px; height: 18px; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; border-radius: 50%; animation: form-spin 0.9s linear infinite; }
+}
+@media (min-width: 1101px) and (forced-colors: active) {
+  .assessment-form .check-chip input { appearance: auto; } /* Windows high contrast needs the browser's own tick */
+}
+@keyframes form-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes form-spin { to { transform: rotate(360deg); } }
