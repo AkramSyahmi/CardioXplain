@@ -91,16 +91,17 @@
   .login { max-width: none; } /* no grey edges on screens wider than 1920px */
   .login-art { position: sticky; top: 0; align-items: center; height: max(100vh, 580px); padding: clamp(28px, 6vh, 72px) 32px clamp(32px, 7vh, 80px); text-align: center; }
   .login-logo img { height: clamp(44px, 5.6vh, 56px); }
-  .login-tagline { display: block; margin: clamp(10px, 1.6vh, 16px) 0 0; color: var(--on-dark-2); font-size: 1.0625rem; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; }
+  .login-tagline { display: block; margin: clamp(10px, 1.6vh, 16px) 0 0; color: var(--on-dark); font-size: 1.1875rem; font-weight: 600; line-height: 1.4; letter-spacing: -0.01em; }
   /* The heart takes the height that is left between the tagline and the headline. */
   .login-story { flex: 1; justify-content: center; max-width: none; min-height: 0; margin: 0; }
-  .login-heart { flex: 0 1 720px; width: 100%; max-width: 720px; min-height: 160px; aspect-ratio: auto; }
+  .login-heart { flex: 0 1 720px; width: 100%; max-width: 720px; min-height: 160px; padding-block: 3vh; aspect-ratio: auto; } /* the padding is the calm space around the heart */
   span.login-heart { display: grid; place-items: center; }
   .login-heart img { width: auto; height: min(70%, 320px); margin: 0; }
   .login-line { max-width: none; margin: 0; font-size: clamp(2.1rem, min(3.1vw, 5.4vh), 3.4rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.04em; }
   .login-more { max-width: 26em; margin: clamp(10px, 1.8vh, 18px) 0 0; color: var(--on-dark-2); font-size: 1.125rem; line-height: 1.5; letter-spacing: -0.01em; }
 
   .login-panel { padding: 40px 48px; }
+  .login-form { max-width: 490px; }
   .login-panel h1 { margin: 0 0 8px; color: #1d1d1f; font-size: 2.75rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.045em; }
   .login-panel .page-lead { margin: 0 0 28px; color: #515154; font-size: 1.125rem; font-weight: 500; letter-spacing: -0.01em; }
 
@@ -115,7 +116,7 @@
   /* Same fields as New Assessment. */
   .login-form form { --ink: #1d1d1f; --ink-2: #515154; --r-md: 14px; --glide: 0.3s cubic-bezier(0, 0, 0.5, 1); color: var(--ink); }
   .login-form .field { margin-bottom: 20px; }
-  .login-form .field .help { margin-top: 0; font-size: 0.9rem; }
+  .login-form .field .help { margin-top: 0; font-size: 0.9rem; text-wrap: balance; }
   .login-form .field input { min-height: 52px; padding-left: 16px; outline: 2px solid transparent; outline-offset: -1px; font-size: 1.05rem; font-weight: 500; transition: border-color var(--glide), outline-color var(--glide), box-shadow var(--glide); }
   .login-form .field input:hover:not(:disabled, :focus-visible) { border-color: var(--ink-2); }
   .login-form .field input:focus-visible { border-color: var(--blue); outline-color: var(--blue); box-shadow: 0 0 0 5px rgba(33, 85, 245, 0.14); }
@@ -158,7 +159,11 @@
   ::view-transition { pointer-events: none; } /* clicks still reach the page */
   ::view-transition-group(*) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
   ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.25s; }
-  ::view-transition-old(*):only-child { animation: login-leave 0.15s ease-out both; }
+  /* The old title is gone before the new one comes, so the two are never read on top of each other. */
+  ::view-transition-old(login-title), ::view-transition-old(login-lead) { animation-duration: 0.08s; }
+  ::view-transition-new(login-title), ::view-transition-new(login-lead) { animation-delay: 0.08s; }
+  ::view-transition-group(login-name), ::view-transition-group(login-confirm), ::view-transition-group(login-status) { z-index: -1; } /* under the parts that glide past */
+  ::view-transition-old(*):only-child { animation: login-leave 0.08s ease-out both; }
   ::view-transition-new(*):only-child { animation: login-enter 0.4s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both; }
 }
 @keyframes login-leave { to { opacity: 0; } }
