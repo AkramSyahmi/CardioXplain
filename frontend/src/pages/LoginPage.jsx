@@ -1,5 +1,6 @@
 // UC-100 Register & Login (Figures 3.25, 3.26).
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { Navigate, useNavigate } from "react-router";
 import { homeFor, useAuth } from "../auth.jsx";
 import FieldError from "../components/FieldError.jsx";
@@ -18,6 +19,16 @@ const QUICK_LOGINS = import.meta.env.DEV
     ["Test admin", import.meta.env.VITE_DEV_ADMIN_EMAIL, import.meta.env.VITE_DEV_ADMIN_PASSWORD]]
     .filter(([, email, password]) => email && password)
   : [];
+
+/** Desktop: the parts of the form glide to their new places (LoginPage.css names them). Elsewhere it switches at once. */
+function glide(update) {
+  if (!document.startViewTransition || !window.matchMedia("(min-width: 1101px) and (prefers-reduced-motion: no-preference)").matches) {
+    update();
+    return;
+  }
+  // "ready" fails when a second click overtakes the first glide. That is fine: the newest one wins.
+  document.startViewTransition(() => flushSync(update)).ready.catch(() => {});
+}
 
 /** What a screen reader reads after the label: the error (if any), then the help text (if any). */
 function describedBy(fields, name, help) {
@@ -63,10 +74,13 @@ export default function LoginPage() {
   }
 
   function switchTab(next) {
-    setTab(next);
-    setError("");
-    setFields({});
-    setSuccess("");
+    if (next === tab) return;
+    glide(() => {
+      setTab(next);
+      setError("");
+      setFields({});
+      setSuccess("");
+    });
   }
 
   // Left and right arrow keys move between the two tabs, like tabs everywhere else.
@@ -104,9 +118,11 @@ export default function LoginPage() {
         navigate(homeFor(loggedIn), { replace: true });
       } else {
         const data = await register({ full_name: form.full_name, email: form.email, password: form.password });
-        setTab("signin");
-        setForm({ ...EMPTY, email: form.email });
-        setSuccess(data.message);
+        glide(() => {
+          setTab("signin");
+          setForm({ ...EMPTY, email: form.email });
+          setSuccess(data.message);
+        });
       }
     } catch (err) {
       setError(err.message);
@@ -129,7 +145,8 @@ export default function LoginPage() {
             <img src={logo} alt="CardioXplain" width="170" height="32" />
           </picture>
         </p>
-        {/* Heart and text are one group, centred in the space under the logo. Hidden on phones. */}
+        <p className="login-tagline">XAI-Driven Framework for Risk Assessment</p>
+        {/* Heart and text are one group in the space under the logo. Hidden on phones. */}
         <div className="login-story">
           <LoginHeart />
           <p className="login-line">Understand your risk. <span>Know what influences it.</span></p>

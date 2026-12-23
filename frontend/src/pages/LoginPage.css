@@ -4,7 +4,7 @@
   padding: 24px clamp(20px, 5vw, 48px) 40px;
   background: var(--tile);
 }
-.login-story { display: none; }
+.login-story, .login-tagline { display: none; }
 .login-logo { margin: 0 auto 32px; max-width: 420px; }
 .login-logo img { display: block; width: auto; height: 32px; }
 .login-form { width: 100%; max-width: 420px; margin: 0 auto; }
@@ -84,3 +84,82 @@
   .login { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); } /* 45% / 55% */
   .login-line { font-size: clamp(2rem, 2.5vw, 2.25rem); }
 }
+
+/* Desktop from 1101px: like a product page. Everything on the dark panel shares one centre line; the panel stays still
+   while the form changes. The quick-login box keeps its own look, so new values are set on the other parts only. */
+@media (min-width: 1101px) {
+  .login { max-width: none; } /* no grey edges on screens wider than 1920px */
+  .login-art { position: sticky; top: 0; align-items: center; height: max(100vh, 580px); padding: clamp(28px, 6vh, 72px) 32px clamp(32px, 7vh, 80px); text-align: center; }
+  .login-logo img { height: clamp(44px, 5.6vh, 56px); }
+  .login-tagline { display: block; margin: clamp(10px, 1.6vh, 16px) 0 0; color: var(--on-dark-2); font-size: 1.0625rem; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; }
+  /* The heart takes the height that is left between the tagline and the headline. */
+  .login-story { flex: 1; justify-content: center; max-width: none; min-height: 0; margin: 0; }
+  .login-heart { flex: 0 1 720px; width: 100%; max-width: 720px; min-height: 160px; aspect-ratio: auto; }
+  span.login-heart { display: grid; place-items: center; }
+  .login-heart img { width: auto; height: min(70%, 320px); margin: 0; }
+  .login-line { max-width: none; margin: 0; font-size: clamp(2.1rem, min(3.1vw, 5.4vh), 3.4rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.04em; }
+  .login-more { max-width: 26em; margin: clamp(10px, 1.8vh, 18px) 0 0; color: var(--on-dark-2); font-size: 1.125rem; line-height: 1.5; letter-spacing: -0.01em; }
+
+  .login-panel { padding: 40px 48px; }
+  .login-panel h1 { margin: 0 0 8px; color: #1d1d1f; font-size: 2.75rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.045em; }
+  .login-panel .page-lead { margin: 0 0 28px; color: #515154; font-size: 1.125rem; font-weight: 500; letter-spacing: -0.01em; }
+
+  /* Same control as the plan length: a white thumb on one grey track. */
+  .login-tabs { position: relative; gap: 0; margin-bottom: 28px; padding: 4px; background: #e8e8ed; }
+  .login-tabs::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc(50% - 4px); border-radius: var(--pill); background: var(--tile); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16); }
+  .login-tabs:has(#tab-register[aria-selected="true"])::before { transform: translateX(100%); }
+  .login-tabs button, .login-tabs button:hover:not(:disabled) { position: relative; background: none; color: #515154; font-weight: 600; transition: color 0.25s; }
+  .login-tabs button:hover:not(:disabled), .login-tabs button[aria-selected="true"], .login-tabs button[aria-selected="true"]:hover:not(:disabled) { background: none; color: #1d1d1f; }
+  .login-tabs button:focus-visible { outline-offset: 2px; }
+
+  /* Same fields as New Assessment. */
+  .login-form form { --ink: #1d1d1f; --ink-2: #515154; --r-md: 14px; --glide: 0.3s cubic-bezier(0, 0, 0.5, 1); color: var(--ink); }
+  .login-form .field { margin-bottom: 20px; }
+  .login-form .field .help { margin-top: 0; font-size: 0.9rem; }
+  .login-form .field input { min-height: 52px; padding-left: 16px; outline: 2px solid transparent; outline-offset: -1px; font-size: 1.05rem; font-weight: 500; transition: border-color var(--glide), outline-color var(--glide), box-shadow var(--glide); }
+  .login-form .field input:hover:not(:disabled, :focus-visible) { border-color: var(--ink-2); }
+  .login-form .field input:focus-visible { border-color: var(--blue); outline-color: var(--blue); box-shadow: 0 0 0 5px rgba(33, 85, 245, 0.14); }
+  .login-form .field:has(.field-error) input { box-shadow: 0 0 0 1px var(--error-ink); }
+  .login-form .field:has(.field-error) input:focus-visible { border-color: var(--error-ink); outline-color: var(--error-ink); box-shadow: 0 0 0 5px rgba(180, 35, 42, 0.12); }
+  .eye { top: 6px; right: 6px; }
+  .login-submit { margin-top: 8px; font-size: 1.0625rem; transition: background-color 0.3s, transform 0.3s; }
+  .login-status { border-radius: 14px; font-weight: 500; }
+  .login-note { color: #515154; font-size: 0.9rem; }
+}
+/* Laptop screens: "Create account" with its four fields still fits a 900px high window. */
+@media (min-width: 1101px) and (max-height: 980px) {
+  .login-panel { padding-block: 24px; }
+  .login-panel .page-lead, .login-tabs { margin-bottom: 20px; }
+  .login-form .field { margin-bottom: 14px; }
+}
+@media (min-width: 1101px) and (forced-colors: active) {
+  .login-tabs button[aria-selected="true"] { outline: 2px solid; }
+  .login-form .field input:not(:focus-visible) { outline-style: none; }
+}
+
+/* Sign in <-> Create account: each part glides from its old place to its new one, new fields fade in, old ones fade out.
+   Only the named parts are animated, so the heart keeps beating meanwhile. */
+@media (min-width: 1101px) and (prefers-reduced-motion: no-preference) {
+  :root:has(.login) { view-transition-name: none; }
+  .login-panel h1 { view-transition-name: login-title; }
+  .login-panel .page-lead { view-transition-name: login-lead; }
+  .login-tabs { view-transition-name: login-tabs; }
+  .login-tabs::before { view-transition-name: login-thumb; }
+  #tab-signin { view-transition-name: login-tab-1; }
+  #tab-register { view-transition-name: login-tab-2; }
+  .login-status { view-transition-name: login-status; }
+  .field:has(> #full_name) { view-transition-name: login-name; }
+  .field:has(> #email) { view-transition-name: login-email; }
+  .login .field:has(#password) { view-transition-name: login-password; }
+  .field:has(#confirm) { view-transition-name: login-confirm; }
+  .login-submit { view-transition-name: login-submit; }
+  .quick-login { view-transition-name: login-quick; }
+  .login-note { view-transition-name: login-note; }
+  ::view-transition { pointer-events: none; } /* clicks still reach the page */
+  ::view-transition-group(*) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.25s; }
+  ::view-transition-old(*):only-child { animation: login-leave 0.15s ease-out both; }
+  ::view-transition-new(*):only-child { animation: login-enter 0.4s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@keyframes login-leave { to { opacity: 0; } }
+@keyframes login-enter { from { opacity: 0; transform: translateY(-10px); } }

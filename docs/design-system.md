@@ -168,6 +168,13 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - A failure is shown beside the button that started it. "Try Again" is only offered when it can help. "Reload Page" is for a plan changed in another tab, or when no answer came back.
 - Phones keep the plain day buttons and grey task boxes.
 
+### Login
+
+- From 1101px; smaller screens keep the older layout. The dark panel is sticky and one window high, so the heart does not move when the form gets longer.
+- The heart takes the height left between the tagline and the headline. Do not give it a fixed size.
+- Sign in / Create account uses the browser's View Transitions (`glide` in `LoginPage.jsx`, names in `LoginPage.css`). A new part of the form needs its own `view-transition-name`. Browsers without it, and reduced motion, switch at once.
+- New values are set on the form parts, never on `.login` itself, because the quick-login box reads the shared ones.
+
 ### Care Navigator
 
 - Desktop has its own layout in `NavigatorPage.jsx`; the messages, form and safety texts are shared with phones.

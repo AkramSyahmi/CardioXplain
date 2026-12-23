@@ -181,3 +181,28 @@ test("a field error is linked to its field", async () => {
   expect(screen.getByLabelText("Email address")).toHaveAccessibleDescription("Please enter a valid email address.");
   expect(screen.getByLabelText("Password")).toHaveAccessibleDescription(/At least 8 characters/);
 });
+
+test("the brand panel has the logo and the tagline", () => {
+  mockApi({});
+  renderApp("/login");
+  expect(screen.getByRole("img", { name: "CardioXplain" })).toBeInTheDocument();
+  expect(screen.getByText("XAI-Driven Framework for Risk Assessment")).toBeInTheDocument();
+});
+
+test("on desktop, switching glides once and keeps the typed email", async () => {
+  vi.stubGlobal("matchMedia", (query) => ({ matches: query.includes("no-preference"), addEventListener() {}, removeEventListener() {} }));
+  document.startViewTransition = vi.fn((update) => { update(); return { ready: Promise.reject(new Error("overtaken")) }; });
+  try {
+    mockApi({});
+    renderApp("/login");
+    await userEvent.type(screen.getByLabelText("Email address"), "ali@mail.com");
+    await userEvent.click(screen.getByRole("tab", { name: "Create account" }));
+    expect(screen.getByLabelText("Full name")).toBeInTheDocument();
+    expect(screen.getByLabelText("Email address")).toHaveValue("ali@mail.com");
+    await userEvent.click(screen.getByRole("tab", { name: "Create account" })); // already there: nothing to glide
+    expect(document.startViewTransition).toHaveBeenCalledTimes(1);
+  } finally {
+    delete document.startViewTransition;
+    vi.unstubAllGlobals();
+  }
+});
