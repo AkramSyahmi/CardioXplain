@@ -131,6 +131,8 @@ Not design-system work. Fix each one with its page.
 | Dashboard, My History | The list of results does not say which ones used estimated values. `GET /history` needs to return `estimated_fields` | Medium |
 | Dashboard, My History | Smokers' results saved before the smoking adjustment (CHANGES.md #29) keep their old scores, up to 4.8 points lower than today's calculation, so the trend mixes two versions | Medium |
 | Simulator | There is no button to reset the boxes to the assessment's values | Low |
+| Health Action Plan | Ticks are saved only in the browser, so they do not follow the user to another browser or device | Medium |
+| Dashboard | Finished tasks in Today's plan are still crossed out; the plan page no longer does this | Low |
 | User Management | Error text is not linked to its field for screen readers (`aria-invalid`, `aria-describedby`) | Medium |
 | User Management | A failed submit shows a yellow (warning) box, not an error style | Medium |
 | Backend | The prompt for the written explanation still tells the LLM that the model uses only Yes/No for lifestyle (`risk_narrative` in `llm_service.py`) | High |

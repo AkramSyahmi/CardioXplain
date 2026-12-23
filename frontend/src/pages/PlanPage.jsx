@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Markdown from "react-markdown";
 import { Link, useLocation } from "react-router";
 import { apiRequest } from "../api.js";
+import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import PlanCalendar from "../components/PlanCalendar.jsx";
 import { formatDateTime } from "../format.js";
@@ -23,6 +24,7 @@ export default function PlanPage() {
   const [disclaimer, setDisclaimer] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [noAssessment, setNoAssessment] = useState("");
+  const [loadError, setLoadError] = useState(""); // a plan may exist, so no "Generate" button that would replace it
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [riskCategory, setRiskCategory] = useState("");
@@ -38,7 +40,7 @@ export default function PlanPage() {
       .catch((err) => {
         if (err.message === NO_PLAN_YET) setNotice(err.message);
         else if (err.status === 404) setNoAssessment(err.message);
-        else setError(err.message);
+        else setLoadError(err.message);
       })
       .finally(() => setLoaded(true));
   }, []);
@@ -70,6 +72,7 @@ export default function PlanPage() {
     <div className="plan-create-body">
       {lifestyle && <p className="chip">Using your What-If values.</p>}
       {notice && <p className="help">{notice}</p>}
+      {plan && <p className="help">A new plan replaces this one. Your ticks do not carry over.</p>}
       <fieldset className="plan-length">
         <legend>Plan length</legend>
         <label className="choice">
@@ -90,7 +93,7 @@ export default function PlanPage() {
   );
   const problem = (
     <>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{error}</p>}
       {riskCategory && <p>Your risk category: {riskCategory}</p>}
     </>
   );
@@ -103,9 +106,10 @@ export default function PlanPage() {
     <>
       <PageHeader icon="calendar" title="Health Action Plan" lead="A day-by-day plan based on your latest result and lifestyle.">
         {plan && <span className="plan-generated">Generated: {formatDateTime(plan.generated_at)}</span>}
-        {calendar && <span className="chip">Day {planned} of {calendar.length} planned.</span>}
+        {calendar && <span className="chip">{calendar.length}-day plan{nextWeek && `, ${planned} days ready`}</span>}
       </PageHeader>
 
+      <span role="status" className="visually-hidden">{busy}</span>
       {!loaded && <Skeleton lines={6} />}
       {noAssessment && (
         <>
@@ -114,8 +118,12 @@ export default function PlanPage() {
         </>
       )}
 
+      {loadError && (
+        <p role="alert" className="form-error"><Icon name="alert" size={18} />{loadError} Reload the page to try again.</p>
+      )}
+
       {/* No plan yet: making one is the main action. */}
-      {loaded && !noAssessment && !plan && (
+      {loaded && !noAssessment && !loadError && !plan && (
         <section className="card plan-create" aria-label="Create a plan">
           {createForm}
           {problem}
@@ -124,6 +132,10 @@ export default function PlanPage() {
 
       {plan && (
         <article className="plan">
+          <p className="help plan-note">
+            <span>{disclaimer}</span> Ask a doctor before you start new exercise, and stop if you feel dizzy, breathless
+            or have chest pain.
+          </p>
           {problem}
           {calendar ? (
             <>
@@ -147,7 +159,6 @@ export default function PlanPage() {
             <summary>Make a new plan</summary>
             {createForm}
           </details>
-          <p className="disclaimer"><em>{disclaimer}</em></p>
         </article>
       )}
     </>

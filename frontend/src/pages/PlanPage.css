@@ -32,7 +32,7 @@
 @keyframes busy { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 
 .plan-generated { color: var(--ink-2); font-weight: 600; }
-.plan .disclaimer { margin-top: 12px; }
+.plan-note { margin: 0 0 16px; }
 
 /* Desktop: plan length choices and the generate button on one compact row. */
 @media (min-width: 1101px) {

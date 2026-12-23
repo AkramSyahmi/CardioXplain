@@ -64,13 +64,57 @@ test("generate a 30-day plan, then the next week", async () => {
   await userEvent.click(await screen.findByRole("radio", { name: /30-day plan/ }));
   await userEvent.click(screen.getByRole("button", { name: "Generate my plan" }));
   expect(await screen.findByRole("heading", { name: "Week 1: Theme 1" })).toBeInTheDocument();
-  expect(screen.getByText("Day 7 of 30 planned.")).toBeInTheDocument();
+  expect(screen.getByText("30-day plan, 7 days ready")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Generate Week 2" }));
   expect(await screen.findByRole("heading", { name: "Week 2: Theme 2" })).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Mon 23" }));
   expect(screen.getByRole("region", { name: "Mon 23 Nov 2026, Day 8: Day 8 focus" })).toBeInTheDocument();
   const body = JSON.parse(api.mock.calls.find(([url, o]) => url === "/api/action-plan" && o.method === "POST")[1].body);
   expect(body).toEqual({ length: 30 });
+});
+
+test("today and finished days are marked, and day and week counts stay separate", async () => {
+  const now = new Date();
+  const iso = (add) => {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + add);
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+  };
+  const days = Array.from({ length: 7 }, (_, i) => day(i + 1, iso(i - 1))); // today is day 2
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, plan(7, [{ week: 1, theme: "T", days }])] });
+  renderApp("/plan");
+  expect(await screen.findByRole("button", { name: /, Today$/ })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getAllByText("7-day plan")[0]).toHaveClass("chip"); // the header; the other one is the length choice
+  for (const box of screen.getAllByRole("checkbox")) await userEvent.click(box);
+  expect(screen.getByText("4 of 4 tasks done")).toBeInTheDocument();
+  expect(screen.getByText("Whole week: 4 of 28 tasks done")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /, Today, All done$/ })).toBeInTheDocument();
+  expect(screen.queryByText(/have passed/)).not.toBeInTheDocument();
+});
+
+test("steps with a safety reminder start open, others stay folded", async () => {
+  const w = week(1, 16);
+  w.days[0].blocks.afternoon[0].steps = ["Walk slowly", "Stop and rest if you feel dizzy"];
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, plan(7, [w])] });
+  renderApp("/plan");
+  expect((await screen.findByText("Walk slowly")).closest("details")).toHaveAttribute("open");
+  expect(screen.getByText("Breakfast day 1: step one").closest("details")).not.toHaveAttribute("open");
+});
+
+test("the user is told when ticks cannot be saved", async () => {
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, plan(7, [week(1, 16)])] });
+  renderApp("/plan");
+  const box = await screen.findByRole("checkbox", { name: "Workout: Walk day 1" });
+  const blocked = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
+  await userEvent.click(box);
+  blocked.mockRestore();
+  expect(screen.getByText(/ticks will be lost/)).toBeInTheDocument();
+});
+
+test("a plan that fails to load cannot be overwritten by mistake", async () => {
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [500, { error: "Something went wrong." }] });
+  renderApp("/plan");
+  expect(await screen.findByText(/Something went wrong\. Reload the page to try again\./)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Generate/ })).not.toBeInTheDocument();
 });
 
 test("7-day plan has no next-week button", async () => {

@@ -3,9 +3,6 @@
 .today .card-head h2 { margin: 0; }
 .today-empty { display: grid; gap: 14px; justify-items: start; color: var(--ink-2); }
 .today-empty p { margin: 0; max-width: 46ch; }
-.today-status { display: grid; gap: 6px; }
-.today-progress { display: block; height: 5px; border-radius: var(--pill); background: var(--line-2); overflow: hidden; } /* track visible at 0 done too */
-.today-progress span { display: block; height: 100%; border-radius: var(--pill); background: var(--success); transition: width 0.3s; }
 .today-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .today-tasks label { display: grid; grid-template-columns: 20px 30px minmax(0, 1fr); gap: 10px; align-items: center;
   padding: 9px 12px; border-radius: var(--r-md); background: var(--panel); cursor: pointer;
