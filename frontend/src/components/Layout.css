@@ -111,7 +111,7 @@
     gap: 28px;
     background: #fbfbfd;
   }
-  .sidebar-head { display: flex; align-items: center; min-height: 30px; padding-left: 14px; transition: padding var(--move); } /* logo starts where the menu icons start */
+  .sidebar-head { display: flex; align-items: center; justify-content: center; min-height: 30px; } /* logo in the middle at every width; the arrow is positioned on the edge, so it does not count */
   .logo { width: 159px; overflow: hidden; transition: width var(--move); } /* = logo image width at 30px tall */
   .logo img { height: 30px; max-width: none; transition: height var(--move); }
   .mainnav { flex-direction: column; gap: 20px; background: none; box-shadow: none; padding: 0; border-radius: 0; }
@@ -189,7 +189,6 @@
    Labels stay in the page for screen readers; links also show their name as a tooltip on hover. */
 @media (min-width: 1101px) {
   .shell-rail { grid-template-columns: 80px minmax(0, 1fr); }
-  .shell-rail .sidebar-head { padding-left: 6.5px; }
   .shell-rail .logo { width: 35px; } /* the whole heart mark (first 207 of 637 px of the image) shows, centred in the 80 px rail */
   .shell-rail .logo img { height: 20px; }
   .shell-rail :is(.nav-title, .nav-label, .signout-label, .me-text) { opacity: 0; transition: opacity 0.12s; } /* hiding: the words go first */

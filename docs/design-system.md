@@ -236,6 +236,7 @@ Everything is in `styles/motion.css`. Use a token and a shared animation before 
 Every page after login is: sidebar, page header, content, footer. `Layout.jsx` draws the sidebar and footer, so pages never add their own.
 
 - **Sidebar:** 248px, or 80px with icons only (user's choice, and always at 1101-1279px). The menu icons, avatar and Sign Out icon share one vertical line 40px from the left. That line is also the middle of the narrow sidebar, so nothing moves sideways when it narrows.
+- **Logo:** centred in the sidebar at both widths.
 - **Surface:** off-white `#fbfbfd`, between the grey page and the white cards. Hover uses `--quiet`, a see-through grey.
 - **Groups:** Overview (Dashboard, New Assessment, My History) and Health Tools (What-If Simulator, Health Action Plan, Care Navigator). Admins have one group, Administration. With icons only, a short line replaces the second group's name.
 - **Rows:** menu links and Sign Out are 44px high, with a 20px icon and a 12px gap. Text is weight 500; the current page is 600 on the black pill.
