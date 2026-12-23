@@ -18,9 +18,9 @@ test("risk trend chart shows every assessment in date order and the change", asy
   const chart = await screen.findByRole("img", { name: /Risk over time: 31% on 1 May 2026, 66% on 12 Jun 2026/ });
   expect(chart).toBeInTheDocument();
   const card = screen.getByRole("region", { name: "Your risk over time" });
-  expect(within(card).getByText("Same as peak")).toBeInTheDocument();
+  expect(within(card).getByText("Same as highest")).toBeInTheDocument();
   await userEvent.click(within(card).getByRole("button", { name: "First" }));
-  expect(within(card).getByText("+35 pts vs first")).toBeInTheDocument();
+  expect(within(card).getByText("35 pts above first")).toBeInTheDocument();
   // Every assessment is dated on the axis, and the bands carry the system's own thresholds (40 and 70).
   expect(within(card).getByText(/^1 May/)).toBeInTheDocument();
   expect(within(card).getByText(/^12 Jun/)).toBeInTheDocument();
@@ -39,10 +39,10 @@ test("risk drivers card lists the factors that raise the latest risk", async () 
   renderApp("/dashboard");
   const card = await screen.findByRole("region", { name: "What's driving your risk" });
   expect(await within(card).findByText("Systolic blood pressure")).toBeInTheDocument();
-  expect(within(card).getByText("+15.2%")).toBeInTheDocument();
+  expect(within(card).getByText("+15.2 pts")).toBeInTheDocument();
   expect(within(card).getByText("140 mmHg")).toBeInTheDocument();
   expect(within(card).getByText("50 years")).toBeInTheDocument();
-  expect(within(card).getByText("2 factors add 1% or more")).toBeInTheDocument();
+  expect(within(card).getByText("2 factors add 1 point or more")).toBeInTheDocument();
   expect(within(card).getByText("How It's Calculated").closest("details")).not.toHaveAttribute("open");
   expect(within(card).getByText("Age")).toBeInTheDocument();
   expect(within(card).queryByText("Physical activity")).not.toBeInTheDocument(); // lowers risk, so not a driver
@@ -74,6 +74,34 @@ test("today's plan shows today's tasks and ticking updates the progress", async 
   localStorage.removeItem("cardioxplain_plan_9_2026-11-14T09:00:00");
 });
 
+test("today's plan starts short, counts what is hidden and can show every task", async () => {
+  const plan = structuredClone(PLAN);
+  const [day] = plan.plan.calendar.weeks[0].days;
+  day.blocks.evening = ["One", "Two", "Three"].map((name) => task("habit", name));
+  const key = "cardioxplain_plan_9_2026-11-14T09:00:00";
+  localStorage.removeItem(key);
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, HISTORY], "GET /action-plan": [200, plan] });
+  renderApp("/dashboard");
+  const card = await screen.findByRole("region", { name: "Today's plan" });
+  expect(await within(card).findByText("2 more to do")).toBeInTheDocument();
+  expect(within(card).getAllByRole("checkbox")).toHaveLength(3);
+  await userEvent.click(within(card).getAllByRole("checkbox")[0]);
+  expect(within(card).getAllByRole("checkbox")[0]).toBeChecked(); // a ticked task stays, so it can be unticked
+  await userEvent.click(within(card).getByRole("button", { name: "Show All 5" }));
+  expect(within(card).getAllByRole("checkbox")).toHaveLength(5);
+  expect(within(card).getByText("1 of 5 done")).toBeInTheDocument();
+  localStorage.removeItem(key);
+});
+
+test("a plan or explanation that fails to load is not shown as missing", async () => {
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, HISTORY],
+    "GET /history/9": [500, { error: "x" }], "GET /action-plan": [500, { error: "x" }] });
+  renderApp("/dashboard");
+  expect(await screen.findByText(/^Your plan could not be loaded/)).toBeInTheDocument();
+  expect(await screen.findByText(/^The explanation could not be loaded/)).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Create My Plan" })).not.toBeInTheDocument();
+});
+
 test("today's plan without a plan links to create one", async () => {
   mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, HISTORY],
     "GET /action-plan": [404, { error: "No health action plan yet." }] });
@@ -92,5 +120,5 @@ test("tiny effects stay tiny bars, with units, BMI and a calm summary", async ()
   expect(await within(card).findByText("68 kg · BMI 21.5 (healthy range)")).toBeInTheDocument();
   expect(within(card).getByText("178 cm")).toBeInTheDocument(); // BMI is said once, on the weight row
   expect(card.querySelector(".driver-bar span").style.width).toBe("4%"); // 0.2 of the 0-5% scale
-  expect(within(card).getByText("No major risk drivers found")).toBeInTheDocument();
+  expect(within(card).getByText("No factor adds 1 point or more")).toBeInTheDocument();
 });

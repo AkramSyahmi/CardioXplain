@@ -8,6 +8,8 @@ import { BLOCKS, TYPE_NAMES, loadTicks, saveTicks, ticksKey } from "./PlanCalend
 import "./TodayPlan.css";
 import Skeleton from "./Skeleton.jsx";
 
+const PREVIEW = 3; // the rest are one click away; the whole week is on the Plan page
+
 function todayIso() {
   const now = new Date();
   const pad = (n) => String(n).padStart(2, "0");
@@ -16,15 +18,22 @@ function todayIso() {
 
 export default function TodayPlan() {
   const [plan, setPlan] = useState(undefined); // undefined = loading, null = no plan
+  const [failed, setFailed] = useState(false);
+  const [doneAtStart, setDoneAtStart] = useState(new Set()); // so a task you tick now stays in view
+  const [showAll, setShowAll] = useState(false);
   const [ticks, setTicks] = useState(new Set());
 
   useEffect(() => {
     apiRequest("/action-plan")
       .then((data) => {
         setPlan(data.plan);
-        if (data.plan?.calendar) setTicks(loadTicks(ticksKey(data.plan)));
+        if (data.plan?.calendar) {
+          const saved = loadTicks(ticksKey(data.plan));
+          setTicks(saved);
+          setDoneAtStart(saved);
+        }
       })
-      .catch(() => setPlan(null));
+      .catch((err) => (err.status === 404 ? setPlan(null) : setFailed(true)));
   }, []);
 
   const days = plan?.calendar?.weeks.flatMap((week) => week.days) ?? [];
@@ -34,6 +43,10 @@ export default function TodayPlan() {
       id: `${today.day}-${block}-${i}`, block, blockName, icon, ...task })))
     : [];
   const done = tasks.filter((task) => ticks.has(task.id)).length;
+  // Short view: the next tasks still to do, in the order of the day.
+  const next = [...tasks.filter((t) => !doneAtStart.has(t.id)), ...tasks.filter((t) => doneAtStart.has(t.id))].slice(0, PREVIEW);
+  const shown = showAll ? tasks : tasks.filter((task) => next.includes(task));
+  const hiddenToDo = tasks.filter((task) => !shown.includes(task) && !ticks.has(task.id)).length;
 
   function toggle(id) {
     const next = new Set(ticks);
@@ -57,7 +70,8 @@ export default function TodayPlan() {
         )}
       </div>
 
-      {plan === undefined && <Skeleton cards={0} />}
+      {plan === undefined && !failed && <Skeleton cards={0} />}
+      {failed && <p className="help">Your plan could not be loaded. Reload the page to try again.</p>}
       {plan === null && (
         <div className="today-empty">
           <p>Get a day-by-day plan with meals, exercise and sleep tasks based on your result.</p>
@@ -77,7 +91,7 @@ export default function TodayPlan() {
       {today && (
         <>
           <ul className="today-tasks">
-            {tasks.map((task) => {
+            {shown.map((task) => {
               const type = TYPE_NAMES[task.type] ?? task.type;
               return (
                 <li key={task.id} className={`time-${task.block}${ticks.has(task.id) ? " done" : ""}`}>
@@ -91,7 +105,15 @@ export default function TodayPlan() {
               );
             })}
           </ul>
-          <Link className="today-link" to="/plan">See Whole Week</Link>
+          <div className="today-foot">
+            {hiddenToDo > 0 && <span className="help">{hiddenToDo} more to do</span>}
+            {tasks.length > PREVIEW && (
+              <button type="button" className="today-more" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+                {showAll ? "Show Fewer" : `Show All ${tasks.length}`}
+              </button>
+            )}
+            <Link className="today-link" to="/plan">See Whole Week</Link>
+          </div>
         </>
       )}
     </section>

@@ -69,10 +69,11 @@ export function timeBetween(earlier, later) {
   return `${count} ${unit}${count === 1 ? "" : "s"}`;
 }
 
-/** Difference in percentage points: -5 and "peak" -> "-5 pts vs peak". */
+/** Difference in percentage points: -5 and "highest" -> "5 pts below highest". */
 export function pointsVersus(difference, base) {
   if (difference === 0) return `Same as ${base}`;
-  return `${difference > 0 ? "+" : "-"}${Math.abs(difference)} pts vs ${base}`;
+  const size = Math.abs(difference);
+  return `${size} pt${size === 1 ? "" : "s"} ${difference > 0 ? "above" : "below"} ${base}`;
 }
 
 /** BMI group in plain words (WHO adult cut-offs: 18.5, 25, 30). */

@@ -129,7 +129,8 @@ Not design-system work. Fix each one with its page.
 |---|---|---|
 | Result, New Assessment | Text says the model uses only Yes/No for lifestyle, but cigarettes per day do change the score (CHANGES.md #29) | High |
 | Result, Simulator | "Average person" and "average risk in the data" describe the training data, where about half the people have CVD, not the public | High |
-| Result, Dashboard | SHAP effects are percentage points but are written as "%" | Medium |
+| Result, Simulator | SHAP effects are percentage points but are written as "%" (the dashboard already says "pts") | Medium |
+| Dashboard, My History | The list of results does not say which ones used estimated values. `GET /history` needs to return `estimated_fields` | Medium |
 | Assessment, Simulator, User Management | Error text is not linked to its field for screen readers (`aria-invalid`, `aria-describedby`) | Medium |
 | Assessment, Simulator, User Management | A failed submit shows a yellow (warning) box, not an error style | Medium |
 | Result on phones | The "You" label can cover part of the total beside it | Medium |

@@ -7,9 +7,11 @@
 @media (min-width: 721px) {
   .recent .history-table th:not(:last-child) { width: 1%; }
   .recent .history-table th:not(:last-child), .recent .history-table td:not(:last-child) { padding-right: 28px; white-space: nowrap; }
+  .recent .history-table td { font-variant-numeric: tabular-nums; }
   .recent .history-table th:last-child, .recent .history-table td:last-child { text-align: right; }
 }
 .recent-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: auto 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: var(--text-md); color: var(--ink-2); }
+.recent > .btn { align-self: flex-start; } /* no assessments yet */
 .recent-summary b { color: var(--ink); }
 .dash-cards .recent:only-child { grid-column: 1 / -1; } /* no assessments yet: nothing sits beside it */
 

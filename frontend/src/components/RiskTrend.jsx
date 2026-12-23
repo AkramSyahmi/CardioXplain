@@ -27,13 +27,13 @@ export function pickLabels(percents, x) {
 
 /** The latest result against the highest or the first one. Green only when it is really lower. */
 function Compare({ percents }) {
-  const [base, setBase] = useState("peak");
-  const difference = percents.at(-1) - (base === "peak" ? Math.max(...percents) : percents[0]);
+  const [base, setBase] = useState("highest");
+  const difference = percents.at(-1) - (base === "highest" ? Math.max(...percents) : percents[0]);
   return (
     <div className="trend-compare">
       <span className={difference < 0 ? "chip trend-down" : "chip"} role="status">{pointsVersus(difference, base)}</span>
       <div className="trend-toggle" role="group" aria-label="Compare the latest result with">
-        {[["peak", "Peak"], ["first", "First"]].map(([key, name]) => (
+        {[["highest", "Highest"], ["first", "First"]].map(([key, name]) => (
           <button key={key} type="button" aria-pressed={base === key} onClick={() => setBase(key)}>{name}</button>
         ))}
       </div>
@@ -149,8 +149,13 @@ export default function RiskTrend({ predictions }) {
       </div>
       </div>
       {points.length === 1 && <p className="help">Do another assessment later to see your trend.</p>}
-      {points.length > labelled.length && <p className="help trend-hint">Point at or tap the chart to see each result.
-        {width > boxWidth && " Scroll it sideways for older ones."}</p>}
+      {points.length > 1 && (
+        <p className="help trend-hint">
+          Results are in date order with equal gaps, however far apart the dates are.
+          {points.length > labelled.length && " Point at or tap the chart to see each one."}
+          {width > boxWidth && " Scroll it sideways for older ones."}
+        </p>
+      )}
     </section>
   );
 }

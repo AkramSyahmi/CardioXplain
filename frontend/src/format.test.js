@@ -18,8 +18,9 @@ test("time between two assessments uses the biggest whole unit", () => {
   expect(timeBetween("2026-05-01T10:00:00", "2026-06-12T08:48:00")).toBe("41 days");
 });
 
-test("points against peak and BMI ranges", () => {
-  expect([-5, 0, 28].map((n) => pointsVersus(n, "peak"))).toEqual(["-5 pts vs peak", "Same as peak", "+28 pts vs peak"]);
+test("points against another result and BMI ranges", () => {
+  expect([-5, -1, 0, 28].map((n) => pointsVersus(n, "highest")))
+    .toEqual(["5 pts below highest", "1 pt below highest", "Same as highest", "28 pts above highest"]);
   expect([18.4, 18.5, 24.99, 25, 30].map(bmiRange))
     .toEqual(["underweight", "healthy range", "healthy range", "overweight", "obese"]);
 });

@@ -19,7 +19,10 @@
 .scale-labels { display: grid; grid-template-columns: 40fr 30fr 30fr; gap: 3px; margin-top: -8px; }
 .scale-labels i { font-style: normal; white-space: nowrap; }
 .scale-labels b { color: #fff; font-weight: 600; }
-.stat-main .peak-pill { padding: 6px 12px; border: 1px solid #3a424d; border-radius: var(--pill); color: var(--on-dark); font-size: var(--text-md); font-weight: 600; letter-spacing: 0; }
+.stat-main .compare-pill { padding: 6px 12px; border: 1px solid #3a424d; border-radius: var(--pill); color: var(--on-dark); font-size: var(--text-md); font-weight: 600; letter-spacing: 0; }
+.stat-main .stat-estimated { display: flex; gap: 10px; padding-top: 12px; border-top: 1px solid #3a424d; color: var(--on-dark); }
+.stat-estimated .icon { flex: none; margin-top: 1px; color: var(--estimated-icon); }
+.stat-estimated b { color: #fff; }
 .risk-scale i { border-radius: 4px; }
 .scale-low { background: var(--risk-low); }
 .scale-mod { background: var(--risk-mod); }

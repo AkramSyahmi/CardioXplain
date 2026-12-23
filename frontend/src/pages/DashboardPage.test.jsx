@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { setToken } from "../api.js";
-import { USER, mockApi, renderApp } from "../test/helpers.jsx";
+import { RESULT, USER, mockApi, renderApp } from "../test/helpers.jsx";
 
 const HISTORY = {
   predictions: [
@@ -20,10 +20,12 @@ test("shows stats from history", async () => {
   expect(within(stats).getByText(/Latest risk score: 66%/)).toBeInTheDocument();
   expect(within(stats).getByText(/Risk category: Moderate/)).toBeInTheDocument();
   expect(within(stats).getByText(/Last assessment: 12 Jun 2026/)).toBeInTheDocument();
+  expect(within(stats).getByText("35 pts above previous")).toBeInTheDocument();
+  expect(within(stats).queryByText("Estimated inputs used.")).not.toBeInTheDocument();
   expect(within(stats).getByText("1 May 2026 to 12 Jun 2026")).toBeInTheDocument();
-  expect(within(stats).getByText("41 days after the one before")).toBeInTheDocument();
+  expect(within(stats).getByText("41 days after previous")).toBeInTheDocument();
   expect(screen.getByText("Showing 2 of 2")).toBeInTheDocument();
-  expect(screen.getByText(/All results: average/)).toHaveTextContent("average 48%, lowest 31%"); // 48.5 rounded down
+  expect(screen.getByText(/All results: average/)).toHaveTextContent("average 48%, lowest 31%, highest 66%"); // 48.5 rounded down
   expect(screen.getByRole("note")).toHaveTextContent(/please see a doctor or clinic/);
   const rows = within(screen.getByRole("table")).getAllByRole("row");
   expect(rows).toHaveLength(3); // header + 2
@@ -49,10 +51,22 @@ test("shows empty history message", async () => {
   renderApp("/dashboard");
   expect(await screen.findByText("No prediction history found. Please complete a Risk Assessment.")).toBeInTheDocument();
   expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  expect(screen.getByText(/^No result yet/)).toBeInTheDocument();
+  expect(screen.queryByText(/risk$/, { selector: ".chip" })).not.toBeInTheDocument(); // no made-up category
+});
+
+test("says which measurements were estimated, only when the saved result says so", async () => {
+  const fetch = mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, HISTORY],
+    "GET /history/9": [200, { ...RESULT, estimated_fields: ["ap_hi", "ap_lo", "gluc"] }] });
+  renderApp("/dashboard");
+  const note = (await screen.findByText("Estimated inputs used.")).parentElement;
+  expect(note).toHaveTextContent("Typical values stood in for blood pressure and glucose, so");
+  expect(fetch.mock.calls.filter(([url]) => url === "/api/history/9")).toHaveLength(1); // one request feeds both cards
 });
 
 test("shows the API error if history cannot load", async () => {
   mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [500, { error: "Something went wrong. Please try again later." }] });
   renderApp("/dashboard");
   expect(await screen.findByText("Something went wrong. Please try again later.")).toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "Recent assessments" })).not.toBeInTheDocument(); // no empty card
 });
