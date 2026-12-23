@@ -240,14 +240,14 @@ Every page after login is: sidebar, page header, content, footer. `Layout.jsx` d
 - **Surface:** off-white `#fbfbfd`, between the grey page and the white cards. Hover uses `--quiet`, a see-through grey.
 - **Groups:** Overview (Dashboard, New Assessment, My History) and Health Tools (What-If Simulator, Health Action Plan, Care Navigator). Admins have one group, Administration. With icons only, a short line replaces the second group's name.
 - **Rows:** menu links and Sign Out are 44px high, with a 20px icon and a 12px gap. Text is weight 500; the current page is 600 on the black pill.
-- **Group names:** 13px, `#6e6e73` (4.9:1). This is the only text under 13.5px.
+- **Group names:** 13px, `#6e6e73` (4.9:1). These and the footer are the only text under 13.5px.
 - **Profile:** avatar, name, role and Sign Out sit under a thin divider. The account part gets the `--quiet` grey on hover (0.2s); it is not a button, so the pointer stays an arrow. The avatar is pale blue with dark blue initials.
 - **Hide/show arrow:** 24px (the arrow leans the way the edge will move on hover), centred on the sidebar edge, with a 40px click area. It must stay clear of the logo mark in the narrow sidebar.
 - **Name:** up to two lines, then cut. The full name is in the tooltip.
 - **Short windows (620px high or less):** the menu scrolls inside the sidebar, so Sign Out is always reachable.
 - **Content:** starts 24px from the sidebar and ends 24px from the window edge, up to 1680px wide, then it stays centred. There is one width for all pages. Add a narrower one only when a page needs it.
 - **Page header:** always `<PageHeader>`: title, one line of text (phones also show the icon), and a fact or the main action on the right. It is 104px high. Facts are plain text and end where the cards end.
-- **Footer:** the line crosses the whole page and the text lines up with the content. On short pages it sits at the bottom of the window.
+- **Footer:** 13px. Attribution and medical disclaimer in `#515154`, a thin line as wide as the content, then name and year, tagline and country in `#6e6e73`. No links, because the sidebar has them. On short pages it sits at the bottom of the window.
 - **Scrolling:** the window is the only page scroller. Long tables, the chat and the short-window menu may scroll inside themselves. A new page opens at the top.
 
 ## Accessibility

@@ -119,11 +119,18 @@ export default function Layout({ children }) {
       <main id="main" tabIndex="-1">{children}</main>
       <footer className="app-footer">
         <p>
-          <strong>CardioXplain</strong> · Final Year Project, Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA), 2026
+          {/* On desktop the name and the year move to the last line. */}
+          <span className="footer-phone"><strong>CardioXplain</strong> · </span>
+          Final Year Project, Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)<span className="footer-phone">, 2026</span>
         </p>
         <p>
           For education only. Results are not a medical diagnosis; always consult a qualified healthcare professional.
         </p>
+        <div className="footer-legal">
+          <span>CardioXplain · 2026</span>
+          <span>XAI-Driven Framework for Risk Assessment</span>
+          <span>Malaysia</span>
+        </div>
       </footer>
       </div>
       </div>

@@ -35,7 +35,8 @@ test("every page after login has a footer with the disclaimer", async () => {
   renderApp("/dashboard");
   const footer = await screen.findByRole("contentinfo");
   expect(within(footer).getByText(/Results are not a medical diagnosis/)).toBeInTheDocument();
-  expect(within(footer).getByText(/Final Year Project/)).toBeInTheDocument();
+  expect(within(footer).getByText(/Final Year Project, Universiti Malaysia Pahang Al-Sultan Abdullah \(UMPSA\)/)).toBeInTheDocument();
+  expect(within(footer).getByText("XAI-Driven Framework for Risk Assessment")).toBeInTheDocument();
 });
 
 test("the sidebar can be hidden to icons and shown again", async () => {

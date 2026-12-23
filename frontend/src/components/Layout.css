@@ -77,6 +77,14 @@
 }
 .app-footer p { margin: 0; text-wrap: balance; }
 .app-footer strong { color: var(--ink); }
+.footer-legal { display: none; }
+@media (min-width: 1101px) {
+  /* Small and quiet: who made it and the medical disclaimer, a thin line, then name, tagline and country. */
+  .app-footer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; border-top: 0; color: #515154; font-size: 0.8125rem; line-height: 1.5; }
+  .footer-phone { display: none; }
+  .footer-legal { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--line-2); color: #6e6e73; }
+  .footer-legal span:last-child { margin-left: auto; }
+}
 @media (max-width: 1100px) {
   .app-footer { padding: 20px 16px 110px; } /* stays clear of the bottom tab bar */
 }
