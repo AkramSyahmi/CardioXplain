@@ -272,6 +272,8 @@ describe("desktop generation", () => {
     finish(new Response(JSON.stringify(plan(30, [week(1, 16), week(2, 23)])), { status: 201 }));
     expect(await screen.findByRole("heading", { name: "Week 2: Theme 2" })).toBeInTheDocument();
     expect(screen.getByText("Week 2 of 5 is ready.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Week 1: Theme 1" })).toHaveAttribute("aria-expanded", "true"); // the week being read stays open
+    expect(screen.getByRole("button", { name: "Week 2: Theme 2" })).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByRole("button", { name: "Generate Week 3" })).toBeEnabled();
   });
 
@@ -310,5 +312,27 @@ describe("desktop generation", () => {
     expect(alert).toHaveTextContent("It may still have been saved.");
     expect(within(alert).getByRole("button", { name: "Reload Page" })).toBeInTheDocument();
     expect(within(alert).getByRole("button", { name: "Try Again" })).toBeInTheDocument();
+  });
+
+  test("each week folds on its own; ticks and the chosen day are kept", async () => {
+    // The mock plan is in the past, so the last week that started counts as the current one.
+    mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, plan(30, [week(1, 16), week(2, 23)])] });
+    renderApp("/plan");
+    const first = await screen.findByRole("button", { name: "Week 1: Theme 1" });
+    const second = screen.getByRole("button", { name: "Week 2: Theme 2" });
+    expect(first).toHaveAttribute("aria-expanded", "false");
+    expect(second).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("16 Nov to 22 Nov 2026")).toBeInTheDocument();
+    await userEvent.click(first);
+    expect(first).toHaveAttribute("aria-expanded", "true");
+    expect(second).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Wed 18" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Workout: Walk day 3" }));
+    expect(screen.getByRole("button", { name: "Mon 23" })).toHaveAttribute("aria-pressed", "true"); // week 2 keeps its own day
+    await userEvent.click(first);
+    await userEvent.click(first);
+    expect(screen.getByRole("button", { name: "Wed 18" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("checkbox", { name: "Workout: Walk day 3" })).toBeChecked();
+    expect(screen.getByText("Whole week: 1 of 28 tasks done")).toBeInTheDocument();
   });
 });

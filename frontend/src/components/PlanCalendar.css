@@ -75,7 +75,13 @@
     --done: #23935a; /* --success, a little darker: the white tick on it passes 3:1 */
     --settle: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .plan .plan-week { display: grid; gap: 32px; margin-bottom: 32px; }
+  .plan .plan-week { margin-bottom: var(--card-gap); transition: margin 0.45s var(--settle); }
+  .plan .plan-week.is-open { margin-bottom: 32px; }
+
+  /* A week folds to its header: height and opacity together, and it can turn back halfway. */
+  .week-fold { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 0.45s var(--settle), opacity 0.3s, visibility 0.45s; }
+  .plan-week.is-open .week-fold { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+  .week-fold > div { position: relative; min-width: 0; min-height: 0; overflow: clip; overflow-clip-margin: 32px; } /* the margin leaves room for the cards' shadows; relative keeps the screen-reader texts inside the fold, or they lengthen the page */
 
   /* Rings */
   .ring { position: relative; display: grid; place-items: center; flex: none; }
@@ -86,15 +92,26 @@
   .ring-fill { stroke: var(--success); stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset 0.8s var(--settle), opacity 0.2s; }
 
   /* The week */
-  .plan .plan-week-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 4px 24px; margin-bottom: 24px; }
-  .plan-week-head .ring { --ring-line: 11; grid-row: 1 / 3; width: 104px; height: 104px; }
+  .plan .plan-week-head { display: grid; position: relative; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 1fr auto 1fr; gap: 0 24px; margin: 0; }
+  .plan-week-head .ring { --ring-line: 11; grid-row: 1 / 4; align-self: center; width: 104px; height: 104px; }
   .plan-week-head .ring b { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
   .plan-week-head .ring small { color: var(--ink-2); font-size: 0.6em; font-weight: 700; }
-  .plan .plan-week-head h2 { align-self: end; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.035em; text-wrap: balance; }
-  .plan .plan-week-head .help { margin: 0; font-size: 1.05rem; }
+  .plan .week-dates { grid-area: 1 / 2; align-self: end; margin: 0; color: var(--ink-2); font-size: 1.05rem; font-weight: 500; }
+  .plan .plan-week-head h2 { grid-area: 2 / 2; margin: 2px 0 4px; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.035em; text-wrap: balance; }
+  .plan .plan-week-head .help { grid-area: 3 / 2; margin: 0; font-size: 1.05rem; }
+
+  /* The title is the button; its hit area covers the whole header. */
+  .page > main button.week-toggle { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; transform: none; }
+  .week-toggle::after { content: ""; position: absolute; inset: -12px; border-radius: var(--r-lg); }
+  .page > main button.week-toggle:focus-visible { outline: none; }
+  .week-toggle:focus-visible::after { outline: 3px solid var(--blue); }
+  .week-chevron { grid-area: 1 / 3 / 4; align-self: center; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--panel); color: var(--ink-2); transition: background-color 0.25s, transform 0.45s var(--settle); }
+  .week-chevron::before { content: ""; width: 10px; height: 10px; margin-top: -5px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+  .plan-week.is-open .week-chevron { transform: rotate(180deg); }
+  .plan-week-head:has(.week-toggle:hover) .week-chevron { background: var(--panel-hover); color: var(--ink); }
 
   /* Day buttons: seven equal columns. A soft panel glides to the open day; its date is blue. */
-  .plan .day-bar { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; overflow: visible; }
+  .plan .day-bar { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin: 24px 0 0; padding: 0; overflow: visible; }
   .day-marker { position: absolute; inset: 0 auto 0 0; width: calc(100% / 7); border-radius: var(--r-lg); background: var(--panel); transform: translateX(calc(var(--place) * 100%)); transition: transform 0.45s var(--settle); }
   .plan .day-pill { position: relative; width: auto; gap: 8px; padding: 14px 0 12px; border-radius: var(--r-lg); background: none; color: var(--ink-2); font-size: var(--text-md); font-weight: 600; }
   .day-pill .ring { --ring-line: 7; width: 60px; height: 60px; }
@@ -114,7 +131,7 @@
   .day-pill .ring.is-full::before, .day-pill .ring.is-full::after { transform: none; }
 
   /* The open day */
-  .plan .plan-day { display: grid; gap: var(--card-gap); padding: 0; border: 0; }
+  .plan .plan-day { display: grid; gap: var(--card-gap); margin-top: 32px; padding: 0; border: 0; }
   .plan-day[data-from="later"] { animation: day-later 0.45s var(--settle); }
   .plan-day[data-from="earlier"] { animation: day-earlier 0.45s var(--settle); }
   .plan .plan-day-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0 0 4px; }

@@ -1,6 +1,5 @@
 // Day-by-day calendar health action plan (UC-1000, CHANGES.md #25). Ticks are kept in this browser.
 import { useState } from "react";
-import { flushSync } from "react-dom";
 import { formatDay } from "../format.js";
 
 function todayIso() {
@@ -69,6 +68,17 @@ function encouragement(done, total) {
   return total - done === 1 ? "Just one task left." : `Good progress, ${total - done} tasks left.`;
 }
 
+/** "21 Dec to 27 Dec 2026"; both years when the week crosses New Year. */
+function dateRange(days) {
+  const [first, last] = [days[0], days.at(-1)].map((day) => formatDay(day.date).split(" ").slice(1));
+  return `${(first[2] === last[2] ? first.slice(0, 2) : first).join(" ")} to ${last.join(" ")}`;
+}
+
+/** Desktop: the part of a week that folds away. It stays in the page, so ticks, the open day and open steps are kept. */
+function Fold({ id, children }) {
+  return <div className="week-fold" id={id}><div>{children}</div></div>;
+}
+
 /** fresh: desktop, the number of a week that was just generated; it rises into place. */
 export default function PlanCalendar({ plan, fresh }) {
   const storageKey = ticksKey(plan);
@@ -79,7 +89,16 @@ export default function PlanCalendar({ plan, fresh }) {
   const [saved, setSaved] = useState(true);
   const countDone = (ids) => ids.filter((id) => ticks.has(id)).length;
   const desktop = useMedia("(min-width: 1101px)");
-  const [from, setFrom] = useState(""); // desktop: the side the next day comes in from
+  // Desktop: every week folds on its own and keeps its own open day. At first only the current week is open.
+  const { weeks } = plan.calendar;
+  // Chosen once, so a week that arrives later never folds the one being read.
+  const [startWeek] = useState(() => (weeks.findLast((week) => week.days[0].date <= today) ?? weeks[0])?.week);
+  const [folds, setFolds] = useState({}); // { week number: open? }, only for weeks the user has clicked
+  const [picked, setPicked] = useState({}); // { week number: { day, from: the side it comes in from } }
+  const isOpen = (week) => folds[week.week] ?? (week.week === startWeek || week.days.some((day) => day.date === today));
+  const dayOf = (week) => (desktop
+    ? picked[week.week]?.day ?? (week.days.find((day) => day.date === today) ?? week.days[0]).day
+    : openDay);
   const [openDay, setOpenDay] = useState(() => (allDays.find((day) => day.date === today) ?? allDays[0])?.day);
 
   function toggle(id) {
@@ -90,16 +109,10 @@ export default function PlanCalendar({ plan, fresh }) {
     setSaved(saveTicks(storageKey, next));
   }
 
-  function show(day, button) {
-    if (day === openDay) return;
-    const top = button.getBoundingClientRect().top;
-    flushSync(() => {
-      setFrom(day > openDay ? "later" : "earlier");
-      setOpenDay(day);
-    });
-    // Opening a day in a later week closes the one above it; the button you clicked stays where it was.
-    const moved = button.getBoundingClientRect().top - top;
-    if (desktop && moved) window.scrollBy({ top: moved, behavior: "instant" });
+  function show(week, day) {
+    if (day === dayOf(week)) return;
+    setOpenDay(day);
+    setPicked({ ...picked, [week.week]: { day, from: day > dayOf(week) ? "later" : "earlier" } });
   }
 
   return (
@@ -110,16 +123,28 @@ export default function PlanCalendar({ plan, fresh }) {
         </p>
       )}
       {!saved && <p role="alert">Your browser is blocking storage, so your ticks will be lost when you leave this page.</p>}
-      {plan.calendar.weeks.map((week) => {
+      {weeks.map((week) => {
+        const open = isOpen(week);
+        const shown = dayOf(week);
         const weekIds = week.days.flatMap(taskIds);
-        const place = week.days.findIndex((day) => day.day === openDay);
-        const overview = (
-          <>
+        const place = week.days.findIndex((day) => day.day === shown);
+        const head = (
           <div className="plan-week-head">
             {desktop && <WeekRing done={countDone(weekIds)} total={weekIds.length} />}
-            <h2 tabIndex={desktop ? -1 : undefined}>Week {week.week}: {week.theme}</h2>
+            {desktop && <p className="week-dates">{dateRange(week.days)}{week.days.some((day) => day.date === today) && " (this week)"}</p>}
+            {desktop ? (
+              <h2 tabIndex={-1}>
+                <button type="button" className="week-toggle" aria-expanded={open} aria-controls={`week-${week.week}-days week-${week.week}-tasks`}
+                  onClick={() => setFolds({ ...folds, [week.week]: !open })}>
+                  Week {week.week}: {week.theme}
+                </button>
+              </h2>
+            ) : <h2>Week {week.week}: {week.theme}</h2>}
             <span className="help">Whole week: {countDone(weekIds)} of {weekIds.length} tasks done</span>
+            {desktop && <span className="week-chevron" aria-hidden="true" />}
           </div>
+        );
+        const dayBar = (
           <nav className="day-bar" aria-label={`Days in week ${week.week}`}>
             {desktop && place >= 0 && <span className="day-marker" style={{ "--place": place }} aria-hidden="true" />}
             {week.days.map((day) => {
@@ -127,8 +152,8 @@ export default function PlanCalendar({ plan, fresh }) {
               const ids = taskIds(day);
               const states = [day.date === today && "Today", countDone(ids) === ids.length && "All done"].filter(Boolean);
               return (
-                <button key={day.day} type="button" className="day-pill" aria-pressed={openDay === day.day}
-                  aria-label={[`${weekday} ${date}`, ...states].join(", ")} onClick={(event) => show(day.day, event.currentTarget)}>
+                <button key={day.day} type="button" className="day-pill" aria-pressed={shown === day.day}
+                  aria-label={[`${weekday} ${date}`, ...states].join(", ")} onClick={() => show(week, day.day)}>
                   {weekday}
                   {desktop ? <Ring done={countDone(ids)} total={ids.length}><b>{date}</b></Ring> : <b>{date}</b>}
                   {/* An empty line keeps every button the same height. */}
@@ -137,71 +162,80 @@ export default function PlanCalendar({ plan, fresh }) {
               );
             })}
           </nav>
-          </>
         );
-        return (
-        <section key={week.week} className={desktop ? "plan-week" : "card plan-week"}>
-          {desktop ? <div className={fresh === week.week ? "card week-card is-fresh" : "card week-card"}>{overview}</div> : overview}
-          {week.days.filter((day) => day.day === openDay).map((day) => {
-            const ids = taskIds(day);
-            const done = countDone(ids);
-            return (
-              <section key={day.day} id={`day-${day.day}`} className="plan-day" data-from={(desktop && from) || undefined}
-                aria-label={`${formatDay(day.date)}, Day ${day.day}: ${day.title}`}>
-                <div className="plan-day-head">
-                  <div>
-                    <p className="plan-day-date">{formatDay(day.date)}{day.date === today && " (today)"}</p>
-                    <h3>Day {day.day}: {day.title}</h3>
-                  </div>
-                  <div className="today-status">
-                    <span className={desktop ? "day-count" : "chip"} role="status">{done} of {ids.length} tasks done</span>
-                    {desktop && <span className="day-cheer" key={encouragement(done, ids.length)}>{encouragement(done, ids.length)}</span>}
-                    <span className="today-progress" aria-hidden="true">
-                      <span style={{ width: `${(done / ids.length) * 100}%` }} />
-                    </span>
-                  </div>
+        const openDays = week.days.filter((day) => day.day === shown).map((day) => {
+          const ids = taskIds(day);
+          const done = countDone(ids);
+          return (
+            <section key={day.day} id={`day-${day.day}`} className="plan-day" data-from={(desktop && picked[week.week]?.from) || undefined}
+              aria-label={`${formatDay(day.date)}, Day ${day.day}: ${day.title}`}>
+              <div className="plan-day-head">
+                <div>
+                  <p className="plan-day-date">{formatDay(day.date)}{day.date === today && " (today)"}</p>
+                  <h3>Day {day.day}: {day.title}</h3>
                 </div>
-                {BLOCKS.map(([block, blockName, icon]) => {
-                  const left = day.blocks[block].filter((_, i) => !ticks.has(`${day.day}-${block}-${i}`)).length;
-                  return (
-                  <div key={block} className={`slot time-${block}${desktop ? " card" : ""}`}>
-                    <span className="slot-icon"><Icon name={icon} /></span>
-                    <h4>{blockName}</h4>
-                    {desktop && <p className={left ? "slot-count" : "slot-count is-done"}>{left ? `${day.blocks[block].length - left} of ${day.blocks[block].length} done` : "All done"}</p>}
-                    <ul className="tasks">
-                      {day.blocks[block].map((task, i) => {
-                        const id = `${day.day}-${block}-${i}`;
-                        const type = TYPE_NAMES[task.type] ?? task.type;
-                        return (
-                          <li key={id} className={ticks.has(id) ? "task done" : "task"}>
-                            <label>
-                              <input type="checkbox" checked={ticks.has(id)} onChange={() => toggle(id)}
-                                aria-label={`${type}: ${task.task}`} />
-                              <span className="task-text">
-                                <span className="tag" aria-hidden="true">{type}</span>
-                                {task.task}
-                              </span>
-                            </label>
-                            {/* Folded (except safety reminders), so the day reads as a short checklist; the details are one click away. */}
-                            {task.steps.length > 0 && (
-                              <details className="steps" open={task.steps.some((step) => SAFETY.test(step))}>
-                                <summary>How to do it<span className="visually-hidden">: {task.task}</span></summary>
-                                <ol>
-                                  {task.steps.map((step, s) => <li key={s}>{step}</li>)}
-                                </ol>
-                              </details>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                  );
-                })}
-              </section>
-            );
-          })}
-        </section>
+                <div className="today-status">
+                  <span className={desktop ? "day-count" : "chip"} role="status">{done} of {ids.length} tasks done</span>
+                  {desktop && <span className="day-cheer" key={encouragement(done, ids.length)}>{encouragement(done, ids.length)}</span>}
+                  <span className="today-progress" aria-hidden="true">
+                    <span style={{ width: `${(done / ids.length) * 100}%` }} />
+                  </span>
+                </div>
+              </div>
+              {BLOCKS.map(([block, blockName, icon]) => {
+                const left = day.blocks[block].filter((_, i) => !ticks.has(`${day.day}-${block}-${i}`)).length;
+                return (
+                <div key={block} className={`slot time-${block}${desktop ? " card" : ""}`}>
+                  <span className="slot-icon"><Icon name={icon} /></span>
+                  <h4>{blockName}</h4>
+                  {desktop && <p className={left ? "slot-count" : "slot-count is-done"}>{left ? `${day.blocks[block].length - left} of ${day.blocks[block].length} done` : "All done"}</p>}
+                  <ul className="tasks">
+                    {day.blocks[block].map((task, i) => {
+                      const id = `${day.day}-${block}-${i}`;
+                      const type = TYPE_NAMES[task.type] ?? task.type;
+                      return (
+                        <li key={id} className={ticks.has(id) ? "task done" : "task"}>
+                          <label>
+                            <input type="checkbox" checked={ticks.has(id)} onChange={() => toggle(id)}
+                              aria-label={`${type}: ${task.task}`} />
+                            <span className="task-text">
+                              <span className="tag" aria-hidden="true">{type}</span>
+                              {task.task}
+                            </span>
+                          </label>
+                          {/* Folded (except safety reminders), so the day reads as a short checklist; the details are one click away. */}
+                          {task.steps.length > 0 && (
+                            <details className="steps" open={task.steps.some((step) => SAFETY.test(step))}>
+                              <summary>How to do it<span className="visually-hidden">: {task.task}</span></summary>
+                              <ol>
+                                {task.steps.map((step, s) => <li key={s}>{step}</li>)}
+                              </ol>
+                            </details>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+                );
+              })}
+            </section>
+          );
+        });
+        return desktop ? (
+          <section key={week.week} className={open ? "plan-week is-open" : "plan-week"}>
+            <div className={fresh === week.week ? "card week-card is-fresh" : "card week-card"}>
+              {head}
+              <Fold id={`week-${week.week}-days`}>{dayBar}</Fold>
+            </div>
+            <Fold id={`week-${week.week}-tasks`}>{openDays}</Fold>
+          </section>
+        ) : (
+          <section key={week.week} className="card plan-week">
+            {head}
+            {dayBar}
+            {openDays}
+          </section>
         );
       })}
     </>

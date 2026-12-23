@@ -62,10 +62,10 @@
   .week-card { scroll-margin-top: 24px; }
   .week-card h2:focus { outline: none; } /* focused by the page, not reachable with Tab */
   .week-card.is-fresh { scroll-margin-top: 48px; animation: plan-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; } /* 24px gap + the 24px it still has to rise */
-  .week-card.is-fresh + .plan-day:not([data-from]) > * { animation: plan-rise 0.7s 0.12s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-  .week-card.is-fresh + .plan-day:not([data-from]) > .time-morning { animation-delay: 0.2s; }
-  .week-card.is-fresh + .plan-day:not([data-from]) > .time-afternoon { animation-delay: 0.28s; }
-  .week-card.is-fresh + .plan-day:not([data-from]) > .time-evening { animation-delay: 0.36s; }
+  .plan-week:has(.is-fresh) .plan-day:not([data-from]) > * { animation: plan-rise 0.7s 0.12s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .plan-week:has(.is-fresh) .plan-day:not([data-from]) > .time-morning { animation-delay: 0.2s; }
+  .plan-week:has(.is-fresh) .plan-day:not([data-from]) > .time-afternoon { animation-delay: 0.28s; }
+  .plan-week:has(.is-fresh) .plan-day:not([data-from]) > .time-evening { animation-delay: 0.36s; }
 
   .plan-replace { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: var(--r-md); background: var(--warning-soft); color: var(--ink); font-weight: 600; }
   .plan-replace .icon { flex: none; }
