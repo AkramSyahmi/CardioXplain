@@ -218,7 +218,7 @@ export default function PlanCalendar({ plan, fresh }) {
                       return (
                         <li key={id} className={ticks.has(id) ? "task done" : "task"}>
                           <label>
-                            <input type="checkbox" checked={ticks.has(id)} onChange={() => toggle(id)}
+                            <input type="checkbox" className="round-tick" checked={ticks.has(id)} onChange={() => toggle(id)}
                               aria-label={`${type}: ${task.task}`} />
                             <span className="task-text">
                               <span className="tag" aria-hidden="true">{type}</span>

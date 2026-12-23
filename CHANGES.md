@@ -90,6 +90,7 @@ Used to update Chapter 3 and explain changes in Chapter 4.
 | 83 | 2026-12-24 | Desktop sidebar: smaller and quieter group names, a thin divider above the profile instead of a grey box, and a smaller collapse button whose arrow leans on hover. | The group names and the grey box drew attention away from the menu | Chapter 4 (user interface) |
 | 84 | 2026-12-24 | Desktop sidebar: the account area (avatar, name, role) gets a soft grey background on hover. | It now answers the mouse like the rest of the sidebar | Chapter 4 (user interface) |
 | 85 | 2026-12-24 | Desktop sidebar: the logo is centred across the full width. | The space on its left and right was not equal | Chapter 4 (user interface) |
+| 86 | 2026-12-24 | Desktop dashboard: Today's plan uses the same round green tick as the Health Action Plan. | The same task had two different checkboxes on two pages | Chapter 4 (user interface) |
 
 ## Report fixes to do
 

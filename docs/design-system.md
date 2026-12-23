@@ -157,10 +157,10 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 
 ### Health Action Plan
 
-- Desktop styles are under `.plan` in `PlanCalendar.css`, so the dashboard's Today's plan, which shares some classes, stays as it is.
+- Desktop styles are under `.plan` in `PlanCalendar.css`, so the dashboard's Today's plan, which shares some classes, stays as it is. Only the tick is shared.
 - Rings and bars are green (`--success`). Blue means the open day or today. A finished day also gets a tick and the words "All done".
 - The week's percentage uses normal rounding (risk percentages are still rounded down). The plan length is two radio buttons drawn as a segmented control (`.segments`).
-- The tick is a real checkbox drawn as a circle. With forced colours the browser's own checkbox comes back.
+- The tick (`.round-tick`) is a real checkbox drawn as a circle: 28px here, 24px in Today's plan on the dashboard (`--tick-size`). With forced colours the browser's own checkbox comes back.
 - "How to do it" is a native `<details>`. Steps with a safety reminder start open.
 - Every week folds on its own (`.week-fold`). At first only the current week is open: the last one that has started, or week 1. A newly generated week arrives folded, unless today is in it. A folded week stays in the page but is hidden from the keyboard and screen readers. Each week keeps its own open day.
 - While a week is generated, its button is the status: light blue, a turning ring, "Generating Week 2 of 5". It uses `aria-disabled`, so it keeps the keyboard focus. There is no percentage, because the real progress is not known.

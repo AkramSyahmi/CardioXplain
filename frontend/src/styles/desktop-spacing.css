@@ -165,7 +165,7 @@
   .dash .today-tasks { gap: 0; }
   .dash .today-tasks li { border-top: 1px solid transparent; }
   .dash .today-tasks li:not(.folded) ~ li:not(.folded) { border-top-color: var(--line); } /* no line above the first task shown */
-  .dash .today-tasks label { padding: 14px 0; border-radius: 0; background: none; box-shadow: none; } /* the icon carries the time of day */
+  .dash .today-tasks label { --tick-size: 24px; grid-template-columns: 24px 30px minmax(0, 1fr); column-gap: 8px; padding: 14px 0; border-radius: 0; background: none; box-shadow: none; } /* the icon carries the time of day */
   .dash .today-foot > :is(a, button) { padding: 0 10px; } /* one row at 1280px */
 
   /* Show All / Show Fewer: each extra task opens to its own height while it fades in and slides down 8px. The card and

@@ -68,9 +68,9 @@
   .slot .tasks { grid-column: 1 / -1; }
 }
 
-/* Desktop: the week with its rings, then the open day as three white cards. Under .plan, so the dashboard's Today's plan stays as it is. */
+/* Desktop: the week with its rings, then the open day as three white cards. Under .plan, so the dashboard's Today's plan stays as it is (only the round tick is shared). */
 @media (min-width: 1101px) {
-  .plan {
+  .plan, .today-tasks {
     --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.6l4 4L18 8'/%3E%3C/svg%3E") center / contain no-repeat;
     --done: #23935a; /* --success, a little darker: the white tick on it passes 3:1 */
   }
@@ -155,16 +155,17 @@
   .plan .task-text { max-width: 72ch; font-size: 1.125rem; font-weight: 600; line-height: 1.45; letter-spacing: -0.012em; text-wrap: pretty; transition: color var(--glide); }
   .plan .tag { display: block; margin: 0 0 2px; padding: 0; background: none; color: var(--time); font-size: var(--text-md); font-weight: 600; letter-spacing: 0; }
 
-  /* Round tick: the green grows from the middle, then the tick is drawn from left to right. */
-  .plan .task input { appearance: none; position: relative; width: 28px; height: 28px; padding: 0; margin: 3px 0 0; border: 2px solid #8f949b; border-radius: 50%; background: none; cursor: pointer; transition: border-color var(--glide), transform var(--quick); }
-  .plan .task label:hover input:not(:checked) { border-color: var(--done); }
-  .plan .task label:active input { transform: scale(0.88); }
-  .plan .task input::before, .plan .task input::after { content: ""; position: absolute; inset: -2px; }
-  .plan .task input::before { border-radius: 50%; background: var(--done); transform: scale(0); transition: transform var(--move); }
-  .plan .task input::after { background: #fff; mask: var(--tick); clip-path: inset(0 100% 0 0); transition: clip-path var(--quick); }
-  .plan .task input:checked { border-color: var(--done); }
-  .plan .task input:checked::before { transform: none; }
-  .plan .task input:checked::after { clip-path: inset(0); transition: clip-path var(--glide) 0.12s; }
+  /* Round tick, shared with Today's plan on the dashboard (--tick-size): the green grows from the middle, then the tick is drawn from left to right. */
+  .page > main .round-tick { appearance: none; position: relative; width: var(--tick-size, 28px); height: var(--tick-size, 28px); padding: 0; margin: 0; border: 2px solid #8f949b; border-radius: 50%; background: none; cursor: pointer; transition: border-color var(--glide), transform var(--quick); }
+  .plan .task .round-tick { margin-top: 3px; } /* level with the first line of text */
+  .page > main label:hover .round-tick:not(:checked) { border-color: var(--done); }
+  .page > main label:active .round-tick { transform: scale(0.88); }
+  .page > main .round-tick::before, .page > main .round-tick::after { content: ""; position: absolute; inset: -2px; }
+  .page > main .round-tick::before { border-radius: 50%; background: var(--done); transform: scale(0); transition: transform var(--move); }
+  .page > main .round-tick::after { background: #fff; mask: var(--tick); clip-path: inset(0 100% 0 0); transition: clip-path var(--quick); }
+  .page > main .round-tick:checked { border-color: var(--done); }
+  .page > main .round-tick:checked::before { transform: none; }
+  .page > main .round-tick:checked::after { clip-path: inset(0); transition: clip-path var(--glide) 0.12s; }
 
   /* How to do it */
   .plan .steps { margin-left: 44px; padding-bottom: 10px; }
@@ -177,8 +178,8 @@
   .plan .task ol li::marker { color: var(--time); font-weight: 700; }
 }
 @media (min-width: 1101px) and (forced-colors: active) {
-  .plan .task input { appearance: auto; }
-  .plan .task input::before, .plan .task input::after { content: none; }
+  .page > main .round-tick { appearance: auto; }
+  .page > main .round-tick::before, .page > main .round-tick::after { content: none; }
 }
 @keyframes day-later { from { opacity: 0; transform: translateX(32px); } }
 @keyframes day-earlier { from { opacity: 0; transform: translateX(-32px); } }
