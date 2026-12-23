@@ -159,7 +159,7 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 
 - Desktop styles are under `.plan` in `PlanCalendar.css`, so the dashboard's Today's plan, which shares some classes, stays as it is.
 - Rings and bars are green (`--success`). Blue means the open day or today. A finished day also gets a tick and the words "All done".
-- The week's percentage is rounded down, so 100% means every task is done.
+- The week's percentage uses normal rounding (risk percentages are still rounded down). The plan length is two radio buttons drawn as a segmented control (`.segments`).
 - The tick is a real checkbox drawn as a circle. With forced colours the browser's own checkbox comes back.
 - "How to do it" is a native `<details>`. Steps with a safety reminder start open.
 - Phones keep the plain day buttons and grey task boxes.

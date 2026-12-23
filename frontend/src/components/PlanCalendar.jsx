@@ -59,7 +59,7 @@ function Ring({ done, total, children }) {
 }
 
 function WeekRing({ done, total }) {
-  const percent = useCounted(Math.floor((done / total) * 100)); // rounded down: 100% only when every task is done
+  const percent = useCounted(Math.round((done / total) * 100));
   return <Ring done={done} total={total}><b>{percent}<small>%</small></b></Ring>;
 }
 

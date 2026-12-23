@@ -34,11 +34,39 @@
 .plan-generated { color: var(--ink-2); font-weight: 600; }
 .plan-note { margin: 0 0 16px; }
 
-/* Desktop: plan length choices and the generate button on one compact row. */
+/* Desktop: the length as a segmented control, with the button that uses it on the same row. */
 @media (min-width: 1101px) {
-  .plan-create { padding: 18px var(--card-pad); }
-  .plan-create-body { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 24px; row-gap: 12px; }
-  .plan-create-body > p { flex-basis: 100%; margin: 0; }
-  .plan-create .plan-length { margin: 0; }
+  .plan-create { padding: var(--card-pad); }
+  .plan-create-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 32px; }
+  .plan-create-body > p { grid-column: 1 / -1; justify-self: start; margin: 0; }
+  .plan-create .plan-length { display: grid; gap: 10px; margin: 0; }
+  .plan-create .plan-length legend { margin-bottom: 10px; font-weight: 700; }
+  .plan-create .plan-length .help { margin: 0; }
   .plan-create .submit-row { margin: 0; }
+  .plan-create .submit-row button { min-width: 220px; min-height: 56px; }
+  /* Working: same look as Simulate, so the waiting text stays easy to read. The bar at the bottom shows it is moving. */
+  .plan-create .submit-row button:disabled { opacity: 1; background: var(--blue-dark); cursor: progress; }
+  .plan-replace { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: var(--r-md); background: var(--warning-soft); color: var(--ink); font-weight: 600; }
+  .plan-replace .icon { flex: none; }
+
+  /* Two radio buttons on one track; a white thumb glides to the chosen one. */
+  .segments { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 360px; padding: 4px; border-radius: var(--pill); background: var(--panel-hover); }
+  .segments::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc(50% - 4px); border-radius: var(--pill); background: var(--tile); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+  .segments:has(label:last-child input:checked)::before { transform: translateX(100%); }
+  .segments label { position: relative; display: grid; place-items: center; min-height: 44px; border-radius: var(--pill); color: var(--ink-2); font-weight: 600; cursor: pointer; transition: color 0.25s; }
+  .segments label:has(:checked), .segments label:hover { color: var(--ink); }
+  .segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .segments label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+  /* "Make a new plan" folded under an existing plan */
+  .plan-new { margin-top: 0; padding-block: 12px; }
+  .plan-new summary { justify-content: space-between; list-style: none; font-size: 1.05rem; }
+  .plan-new summary::-webkit-details-marker { display: none; }
+  .plan-new summary::after { content: ""; width: 8px; height: 8px; margin: -4px 4px 0 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+  .plan-new[open] summary { margin-bottom: 0; }
+  .plan-new[open] summary::after { transform: translateY(3px) rotate(225deg); }
+  .plan-new .plan-create-body { padding: 12px 4px 16px 0; }
+}
+@media (min-width: 1101px) and (forced-colors: active) {
+  .segments label:has(:checked) { outline: 2px solid; }
 }

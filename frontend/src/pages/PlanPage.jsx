@@ -7,6 +7,7 @@ import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import PlanCalendar from "../components/PlanCalendar.jsx";
 import { formatDateTime } from "../format.js";
+import useMedia from "../useMedia.js";
 import "./PlanPage.css";
 import Skeleton from "../components/Skeleton.jsx";
 
@@ -30,6 +31,7 @@ export default function PlanPage() {
   const [riskCategory, setRiskCategory] = useState("");
   const [length, setLength] = useState(7);
   const [busy, setBusy] = useState("");
+  const desktop = useMedia("(min-width: 1101px)");
 
   useEffect(() => {
     apiRequest("/action-plan")
@@ -72,16 +74,31 @@ export default function PlanPage() {
     <div className="plan-create-body">
       {lifestyle && <p className="chip">Using your What-If values.</p>}
       {notice && <p className="help">{notice}</p>}
-      {plan && <p className="help">A new plan replaces this one. Your ticks do not carry over.</p>}
+      {plan && <p className="help plan-replace">{desktop && <Icon name="alert" size={18} />}A new plan replaces this one. Your ticks do not carry over.</p>}
       <fieldset className="plan-length">
         <legend>Plan length</legend>
-        <label className="choice">
-          <input type="radio" name="length" checked={length === 7} onChange={() => setLength(7)} /> 7-day plan
-        </label>
-        <label className="choice">
-          <input type="radio" name="length" checked={length === 30} onChange={() => setLength(30)} /> 30-day plan
-          (built one week at a time)
-        </label>
+        {desktop ? (
+          <>
+            <div className="segments">
+              {[7, 30].map((days) => (
+                <label key={days}>
+                  <input type="radio" name="length" checked={length === days} onChange={() => setLength(days)} />{days}-day plan
+                </label>
+              ))}
+            </div>
+            <p className="help">The 30-day plan is built one week at a time.</p>
+          </>
+        ) : (
+          <>
+            <label className="choice">
+              <input type="radio" name="length" checked={length === 7} onChange={() => setLength(7)} /> 7-day plan
+            </label>
+            <label className="choice">
+              <input type="radio" name="length" checked={length === 30} onChange={() => setLength(30)} /> 30-day plan
+              (built one week at a time)
+            </label>
+          </>
+        )}
       </fieldset>
       <div className="submit-row">
         <button type="button" onClick={generate} disabled={Boolean(busy)}>

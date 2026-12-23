@@ -163,9 +163,9 @@
 }
 @media (min-width: 1101px) and (prefers-reduced-motion: no-preference) {
   /* Opens to its own height. A browser without this opens it at once. */
-  .plan .steps { interpolate-size: allow-keywords; }
-  .plan .steps::details-content { height: 0; overflow: clip; opacity: 0; transition: height 0.4s var(--settle), opacity 0.3s, content-visibility 0.4s allow-discrete; }
-  .plan .steps[open]::details-content { height: auto; opacity: 1; }
+  .plan details { interpolate-size: allow-keywords; }
+  .plan details::details-content { height: 0; overflow: clip; opacity: 0; transition: height 0.4s var(--settle), opacity 0.3s, content-visibility 0.4s allow-discrete; }
+  .plan details[open]::details-content { height: auto; opacity: 1; }
 }
 @media (min-width: 1101px) and (forced-colors: active) {
   .plan .task input { appearance: auto; }

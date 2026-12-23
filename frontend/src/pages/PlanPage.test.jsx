@@ -223,9 +223,28 @@ test("desktop: rings, counts and cheer follow the ticks, and ticks are still sav
   expect(screen.getByText("4 of 4 tasks done")).toBeInTheDocument();
   expect(screen.getByText("Everything is done. Well done!")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Mon 16, All done" })).toHaveAttribute("aria-pressed", "true");
-  expect(await screen.findByText("14")).toBeInTheDocument(); // 4 of 28, in the ring
+  expect(await screen.findByText("14")).toBeInTheDocument(); // 4 of 28 = 14.3, in the ring
   expect(JSON.parse(localStorage.getItem("cardioxplain_plan_7_2026-11-16T09:00:00"))).toHaveLength(4);
   await userEvent.click(screen.getByRole("button", { name: "Tue 17" }));
   expect(screen.getByRole("region", { name: "Tue 17 Nov 2026, Day 2: Day 2 focus" })).toBeInTheDocument();
+  await userEvent.click(screen.getAllByRole("checkbox")[0]);
+  expect(await screen.findByText("18")).toBeInTheDocument(); // 5 of 28 = 17.9: normal rounding
+  vi.unstubAllGlobals();
+});
+
+test("desktop: the segmented control picks the length and the replace warning stays", async () => {
+  vi.stubGlobal("matchMedia", (query) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} }));
+  const api = mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, plan(7, [week(1, 16)])],
+    "POST /action-plan": [201, plan(30, [week(1, 16)])] });
+  renderApp("/plan");
+  await userEvent.click(await screen.findByText("Make a new plan"));
+  expect(screen.getByText("A new plan replaces this one. Your ticks do not carry over.")).toBeInTheDocument();
+  expect(screen.getByRole("radio", { name: "7-day plan" })).toBeChecked();
+  await userEvent.click(screen.getByRole("radio", { name: "30-day plan" }));
+  expect(api.mock.calls.some(([, o]) => o.method === "POST")).toBe(false); // choosing a length does not replace anything
+  await userEvent.click(screen.getByRole("button", { name: "Generate a new plan" }));
+  expect(await screen.findByText("30-day plan, 7 days ready")).toBeInTheDocument();
+  const body = JSON.parse(api.mock.calls.find(([, o]) => o.method === "POST")[1].body);
+  expect(body).toEqual({ length: 30 });
   vi.unstubAllGlobals();
 });
