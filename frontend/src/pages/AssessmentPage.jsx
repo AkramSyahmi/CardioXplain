@@ -154,7 +154,9 @@ export default function AssessmentPage() {
           </div>
           {/* Always there, so the cards do not change height while the user types. */}
           <p className={bmi ? "bmi-note" : "bmi-note bmi-empty"}>
-            {bmi ? <>Your BMI: <span className="bmi-value">{bmi}</span></> : "BMI: enter height and weight"}
+            {/* The key makes the text fade when it changes between the two states, not on every number typed. */}
+            <span key={bmi ? "value" : "empty"} className="bmi-text">{bmi ? "Your BMI: " : "BMI: enter height and weight"}</span>
+            {bmi && <span className="bmi-value">{bmi}</span>}
           </p>
         </section>
 
@@ -202,7 +204,7 @@ export default function AssessmentPage() {
           <div>
             {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{error}</p>}
             <p className="help">
-              {estimated.length > 0 && <><b>Estimated inputs:</b> typical values will stand in for {estimatedNames(estimated)}. </>}
+              {estimated.length > 0 && <span className="estimated-note"><b>Estimated inputs:</b> typical values will stand in for {estimatedNames(estimated)}. </span>}
               Your result is an estimate, not a medical diagnosis.
             </p>
           </div>

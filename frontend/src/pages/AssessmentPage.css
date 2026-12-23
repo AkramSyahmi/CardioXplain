@@ -5,13 +5,17 @@
   .assessment-form .form-section h2 { margin-bottom: 24px; }
   .assessment-form .step-num { --round: 32px; background: var(--blue-soft); color: var(--blue); font-size: 0.95rem; letter-spacing: 0; }
 
-  /* Fields */
+  /* Fields. The edge is as light as it can be: 3.05:1 on white (WCAG 1.4.11 needs 3:1).
+     The focus line is always there but see-through, so it fades in and out instead of jumping. */
+  .assessment-form { --field-line: #8f949b; }
   .assessment-form .field-grid { gap: 24px 20px; }
   .assessment-form .label-unit { color: var(--ink-2); font-weight: 500; }
-  .assessment-form .field :is(input, select) { min-height: 52px; padding-left: 16px; font-size: 1.05rem; font-weight: 500; transition: border-color var(--glide), background-color var(--glide), box-shadow var(--glide); }
+  .assessment-form .field :is(input, select) { min-height: 52px; padding-left: 16px; font-size: 1.05rem; font-weight: 500; }
+  .assessment-form :is(.field input, .field select, .check-chip input) { outline: 2px solid transparent; outline-offset: -1px; box-shadow: 0 0 0 0 rgba(33, 85, 245, 0); transition: border-color var(--glide), background-color var(--glide), background-size var(--glide), outline-color var(--glide), box-shadow var(--glide), color var(--glide); }
+  .assessment-form .field :is(input, select):hover:not(:disabled, :focus-visible) { border-color: var(--ink-2); }
   .assessment-form select { background-position: right 16px center; }
   .assessment-form select:has(option[value=""]:checked) { color: var(--ink-2); } /* nothing chosen yet */
-  .assessment-form .field :is(input, select):focus-visible { outline: 2px solid var(--blue); outline-offset: -1px; box-shadow: 0 0 0 5px rgba(33, 85, 245, 0.14); }
+  .assessment-form :is(.field input, .field select, .check-chip input):focus-visible { outline-color: var(--blue); box-shadow: 0 0 0 5px rgba(33, 85, 245, 0.14); }
   .assessment-form .field input:disabled { border-color: transparent; cursor: not-allowed; }
   .assessment-form .field .help { margin-top: 0; }
   .assessment-form .field-group > .help { margin-top: 10px; }
@@ -20,15 +24,16 @@
   /* A field with a problem: red edge, and the message eases in under it. */
   .assessment-form .field:has(.field-error) :is(input, select) { box-shadow: 0 0 0 1px var(--error-ink); }
   .assessment-form .field:has(.field-error) :is(input, select):focus-visible { outline-color: var(--error-ink); box-shadow: 0 0 0 5px rgba(180, 35, 42, 0.12); }
-  .assessment-form :is(.field-error, .form-error, .bmi-value, .field select ~ .help) { animation: form-in 0.3s cubic-bezier(0, 0, 0.5, 1); }
+  .assessment-form :is(.field-error, .form-error, .field select ~ .help) { interpolate-size: allow-keywords; overflow: clip; animation: form-open var(--glide); } /* opens to its own height, so the form below slides */
+  .assessment-form :is(.bmi-text, .bmi-value, .estimated-note) { animation: form-in var(--glide); }
 
   /* "I don't know": a plain tick box with its explanation under it. */
   .assessment-form .unknown-row { display: grid; gap: 0; margin-top: 12px; }
   .assessment-form .unknown-row .check-chip { gap: 12px; padding: 0; border: 0; border-radius: var(--r-xs); background: none; }
   .assessment-form .unknown-row .help { padding-left: 34px; }
-  .assessment-form .check-chip input { appearance: none; flex: none; width: 22px; height: 22px; margin: 0; padding: 0; border-radius: 7px; background: var(--tile) center / 14px no-repeat; transition: border-color var(--glide), background-color var(--glide); }
+  .assessment-form .check-chip input { appearance: none; flex: none; width: 22px; height: 22px; margin: 0; padding: 0; border-radius: 7px; background: var(--tile) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 7.5 3 3 6-7'/%3E%3C/svg%3E") center / 0 no-repeat; } /* the tick grows from the middle */
   .assessment-form .check-chip:hover input { border-color: var(--blue); }
-  .assessment-form .check-chip input:checked { border-color: var(--blue); background-color: var(--blue); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 7.5 3 3 6-7'/%3E%3C/svg%3E"); }
+  .assessment-form .check-chip input:checked { border-color: var(--blue); background-color: var(--blue); background-size: 14px; }
 
   /* BMI: a quiet row at the bottom of the card. The row is always there, so nothing moves while the user types. */
   .assessment-form .form-section:first-child { display: flex; flex-direction: column; }
@@ -40,13 +45,14 @@
 
   /* The one main action */
   .assessment-form .assess-submit { gap: 32px; margin-top: 12px; }
-  .assessment-form .assess-submit button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: 240px; min-height: 60px; padding: 0 36px; font-size: 1.15rem; letter-spacing: -0.01em; box-shadow: 0 6px 16px rgba(33, 85, 245, 0.24); transition: background-color var(--glide), box-shadow var(--glide), transform var(--glide); }
-  .assessment-form .assess-submit button:hover:not(:disabled) { box-shadow: 0 8px 22px rgba(33, 85, 245, 0.32); }
-  .assessment-form .assess-submit button:disabled { opacity: 1; background: var(--blue-dark); box-shadow: none; cursor: progress; } /* working, not unavailable */
+  .assessment-form .assess-submit button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: 240px; min-height: 60px; padding: 0 36px; font-size: 1.15rem; letter-spacing: -0.01em; }
+  .assessment-form .assess-submit button:disabled { opacity: 1; background: var(--blue-dark); cursor: progress; } /* working, not unavailable */
   .assessment-form .assess-submit button:disabled::before { content: ""; width: 18px; height: 18px; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; border-radius: 50%; animation: form-spin 0.9s linear infinite; }
 }
 @media (min-width: 1101px) and (forced-colors: active) {
   .assessment-form .check-chip input { appearance: auto; } /* Windows high contrast needs the browser's own tick */
+  .assessment-form :is(.field input, .field select, .check-chip input):not(:focus-visible) { outline-style: none; } /* it would show see-through lines */
 }
 @keyframes form-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes form-open { from { height: 0; margin-top: -8px; padding-block: 0; opacity: 0; } }
 @keyframes form-spin { to { transform: rotate(360deg); } }
