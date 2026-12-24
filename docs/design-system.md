@@ -249,7 +249,7 @@ Every page after login is: sidebar, page header, content, footer. `Layout.jsx` d
 - **Short windows (620px high or less):** the menu scrolls inside the sidebar, so Sign Out is always reachable.
 - **Content:** starts 24px from the sidebar and ends 24px from the window edge, up to 1680px wide, then it stays centred. There is one width for all pages. Add a narrower one only when a page needs it.
 - **Page header:** always `<PageHeader>`: title, one line of text (phones also show the icon), and a fact or the main action on the right. It is 104px high. Facts are plain text and end where the cards end.
-- **Footer:** 13px. Attribution and medical disclaimer in `#515154`, a thin line as wide as the content, then name and year, tagline and country in `#6e6e73`. No links, because the sidebar has them. On short pages it sits at the bottom of the window.
+- **Footer:** 12px in `#6e6e73`, left-aligned in a column of up to 980px, centred in the area beside the sidebar. Attribution and medical disclaimer, a thin line, then name and year, tagline and country. No links, because the sidebar has them. On short pages it sits at the bottom of the window.
 - **Scrolling:** the window is the only page scroller. Long tables, the chat and the short-window menu may scroll inside themselves. A new page opens at the top.
 
 ## Accessibility
