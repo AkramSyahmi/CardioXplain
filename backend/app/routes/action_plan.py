@@ -66,7 +66,7 @@ def _add_week(prediction, calendar):
     top = (prediction.shap.all_shap_values if prediction.shap else [])[:3]
     week = health_week(prediction.risk_category, prediction.risk_score, top, calendar["lifestyle"],
                        week_number, math.ceil(calendar["length"] / 7), days_in_week,
-                       [w["theme"] for w in calendar["weeks"]], reply_language())
+                       [w["theme"] for w in calendar["weeks"]], reply_language(), prediction.estimated_fields or [])
     start = date.fromisoformat(calendar["start_date"])
     for offset, day in enumerate(week["days"]):
         number = done + offset + 1

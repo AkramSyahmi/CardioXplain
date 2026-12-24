@@ -4,7 +4,7 @@ from flask import Blueprint, g, jsonify
 from app import db
 from app.auth import login_required
 from app.models import Prediction
-from app.services.llm_service import DISCLAIMER, LLMUnavailable, translate_text
+from app.services.llm_service import DISCLAIMER, LLMUnavailable, fallback_narrative, is_forecast, translate_text
 from app.validation import reply_language
 from ml.features import risk_percent
 
@@ -18,7 +18,16 @@ def _summary(p):
 
 
 def _texts(narrative):
-    """The explanation in every language it is saved in. Records from before CHANGES.md #93 are English."""
+    """The explanation in every language it is saved in. Records from before CHANGES.md #93 are English.
+
+    Some old explanations call the result a future risk, which the model does not estimate. The ready-made text is
+    shown instead; the saved record does not change (CHANGES.md #96).
+    """
+    if is_forecast(narrative.narrative_text):
+        p = narrative.prediction
+        top = p.shap.all_shap_values if p.shap else []
+        return {lang: fallback_narrative(p.risk_score, p.risk_category, top, p.estimated_fields or [], lang)
+                for lang in ("en", "ms")}
     return narrative.texts or {"en": narrative.narrative_text}
 
 

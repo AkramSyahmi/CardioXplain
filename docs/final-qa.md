@@ -36,8 +36,6 @@ Not tested: a real screen reader, other browsers, a published website, many user
 
 | Level | Problem | Demo | Real use |
 |---|---|---|---|
-| High | Care Navigator often says the result is a "10 year" risk | Avoid asking what the result means | Must fix |
-| High | AI text can treat a typical value as a real healthy reading | Use real numbers in the demo | Must fix |
 | High | The AI instructions say lifestyle is only Yes/No, but cigarettes per day change the score | Small | Must fix |
 | High | Debug mode is on and failed logins are not limited | None | Must fix |
 | Medium | No privacy page, although health inputs go to DeepSeek | Be ready to explain | Must fix |

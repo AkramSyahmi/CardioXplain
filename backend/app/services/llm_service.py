@@ -35,6 +35,25 @@ UNSAFE_PATTERNS = [
 ]
 
 
+# What the percentage is (CHANGES.md #96). Without this the AI often called it a 10-year risk.
+RISK_MEANING = (
+    "About the risk percentage: it is the model's estimate of how likely it is that cardiovascular disease is present "
+    "now. It is not a diagnosis. It is not a forecast, and it has no time period: never link it to 10 years, any other "
+    "number of years, the future or developing a disease later. "
+)
+
+# An explanation of a result that still sounds like a forecast. Only used for explanations: in the Care Navigator a
+# sentence like "10 years after you stop smoking" can be correct.
+FORECAST_PATTERNS = [
+    re.compile(pattern, re.IGNORECASE) for pattern in (
+        r"\b(10|ten)[\s\-\u2010-\u2013]*years?\b", r"\b(next|coming|within)\s+(\w+\s+){0,2}(years?|decades?)\b",
+        r"\blater\s+develop", r"\bwould\b[^.]{0,25}\bdevelop", r"\b(chances?|likely|likelihood|probability)\b[^.]{0,60}\bdevelop",
+        r"\b(10|sepuluh)\s+tahun\b", r"\btahun(-tahun)?\s+(akan\s+datang|hadapan)\b", r"\bmasa\s+(hadapan|depan)\b",
+        r"\bakan\s+menghidapi?\b",
+    )
+]
+
+
 # Added to the prompt when the user chose Bahasa Melayu (CHANGES.md #93). The word list keeps the AI's terms the same as
 # the website's (frontend/src/locales/ms.js).
 MALAY_RULE = (
@@ -112,6 +131,10 @@ def is_safe(text):
     return not any(pattern.search(text) for pattern in UNSAFE_PATTERNS)
 
 
+def is_forecast(text):
+    return any(pattern.search(text) for pattern in FORECAST_PATTERNS)
+
+
 def _percent(score):
     return risk_percent(score)
 
@@ -163,7 +186,7 @@ def _estimated_rule(estimated):
             "reading, and never call it normal, healthy, good or high for this user, because nobody measured it. ")
 
 
-def _fallback_narrative(risk_score, category, top, estimated=(), lang="en"):
+def fallback_narrative(risk_score, category, top, estimated=(), lang="en"):
     """Pre-written explanation used when the LLM is unavailable or unsafe (3.2.8.2 step 6)."""
     if lang == "ms":
         text = f"Anggaran risiko kardiovaskular anda ialah {CATEGORIES_MS[category]} ({_percent(risk_score)}%). "
@@ -188,10 +211,10 @@ def _fallback_narrative(risk_score, category, top, estimated=(), lang="en"):
 def risk_narrative(risk_score, category, top, estimated=(), values=None, lang="en"):
     """Plain-language explanation of a risk result (UC-400). Returns (text, source)."""
     system = ("You are a health assistant that explains cardiovascular disease risk results "
-              "to a general audience with no medical training. " + SAFETY_RULES + LANGUAGE_RULES[lang])
+              "to a general audience with no medical training. " + RISK_MEANING + SAFETY_RULES + LANGUAGE_RULES[lang])
     prompt = (
         f"Predicted risk category: {category}\n"
-        f"Predicted probability: {_percent(risk_score)}%\n"
+        f"Model's estimate that cardiovascular disease is present now: {_percent(risk_score)}%\n"
         + (f"Top contributing factors (from SHAP):\n{_factor_lines(top, estimated)}\n" if top else "")
         + ("Lifestyle (the model itself only uses Yes/No for these):\n"
            + "\n".join(_lifestyle_lines(values)) + "\n" if values else "")
@@ -204,10 +227,10 @@ def risk_narrative(risk_score, category, top, estimated=(), values=None, lang="e
     try:
         text = chat(system, [{"role": "user", "content": prompt}], max_tokens=SHORT_REPLY[lang])
     except LLMUnavailable:
-        return _fallback_narrative(risk_score, category, top, estimated, lang), "fallback"
-    if not is_safe(text):
+        return fallback_narrative(risk_score, category, top, estimated, lang), "fallback"
+    if not is_safe(text) or is_forecast(text):
         log_event("LLM_UNSAFE", "risk narrative replaced by fallback")
-        return _fallback_narrative(risk_score, category, top, estimated, lang), "fallback"
+        return fallback_narrative(risk_score, category, top, estimated, lang), "fallback"
     return text, "llm"
 
 
@@ -291,7 +314,7 @@ def simulation_narrative(original, simulated, changes, points, lang="en"):
             ignored.append("The model did check the other changes, but for these values they made no difference to the estimate."
                            if ignored else "The model did check this, but for these values it made no difference to the estimate.")
     system = ("You are a health assistant that explains what a risk model did in a what-if simulation, "
-              "for a general audience. " + SAFETY_RULES + LANGUAGE_RULES[lang])
+              "for a general audience. " + RISK_MEANING + SAFETY_RULES + LANGUAGE_RULES[lang])
     prompt = (
         f"Risk before the change: {before}\n"
         f"Risk after the simulated change: {after}\n"
@@ -383,24 +406,33 @@ def parse_week(text, days_in_week):
             "days": [{"title": day["title"], "blocks": {b: day["blocks"][b] for b in PLAN_BLOCKS}} for day in days]}
 
 
-def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in_week, previous_themes=(), lang="en"):
+def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in_week, previous_themes=(), lang="en",
+                estimated=()):
     """One week of the day-by-day calendar plan (UC-1000 steps 3-5).
 
-    lifestyle: smoke, alco, active, weight, bmi and the amounts (may be None). Returns {"theme", "days"}.
+    lifestyle: smoke, alco, active, weight, bmi and the amounts (may be None). estimated: inputs the user did not
+    know, so the plan does not treat them as readings (CHANGES.md #96). Returns {"theme", "days"}.
     Raises LLMUnavailable if the LLM fails, the reply has the wrong shape, or any text is unsafe.
     There is no fallback plan (UC-1000 E1 shows a message instead).
     """
     system = ("You are a health coach who writes practical, encouraging day-by-day lifestyle plans for "
-              "people with no medical training. " + SAFETY_RULES + LANGUAGE_RULES[lang])
+              "people with no medical training. " + RISK_MEANING + SAFETY_RULES + LANGUAGE_RULES[lang])
     profile = "\n".join([*_lifestyle_lines(lifestyle),
                          f"- Weight: {lifestyle['weight']} kg, BMI: {lifestyle['bmi']}"])
     progress = (f"Earlier weeks: {'; '.join(previous_themes)}. Make this week slightly more challenging "
                 "and build on them.\n" if previous_themes else "")
     caution = ("Because the risk is High, keep workouts light (e.g. easy walking) and include a reminder to see a "
                "doctor before starting a new exercise programme.\n" if category == "High" else "")
+    unknown = ""
+    if estimated:
+        unknown = (_estimated_rule(estimated) + "Do not base a task on them as if they were a known problem or known to be "
+                   "fine; general healthy habits are still welcome. "
+                   + ("On one day of this week, include one habit task to get them checked at a clinic or pharmacy."
+                      if week == 1 else "") + "\n")
     prompt = (
         f"Predicted cardiovascular risk: {category} ({_percent(risk_score)}%)\n"
-        + (f"Top contributing factors (from SHAP):\n{_factor_lines(top)}\n" if top else "")
+        + (f"Top contributing factors (from SHAP):\n{_factor_lines([_in_words(item) for item in top], estimated)}\n" if top else "")
+        + unknown
         + f"Current lifestyle:\n{profile}\n"
         + f"Write week {week} of {total_weeks} of a health action plan: {days_in_week} days, numbered from 1.\n"
         + progress + caution
@@ -437,7 +469,7 @@ def navigator_reply(messages, category=None, top=None, estimated=(), lang="en"):
               "help, in simple language for people with no medical training. Keep answers under "
               "150 words. If a question is not about health, politely say you can only help with "
               "heart health topics. If the user describes chest pain or other emergency symptoms, say this "
-              "tool cannot help with emergencies and tell them to call 999 immediately. " + SAFETY_RULES)
+              "tool cannot help with emergencies and tell them to call 999 immediately. " + RISK_MEANING + SAFETY_RULES)
     if category:
         system += f"\nThe user's latest risk category is {category}."
         if top:
