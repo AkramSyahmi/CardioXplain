@@ -206,12 +206,16 @@
   .row-dots { display: grid; place-items: center; width: var(--h-md); padding: 0; background: none; color: var(--ink-2); }
   .row-dots .icon { stroke-width: 2.4; }
   .row-dots:hover:not(:disabled), .row-dots:has(+ :popover-open) { background: var(--panel-hover); color: var(--ink); }
+  .row-dots:active:not(:disabled) { background: #d8d8de; }
+  .page > main .accounts .row-dots { transition: background-color 0.18s ease-out, color 0.18s ease-out, transform 0.18s ease-out; }
+  .page > main .accounts .row-dots:active:not(:disabled) { transform: scale(0.94); transition-duration: 0.15s; }
 
   /* The same small white menu as the language menu, opening from its button and closing the same way. */
   .row-menu { position: fixed; inset: auto; width: 264px; margin: 0; padding: 6px; border: 0; border-radius: 16px; background: var(--tile); color: var(--ink); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.14);
-    opacity: 0; transform: scale(0.96); transition: opacity 0.18s ease-out, transform 0.18s ease-out, display 0.18s allow-discrete, overlay 0.18s allow-discrete; }
+    opacity: 0; transform: translateY(var(--from, -6px)) scale(0.95); transition: opacity 0.2s ease-out, transform 0.2s var(--settle), display 0.2s allow-discrete, overlay 0.2s allow-discrete; }
   .row-menu:popover-open { opacity: 1; transform: none; }
-  @starting-style { .row-menu:popover-open { opacity: 0; transform: scale(0.96); } }
+  @starting-style { .row-menu:popover-open { opacity: 0; transform: translateY(var(--from, -6px)) scale(0.95); } }
+  .page > main .row-menu button { transition: background-color 0.15s ease-out; }
   .row-menu button { display: block; width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 10px; background: none; color: var(--ink); font-size: var(--text-label); font-weight: 500; text-align: left; }
   .row-menu button:hover:not(:disabled), .row-menu button:focus-visible { background: var(--panel); color: var(--ink); }
   .row-menu button:focus-visible { outline-offset: -3px; }

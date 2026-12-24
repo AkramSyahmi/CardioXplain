@@ -202,7 +202,7 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 ### User Management (admin)
 
 - Desktop rows are in `pages/AccountRow.jsx`: avatar with initials, name and email, status, date and a three-dot menu. The group title already gives the role, so there is no role column. Phones and tablets keep the controls in the row.
-- The menu is a native popover: Escape, a click elsewhere or scrolling closes it. The arrow keys move through it. It opens upwards near the bottom of the window.
+- The menu is a native popover: Escape, a click elsewhere or scrolling closes it. The arrow keys move through it. It opens upwards near the bottom of the window. The button gets a grey circle on hover, a darker one while pressed (0.15-0.18s); the menu takes 0.2s and moves out of its button.
 - Two rules, checked on the page and again by the server: nobody deactivates their own account, and one active administrator always stays. A blocked choice is grey and says why.
 - Changing a role, setting a password and deactivating open a dialog that shows the full name and email. Deactivate starts on Cancel. Reactivating needs no question, because it can be undone.
 - Changes to your own account say what will happen: a new password signs you out, and giving up the role closes the administrator pages.

@@ -21,6 +21,7 @@ function RowMenu({ user, items }) {
     if (event.newState !== "open") return;
     const button = document.getElementById(`actions-${user.user_id}`).getBoundingClientRect();
     const up = button.bottom + MENU_ROOM > window.innerHeight;
+    menu.current.style.setProperty("--from", up ? "6px" : "-6px"); // it comes out of the button and goes back to it
     Object.assign(menu.current.style, {
       left: `${button.right - MENU_WIDTH}px`,
       top: up ? "auto" : `${button.bottom + 6}px`,
