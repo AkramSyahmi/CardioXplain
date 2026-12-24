@@ -1,8 +1,9 @@
 // UC-900 Monitor Model Performance (Figure 3.34).
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { locale, t } from "../i18n.jsx";
 
 const LOG_PREVIEW = 10; // the log can hold 50 rows; the rest are one click away
+const LOG_PREVIEW_DESKTOP = 5;
 import { apiRequest } from "../api.js";
 import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
@@ -11,6 +12,7 @@ import { formatDateTime, logAction, logDescription } from "../format.js";
 import "./AdminPages.css";
 import Skeleton from "../components/Skeleton.jsx";
 import useMedia from "../useMedia.js";
+import useChartsInView from "../useChartsInView.js";
 
 const CATEGORY_ORDER = ["Low", "Moderate", "High"];
 /** Risk categories always read Low, Moderate, High (the API sends them alphabetically). */
@@ -156,14 +158,14 @@ function RiskDonut({ distribution }) {
   const total = rows.reduce((sum, [, n]) => sum + n, 0);
   const gap = rows.filter(([, n]) => n > 0).length > 1 ? 1 : 0;
   return (
-    <div className="donut-row">
+    <div className="donut-row linked">
       <div className="donut" aria-hidden="true">
         <svg viewBox="0 0 100 100">
           <circle className="donut-track" cx="50" cy="50" r="42" />
           {rows.map(([name, n], i) => {
             const before = rows.slice(0, i).reduce((sum, [, m]) => sum + m, 0);
             return n > 0 && (
-              <circle key={name} cx="50" cy="50" r="42" pathLength="100" stroke={CATEGORY_COLOUR[name]}
+              <circle key={name} data-part={i} cx="50" cy="50" r="42" pathLength="100" stroke={CATEGORY_COLOUR[name]}
                 strokeDasharray={`${Math.max(share(n, total) - gap, 0.5)} 100`} strokeDashoffset={-share(before, total)} />
             );
           })}
@@ -171,8 +173,8 @@ function RiskDonut({ distribution }) {
         <span><b>{count(total)}</b>{t("assessments")}</span>
       </div>
       <ul className="donut-key">
-        {rows.map(([name, n]) => (
-          <li key={name}>
+        {rows.map(([name, n], i) => (
+          <li key={name} data-part={i}>
             <i style={{ background: CATEGORY_COLOUR[name] }} aria-hidden="true" />
             <span>{t(name)}</span>
             <b>{count(n)}</b>
@@ -202,13 +204,16 @@ function Usage({ stats }) {
         <h3>{t("Risk distribution")}</h3>
         <RiskDonut distribution={stats.risk_distribution} />
       </div>
-      <div className="card reliability">
+      <div className="card reliability linked">
         <h3>{t("LLM reliability")}</h3>
         {calls ? <p><b>{rate.toFixed(1)}%</b> {t("of LLM calls succeeded")}</p> : <p>{t("No LLM calls yet.")}</p>}
-        <span className="bar" aria-hidden="true"><i style={{ width: `${rate}%` }} /></span>
+        <span className="bar split" aria-hidden="true">
+          {success > 0 && <i data-part="0" style={{ flexGrow: success }} />}
+          {failed > 0 && <i data-part="1" className="is-failed" style={{ flexGrow: failed }} />}
+        </span>
         <dl>
-          <div><dt>{t("Successful")}</dt><dd>{count(success)}</dd></div>
-          <div className="is-failed"><dt>{t("Failed")}</dt><dd>{count(failed)}</dd></div>
+          <div data-part="0"><dt>{t("Successful")}</dt><dd>{count(success)}</dd></div>
+          <div data-part="1" className="is-failed"><dt>{t("Failed")}</dt><dd>{count(failed)}</dd></div>
         </dl>
       </div>
     </div>
@@ -221,8 +226,11 @@ export default function AdminDashboardPage() {
   const [stats, statsError] = useAdminData("/admin/stats");
   const [logs, logsError] = useAdminData("/admin/logs?limit=50");
   const [allLogs, setAllLogs] = useState(false);
+  const page = useRef(null);
+  useChartsInView(page, desktop && Boolean(model || stats), [model, stats]);
+  const preview = desktop ? LOG_PREVIEW_DESKTOP : LOG_PREVIEW;
   // Desktop keeps the older rows in the table, folded, so they can open and close smoothly.
-  const shownLogs = logs ? (allLogs || desktop ? logs.logs : logs.logs.slice(0, LOG_PREVIEW)) : [];
+  const shownLogs = logs ? (allLogs || desktop ? logs.logs : logs.logs.slice(0, preview)) : [];
 
   return (
     <>
@@ -230,7 +238,7 @@ export default function AdminDashboardPage() {
         {model && !desktop && <span className="chip">AUC {model.metrics.auc}</span>}
       </PageHeader>
 
-      <section className="admin-section">
+      <section className="admin-section" ref={page}>
         <h2>{t("Model evaluation")}</h2>
         {modelError && <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(modelError)}</p>}
         {!model && !modelError && <Skeleton lines={5} />}
@@ -260,7 +268,7 @@ export default function AdminDashboardPage() {
       <section className="admin-section card">
         <h2>{t("Recent activity")}</h2>
         {logsError && <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(logsError)}</p>}
-        {desktop && !logs && !logsError && <Skeleton cards={0} lines={8} />}
+        {desktop && !logs && !logsError && <Skeleton cards={0} lines={5} />}
         {logs && logs.logs.length === 0 && <p>{t("No activity yet.")}</p>}
         {logs && logs.logs.length > 0 && (
           <div className="table-scroll">
@@ -270,20 +278,20 @@ export default function AdminDashboardPage() {
             </thead>
             <tbody>
               {shownLogs.map((log, i) => (
-                <tr key={log.log_id} className={desktop && i >= LOG_PREVIEW ? (allLogs ? "extra" : "extra folded") : undefined}>
+                <tr key={log.log_id} className={desktop && i >= preview ? (allLogs ? "extra" : "extra folded") : undefined}>
                   <td><div>{formatDateTime(log.timestamp)}</div></td>
                   <td><div>{logAction(log.action)}</div></td>
-                  <td><div>{log.user_id ?? "-"}</div></td>
-                  <td><div>{logDescription(log.description)}</div></td>
+                  <td><div>{log.user_id ?? (desktop ? "—" : "-")}</div></td>
+                  <td><div>{logDescription(log.description) || (desktop && "—")}</div></td>
                 </tr>
               ))}
             </tbody>
           </table>
           </div>
         )}
-        {logs && (desktop || !allLogs) && logs.logs.length > LOG_PREVIEW && (
+        {logs && (desktop || !allLogs) && logs.logs.length > preview && (
           <button type="button" className="btn btn-light show-more" aria-expanded={desktop ? allLogs : undefined} onClick={() => setAllLogs(!allLogs)}>
-            {allLogs ? t("Show Fewer") : t("Show All {n}", { n: logs.logs.length })}
+            {allLogs ? t("Show Less") : t("Show All {n}", { n: logs.logs.length })}
           </button>
         )}
       </section>

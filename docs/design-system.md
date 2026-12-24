@@ -194,8 +194,9 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - The AUC bar runs from 0.5 (guessing) to 1.0 (perfect), so it is shorter than the number may suggest.
 - Confusion matrix: still a real table. Each percentage is a share of its row, and it also sets how blue the cell is. Blue is used because these are counts, not risk levels.
 - Risk colours appear only in the category check and the ring, where they mean Low, Moderate and High. The number is always written beside the colour.
-- LLM success is rounded down to one decimal, so one failure never reads as 100%.
-- Hyperparameters are a native `<details>`. Older activity rows stay in the table, folded and hidden from the keyboard and screen readers, until "Show All".
+- LLM success is rounded down to one decimal, so one failure never reads as 100%. The bar has a green part and a muted red part, sized by the two counts.
+- Motion: every chart plays its opening once, when it scrolls into view (`useChartsInView`). Pointing at a part of the ring or the LLM bar, or at its name, quiets the other parts. The numbers are always visible, so nothing depends on hover.
+- Hyperparameters are a native `<details>`. Older activity rows stay in the table, folded and hidden from the keyboard and screen readers, until "Show All". Five are shown at first; an empty cell has a dash.
 - Phones and tablets keep the plain tiles and tables.
 
 ## Messages and empty pages

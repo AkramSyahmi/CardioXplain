@@ -472,6 +472,7 @@ export default {
   "False negative": "Negatif palsu",
   "True positive": "Positif benar",
   "Percentages are shares of the row. A darker cell is a larger share.": "Peratusan dikira bagi setiap baris. Petak lebih gelap bermakna bahagian lebih besar.",
+  "Show Less": "Tunjukkan Kurang",
   "Hyperparameters ({n})": "Hiperparameter ({n})",
   "assessments": "penilaian",
   "Totals": "Jumlah",

@@ -216,6 +216,7 @@ describe("Model Performance on desktop", () => {
     expect(parts.map((part) => Number(part.getAttribute("stroke-dashoffset")).toFixed(1))).toEqual(["0.0", "-33.3", "-83.3"]);
     expect(screen.getByText("93.0%")).toBeInTheDocument(); // 40 of 43
     expect(screen.getByText("Failed").parentElement).toHaveTextContent("Failed3");
+    expect([...document.querySelectorAll(".bar.split i")].map((part) => part.style.flexGrow)).toEqual(["40", "3"]);
   });
 
   test("a new system shows zeros, and one failure never reads as 100%", async () => {
@@ -233,11 +234,12 @@ describe("Model Performance on desktop", () => {
   test("older activity opens and closes with one button", async () => {
     open(STATS, { logs: Array.from({ length: 25 }, (_, i) => ({ log_id: 100 - i, user_id: 3, action: "LOGIN", description: "", timestamp: "2026-06-12T08:48:00" })) });
     const button = await screen.findByRole("button", { name: "Show All 25" });
-    expect(document.querySelectorAll(".log-table .folded")).toHaveLength(15);
+    expect(document.querySelector(".log-table tbody tr").textContent).toMatch(/Signed in3—$/); // no description
+    expect(document.querySelectorAll(".log-table .folded")).toHaveLength(20);
     await userEvent.click(button);
     expect(document.querySelectorAll(".log-table .folded")).toHaveLength(0);
     expect(button).toHaveAttribute("aria-expanded", "true");
-    await userEvent.click(screen.getByRole("button", { name: "Show Fewer" }));
-    expect(document.querySelectorAll(".log-table .folded")).toHaveLength(15);
+    await userEvent.click(screen.getByRole("button", { name: "Show Less" }));
+    expect(document.querySelectorAll(".log-table .folded")).toHaveLength(20);
   });
 });
