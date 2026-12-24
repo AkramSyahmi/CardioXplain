@@ -97,6 +97,7 @@ Used to update Chapter 3 and explain changes in Chapter 4.
 | 90 | 2026-12-24 | Result page: the "In plain words" heading is 24px at every desktop width. | On smaller desktops it was almost the same size as the sentence under it | Chapter 4 (user interface) |
 | 91 | 2026-12-24 | Result page: the "In plain words" heading is 27px on desktop. | At 24px it was still close to the 22px sentence under it | Chapter 4 (user interface) |
 | 92 | 2026-12-24 | Result page: the "In plain words" heading is brand blue on desktop. | The plain explanation is the part most users should read first | Chapter 4 (user interface) |
+| 93 | 2026-12-24 | The whole website works in English and Bahasa Melayu. A language menu is in the sidebar account area and on the login page (desktop). The choice is kept in the browser (`cx-language`). All page texts, charts, messages, dates and disclaimers use one dictionary, `frontend/src/locales/ms.js`. The AI writes explanations, simulation texts, health plans and Care Navigator answers in the chosen language. Saved explanations and plan weeks are translated once by the AI and stored; a translation that changes a number is not used. Two nullable JSON columns were added: `llm_narratives.texts` and `health_plans.translations`. The safety filter also checks Malay phrases. | The target users are Malaysian adults, and many read health information more easily in Bahasa Melayu. | Ch3 system design (database, interface), Ch4 implementation and testing |
 
 ## Report fixes to do
 

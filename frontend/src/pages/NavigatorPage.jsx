@@ -1,5 +1,6 @@
 // UC-700 Use Care Navigator (Figure 3.33). The chat lives only in this page; nothing is stored.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { rich, t } from "../i18n.jsx";
 import Markdown from "react-markdown";
 import { Link } from "react-router";
 import { apiRequest } from "../api.js";
@@ -9,10 +10,6 @@ import { formatDate } from "../format.js";
 import useMedia from "../useMedia.js";
 import { scrollBehavior } from "../motion.js";
 import "./NavigatorPage.css";
-
-const GREETING =
-  "Hello! I'm your CardioXplain Care Navigator, an AI assistant. I can explain heart health, risk factors " +
-  "and the main factors in your latest result. How can I help you today?";
 
 // Only questions the AI can answer from what POST /navigator gives it: the category and the top 3 factors.
 const ABOUT_RESULT = ["Which factors affected my result?", "What should I ask my doctor?"];
@@ -141,55 +138,54 @@ export default function NavigatorPage() {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) submit(event);
   }
 
-  const suggested = latest === null ? GENERAL : [...ABOUT_RESULT, ...GENERAL];
+  const suggested = (latest === null ? GENERAL : [...ABOUT_RESULT, ...GENERAL]).map((text) => t(text));
 
   // The parts below are the same on every screen; only their arrangement differs.
   const facts = (
     <>
       {latest === null ? (
-        <p>You have no result yet, so I can only answer general questions.{" "}
-          <Link to="/assessment">Start an assessment</Link></p>
+        <p>{t("You have no result yet, so I can only answer general questions.")}{" "}
+          <Link to="/assessment">{t("Start an assessment")}</Link></p>
       ) : (
         <>
-          <p><b>I can see:</b> the risk category of your latest result and the three factors that affected it most.</p>
-          <p><b>I cannot see:</b> your exact score, older results, What-If results or Health Action Plan.</p>
+          <p>{rich("<b>I can see:</b> the risk category of your latest result and the three factors that affected it most.")}</p>
+          <p>{rich("<b>I cannot see:</b> your exact score, older results, What-If results or Health Action Plan.")}</p>
         </>
       )}
-      <p><b>Not saved:</b> this chat clears when you leave or refresh the page.</p>
+      <p>{rich("<b>Not saved:</b> this chat clears when you leave or refresh the page.")}</p>
     </>
   );
   const conversation = messages.map((m, i) => (
     <li key={i} className={`msg msg-${m.role}`}>
-      <strong className={desktop ? "visually-hidden" : undefined}>{SPEAKER[m.role]}:</strong>{" "}
-      {m.role === "error" ? <span role="alert">{m.content}</span>
+      <strong className={desktop ? "visually-hidden" : undefined}>{t(SPEAKER[m.role])}:</strong>{" "}
+      {m.role === "error" ? <span role="alert">{t(m.content)}</span>
         : m.role === "assistant" ? <Markdown allowedElements={REPLY_ELEMENTS} components={REPLY_COMPONENTS} unwrapDisallowed>{m.content}</Markdown>
         : m.content}
     </li>
   ));
   const note = (
     <>
-      {question.length >= MAX_QUESTION - 100 && <b>{question.length} of {MAX_QUESTION} characters used. </b>}
-      AI answers can be wrong. Your result is an estimate, not a diagnosis or a forecast for future years.
+      {question.length >= MAX_QUESTION - 100 && <b>{t("{n} of {max} characters used.", { n: question.length, max: MAX_QUESTION })} </b>}
+      {t("AI answers can be wrong. Your result is an estimate, not a diagnosis or a forecast for future years.")}
     </>
   );
   const emergency = (
     <>
       <Icon name="alert" size={20} />
-      <span><b>Chest pain or trouble breathing?</b> Do not wait for an answer here. Call{" "}
-        <b>999</b> in Malaysia, or your local emergency number.</span>
+      <span>{rich("<b>Chest pain or trouble breathing?</b> Do not wait for an answer here. Call <b>999</b> in Malaysia, or your local emergency number.")}</span>
     </>
   );
   const form = (
     <form className="ask" onSubmit={submit}>
-      <label htmlFor="question" className="visually-hidden">Your question</label>
+      <label htmlFor="question" className="visually-hidden">{t("Your question")}</label>
       <textarea id="question" ref={input} rows={1} value={question} onChange={(e) => setQuestion(e.target.value)}
         onKeyDown={onKeyDown} maxLength={MAX_QUESTION} aria-describedby="chat-note"
-        placeholder="Ask about heart health or your result..." />
+        placeholder={t("Ask about heart health or your result...")} />
       {desktop ? (
         <button type="submit" className={busy ? "send is-busy" : question.trim() ? "send" : "send is-empty"} disabled={busy}>
-          {!busy && <Icon name="up" size={22} />}<span className="visually-hidden">Send</span>
+          {!busy && <Icon name="up" size={22} />}<span className="visually-hidden">{t("Send")}</span>
         </button>
-      ) : <button type="submit" disabled={busy}>Send</button>}
+      ) : <button type="submit" disabled={busy}>{t("Send")}</button>}
     </form>
   );
 
@@ -204,31 +200,30 @@ export default function NavigatorPage() {
       <div className={started ? "navigator is-started" : "navigator"}>
         <header className="nav-welcome" ref={head}>
           {!started && <span className="nav-icon" aria-hidden="true"><Icon name="pulse" size={32} /></span>}
-          <h1>Care Navigator</h1>
-          {started && <button type="button" className="new-chat" onClick={startAgain}><Icon name="plus" size={18} />New Conversation</button>}
+          <h1>{t("Care Navigator")}</h1>
+          {started && <button type="button" className="new-chat" onClick={startAgain}><Icon name="plus" size={18} />{t("New Conversation")}</button>}
           {!started && (
             <>
-              <h2>How can I help you today?</h2>
+              <h2>{t("How can I help you today?")}</h2>
               <p>
-                I'm an AI assistant. I can explain heart health
-                {latest === null ? <> and risk factors. You have no result yet, so I can only answer general questions. <Link to="/assessment">Start an assessment</Link></>
-                  : ", risk factors and the main factors in your latest result."}
+                {latest === null ? <>{t("I'm an AI assistant. I can explain heart health and risk factors. You have no result yet, so I can only answer general questions.")} <Link to="/assessment">{t("Start an assessment")}</Link></>
+                  : t("I'm an AI assistant. I can explain heart health, risk factors and the main factors in your latest result.")}
               </p>
             </>
           )}
         </header>
 
         <div className="nav-talk" ref={log}>
-          <ol className="messages" role="log" aria-label="Conversation">
+          <ol className="messages" role="log" aria-label={t("Conversation")}>
             {conversation}
             {busy && (
               <li className="msg msg-assistant msg-busy">
-                <span className="typing" aria-hidden="true"><i /><i /><i /></span>Preparing an answer...
+                <span className="typing" aria-hidden="true"><i /><i /><i /></span>{t("Preparing an answer...")}
               </li>
             )}
           </ol>
           {ideas.length > 0 && (
-            <ul className={ideas.length === 4 ? "ideas ideas-even" : "ideas"} aria-label="Suggested questions">
+            <ul className={ideas.length === 4 ? "ideas ideas-even" : "ideas"} aria-label={t("Suggested questions")}>
               {ideas.map((text) => <li key={text}><button type="button" onClick={() => ask(text)}>{text}</button></li>)}
             </ul>
           )}
@@ -238,10 +233,10 @@ export default function NavigatorPage() {
           <p className="emergency">{emergency}</p>
           {form}
           <div className="nav-foot">
-            <p id="chat-note" className="help chat-note"><b>Educational only, not medical advice.</b> {note}</p>
-            <button type="button" className="facts-button" popoverTarget="nav-facts">Privacy and limits</button>
-            <div id="nav-facts" className="chat-facts" popover="auto" role="group" aria-label="Privacy and limits">
-              {latest && <p><b>Using your latest result,</b> {formatDate(latest.prediction_date)}</p>}
+            <p id="chat-note" className="help chat-note"><b>{t("Educational only, not medical advice.")}</b> {note}</p>
+            <button type="button" className="facts-button" popoverTarget="nav-facts">{t("Privacy and limits")}</button>
+            <div id="nav-facts" className="chat-facts" popover="auto" role="group" aria-label={t("Privacy and limits")}>
+              {latest && <p>{rich("<b>Using your latest result,</b> {date}", { date: formatDate(latest.prediction_date) })}</p>}
               {facts}
             </div>
           </div>
@@ -252,26 +247,26 @@ export default function NavigatorPage() {
 
   return (
     <>
-      <PageHeader icon="chat" title="Care Navigator" lead="Ask questions about your heart health and your results.">
-        <span className="chip"><strong>Educational only, not medical advice.</strong></span>
+      <PageHeader icon="chat" title={t("Care Navigator")} lead={t("Ask questions about your heart health and your results.")}>
+        <span className="chip"><strong>{t("Educational only, not medical advice.")}</strong></span>
       </PageHeader>
 
       <div className="chat-layout">
         <section className="card chat" aria-labelledby="chat-heading">
           <div className="chat-head">
-            <h2 id="chat-heading">Health chat</h2>
-            {latest && <span className="chip">Using your latest result, {formatDate(latest.prediction_date)}</span>}
+            <h2 id="chat-heading">{t("Health chat")}</h2>
+            {latest && <span className="chip">{t("Using your latest result, {date}", { date: formatDate(latest.prediction_date) })}</span>}
           </div>
-          <div className="chat-log" ref={log} role="log" aria-label="Conversation" tabIndex={0}>
+          <div className="chat-log" ref={log} role="log" aria-label={t("Conversation")} tabIndex={0}>
             <ol className="messages">
               <li className="msg msg-assistant">
-                <strong>Navigator:</strong> {GREETING}
+                <strong>{t("Navigator")}:</strong> {t("Hello! I'm your CardioXplain Care Navigator, an AI assistant. I can explain heart health, risk factors and the main factors in your latest result. How can I help you today?")}
               </li>
               <li className="chat-facts">
                 {facts}
               </li>
               {conversation}
-              {busy && <li className="msg msg-assistant msg-busy">Preparing an answer...</li>}
+              {busy && <li className="msg msg-assistant msg-busy">{t("Preparing an answer...")}</li>}
             </ol>
           </div>
 
@@ -282,8 +277,8 @@ export default function NavigatorPage() {
         </section>
 
         <section className="chat-side" aria-labelledby="suggest-heading">
-          <h2 id="suggest-heading">Suggested questions</h2>
-          <ul className="suggestions" aria-label="Suggested questions">
+          <h2 id="suggest-heading">{t("Suggested questions")}</h2>
+          <ul className="suggestions" aria-label={t("Suggested questions")}>
             {suggested.map((text) => (
               <li key={text}>
                 <button type="button" onClick={() => send(text)} disabled={busy}>{text}</button>

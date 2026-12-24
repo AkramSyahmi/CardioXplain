@@ -1,10 +1,12 @@
 // UC-100 Register & Login (Figures 3.25, 3.26).
 import { useState } from "react";
+import { t } from "../i18n.jsx";
 import { flushSync } from "react-dom";
 import { Navigate, useNavigate } from "react-router";
 import { homeFor, useAuth } from "../auth.jsx";
 import FieldError from "../components/FieldError.jsx";
 import Icon from "../components/Icon.jsx";
+import LanguageMenu from "../components/LanguageMenu.jsx";
 import LoginHeart from "../components/LoginHeart.jsx";
 import logoLight from "../assets/logo-light.png";
 import logo from "../assets/logo-full.png";
@@ -46,7 +48,7 @@ function PasswordField({ name, label, help: helpText, fields, ...input }) {
         <input id={name} name={name} type={shown ? "text" : "password"} required spellCheck={false} autoCapitalize="none"
           aria-invalid={Boolean(fields[name])} aria-describedby={describedBy(fields, name, help)} {...input} />
         <button type="button" className="eye" onClick={() => setShown(!shown)}
-          aria-label={`${shown ? "Hide" : "Show"} ${label.toLowerCase()}`}>
+          aria-label={shown ? t("Hide {label}", { label: label.toLowerCase() }) : t("Show {label}", { label: label.toLowerCase() })}>
           <Icon name={shown ? "eyeOff" : "eye"} />
         </button>
       </div>
@@ -137,7 +139,7 @@ export default function LoginPage() {
 
   return (
     <main className="login">
-      <section className="login-art" aria-label="About CardioXplain">
+      <section className="login-art" aria-label={t("About CardioXplain")}>
         <p className="login-logo">
           {/* Light logo on the dark desktop panel, full-colour logo on the white phone page. */}
           <picture>
@@ -149,58 +151,59 @@ export default function LoginPage() {
         {/* Heart and text are one group in the space under the logo. Hidden on phones. */}
         <div className="login-story">
           <LoginHeart />
-          <p className="login-line">Understand your risk. <span>Know what influences it.</span></p>
-          <p className="login-more">Explore cardiovascular risk factors through transparent, explainable AI.</p>
+          <p className="login-line">{t("Understand your risk.")} <span>{t("Know what influences it.")}</span></p>
+          <p className="login-more">{t("Explore cardiovascular risk factors through transparent, explainable AI.")}</p>
         </div>
       </section>
 
       <section className="login-panel">
+        <LanguageMenu />
         <div className="login-form">
-          <h1>{registering ? "Create your account" : "Welcome back"}</h1>
-          <p className="page-lead">{registering ? "Get started with CardioXplain" : "Sign in to your CardioXplain account"}</p>
+          <h1>{registering ? t("Create your account") : t("Welcome back")}</h1>
+          <p className="page-lead">{registering ? t("Get started with CardioXplain") : t("Sign in to your CardioXplain account")}</p>
 
-          <div role="tablist" aria-label="Sign in or create an account" className="login-tabs" onKeyDown={tabKeys}>
+          <div role="tablist" aria-label={t("Sign in or create an account")} className="login-tabs" onKeyDown={tabKeys}>
             <button type="button" role="tab" id="tab-signin" aria-controls="login-panel" aria-selected={!registering}
               tabIndex={registering ? -1 : 0} onClick={() => switchTab("signin")}>
-              Sign in
+              {t("Sign in")}
             </button>
             <button type="button" role="tab" id="tab-register" aria-controls="login-panel" aria-selected={registering}
               tabIndex={registering ? 0 : -1} onClick={() => switchTab("register")}>
-              Create account
+              {t("Create account")}
             </button>
           </div>
 
           {message && (
             <p role={message.kind === "error" ? "alert" : "status"} className={`login-status login-${message.kind}`}>
-              {message.kind !== "success" && <Icon name="alert" />}{message.text}
+              {message.kind !== "success" && <Icon name="alert" />}{t(message.text)}
             </p>
           )}
 
           <form id="login-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} onSubmit={submit}>
             {registering && (
               <div className="field">
-                <label htmlFor="full_name">Full name</label>
+                <label htmlFor="full_name">{t("Full name")}</label>
                 <input id="full_name" name="full_name" autoComplete="name" value={form.full_name} onChange={change} required
                   aria-invalid={Boolean(fields.full_name)} aria-describedby={describedBy(fields, "full_name")} />
                 <FieldError fields={fields} name="full_name" />
               </div>
             )}
             <div className="field">
-              <label htmlFor="email">Email address</label>
+              <label htmlFor="email">{t("Email address")}</label>
               <input id="email" name="email" type="email" autoComplete={registering ? "email" : "username"} value={form.email} onChange={change} required
                 aria-invalid={Boolean(fields.email)} aria-describedby={describedBy(fields, "email")} />
               <FieldError fields={fields} name="email" />
             </div>
             {/* key: switching tab makes a new box, so a shown password is hidden again. */}
-            <PasswordField key={tab} name="password" label="Password" fields={fields} value={form.password} onChange={change}
+            <PasswordField key={tab} name="password" label={t("Password")} fields={fields} value={form.password} onChange={change}
               autoComplete={registering ? "new-password" : "current-password"}
-              help={registering && "At least 8 characters, with an uppercase letter, a lowercase letter and a number."} />
+              help={registering && t("At least 8 characters, with an uppercase letter, a lowercase letter and a number.")} />
             {registering && (
-              <PasswordField name="confirm" label="Confirm password" fields={fields} value={form.confirm} onChange={change}
+              <PasswordField name="confirm" label={t("Confirm password")} fields={fields} value={form.confirm} onChange={change}
                 autoComplete="new-password" />
             )}
             <button type="submit" className="login-submit" disabled={busy}>
-              {busy === "register" ? "Creating account..." : busy ? "Signing in..." : registering ? "Create my account" : "Sign in"}
+              {busy === "register" ? t("Creating account...") : busy ? t("Signing in...") : registering ? t("Create my account") : t("Sign in")}
             </button>
           </form>
 
@@ -215,8 +218,7 @@ export default function LoginPage() {
             </div>
           )}
           <p className="help login-note">
-            CardioXplain is an educational research tool. Its risk estimates are not a medical diagnosis or a substitute
-            for professional medical advice.
+            {t("CardioXplain is an educational research tool. Its risk estimates are not a medical diagnosis or a substitute for professional medical advice.")}
           </p>
         </div>
       </section>

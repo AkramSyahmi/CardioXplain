@@ -1,5 +1,6 @@
 // UC-200 Perform Risk Assessment: the input form (Figure 3.28, Table 3.35).
 import { useEffect, useState } from "react";
+import { rich, t } from "../i18n.jsx";
 import { useNavigate } from "react-router";
 import { apiRequest } from "../api.js";
 import FieldError from "../components/FieldError.jsx";
@@ -12,7 +13,6 @@ import "./AssessmentPage.css";
 
 const NUMBER_FIELDS = ["age", "height", "weight", "ap_hi", "ap_lo", "cholesterol", "gluc",
   "cigarettes_per_day", "drinks_per_week", "activity_minutes"];
-const UNSURE = `If you are unsure, choose "I don't know" and ask for a check at a clinic.`;
 const EMPTY = { age: "", gender: "", height: "", weight: "", ap_hi: "", ap_lo: "",
   cholesterol: "", gluc: "", cigarettes_per_day: "", drinks_per_week: "", activity_minutes: "" };
 
@@ -52,13 +52,13 @@ function LevelField({ name, label, form, fields, onChange }) {
       <label htmlFor={name}>{label}</label>
       <select id={name} name={name} value={form[name]} onChange={onChange}
         {...described(fields, name, unknown && `${name}-help`, "level-help")}>
-        <option value="">Choose...</option>
-        <option value="1">Normal</option>
-        <option value="2">Above normal</option>
-        <option value="3">Well above normal</option>
-        <option value="unknown">I don't know</option>
+        <option value="">{t("Choose...")}</option>
+        <option value="1">{t("Normal")}</option>
+        <option value="2">{t("Above normal")}</option>
+        <option value="3">{t("Well above normal")}</option>
+        <option value="unknown">{t("I don't know")}</option>
       </select>
-      {unknown && <small id={`${name}-help`} className="help">"Normal" will be used and your result will be marked as estimated.</small>}
+      {unknown && <small id={`${name}-help`} className="help">{t("\"Normal\" will be used and your result will be marked as estimated.")}</small>}
       <FieldError fields={fields} name={name} />
     </div>
   );
@@ -130,85 +130,84 @@ export default function AssessmentPage() {
 
   return (
     <>
-      <PageHeader icon="plus" title="New Assessment" lead="Three short sections: about you, health measurements and lifestyle.">
-        {lastDate && <span className="chip">Last assessment: {formatDate(lastDate)}</span>}
-        {lastDate === "" && <span className="chip">Your first assessment</span>}
+      <PageHeader icon="plus" title={t("New Assessment")} lead={t("Three short sections: about you, health measurements and lifestyle.")}>
+        {lastDate && <span className="chip">{t("Last assessment")}: {formatDate(lastDate)}</span>}
+        {lastDate === "" && <span className="chip">{t("Your first assessment")}</span>}
       </PageHeader>
 
       <form className="assessment-form" onSubmit={submit} noValidate>
         <section className="card form-section" aria-labelledby="about-heading">
-          <h2 id="about-heading"><span className="step-num" aria-hidden="true">1</span>About you</h2>
+          <h2 id="about-heading"><span className="step-num" aria-hidden="true">1</span>{t("About you")}</h2>
           <div className="field-grid">
-            <NumberField name="age" label="Age" unit="years" help="Adults aged 18 to 100." {...shared} />
+            <NumberField name="age" label={t("Age")} unit={t("years")} help={t("Adults aged 18 to 100.")} {...shared} />
             <div className="field">
-              <label htmlFor="gender">Gender</label>
+              <label htmlFor="gender">{t("Gender")}</label>
               <select id="gender" name="gender" value={form.gender} onChange={change} {...described(fields, "gender")}>
-                <option value="">Choose...</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
+                <option value="">{t("Choose...")}</option>
+                <option value="male">{t("Male")}</option>
+                <option value="female">{t("Female")}</option>
               </select>
               <FieldError fields={fields} name="gender" />
             </div>
-            <NumberField name="height" label="Height" unit="cm" {...shared} />
-            <NumberField name="weight" label="Weight" unit="kg" {...shared} />
+            <NumberField name="height" label={t("Height")} unit="cm" {...shared} />
+            <NumberField name="weight" label={t("Weight")} unit="kg" {...shared} />
           </div>
           {/* Always there, so the cards do not change height while the user types. */}
           <p className={bmi ? "bmi-note" : "bmi-note bmi-empty"}>
             {/* The key makes the text fade when it changes between the two states, not on every number typed. */}
-            <span key={bmi ? "value" : "empty"} className="bmi-text">{bmi ? "Your BMI: " : "BMI: enter height and weight"}</span>
+            <span key={bmi ? "value" : "empty"} className="bmi-text">{bmi ? `${t("Your BMI")}: ` : t("BMI: enter height and weight")}</span>
             {bmi && <span className="bmi-value">{bmi}</span>}
           </p>
         </section>
 
         <section className="card form-section" aria-labelledby="health-heading">
-          <h2 id="health-heading"><span className="step-num" aria-hidden="true">2</span>Health measurements</h2>
-          <div className="field-group" role="group" aria-label="Blood pressure">
+          <h2 id="health-heading"><span className="step-num" aria-hidden="true">2</span>{t("Health measurements")}</h2>
+          <div className="field-group" role="group" aria-label={t("Blood pressure")}>
             <div className="field-grid">
-              <NumberField name="ap_hi" label="Systolic blood pressure" unit="mmHg" disabled={bpUnknown} helpId="bp-help" {...shared} />
-              <NumberField name="ap_lo" label="Diastolic blood pressure" unit="mmHg" disabled={bpUnknown} helpId="bp-help" {...shared} />
+              <NumberField name="ap_hi" label={t("Systolic blood pressure")} unit="mmHg" disabled={bpUnknown} helpId="bp-help" {...shared} />
+              <NumberField name="ap_lo" label={t("Diastolic blood pressure")} unit="mmHg" disabled={bpUnknown} helpId="bp-help" {...shared} />
             </div>
             <small id="bp-help" className="help">
-              The two numbers in a reading, e.g. 120/80: systolic is the first, diastolic the second.
+              {t("The two numbers in a reading, e.g. 120/80: systolic is the first, diastolic the second.")}
             </small>
             <div className="unknown-row">
               <label className="check-chip">
-                <input type="checkbox" checked={bpUnknown} onChange={toggleBpUnknown} aria-describedby="bp-unknown-help" /> I don't know my blood pressure
+                <input type="checkbox" checked={bpUnknown} onChange={toggleBpUnknown} aria-describedby="bp-unknown-help" /> {t("I don't know my blood pressure")}
               </label>
-              <small id="bp-unknown-help" className="help">A typical value (120/80) will be used and your result will be marked as estimated.</small>
+              <small id="bp-unknown-help" className="help">{t("A typical value (120/80) will be used and your result will be marked as estimated.")}</small>
             </div>
           </div>
-          <div className="field-group" role="group" aria-label="Cholesterol and glucose">
+          <div className="field-group" role="group" aria-label={t("Cholesterol and glucose")}>
             <div className="field-grid">
-              <LevelField name="cholesterol" label="Cholesterol level" {...shared} />
-              <LevelField name="gluc" label="Glucose level" {...shared} />
+              <LevelField name="cholesterol" label={t("Cholesterol level")} {...shared} />
+              <LevelField name="gluc" label={t("Glucose level")} {...shared} />
             </div>
-            <small id="level-help" className="help">{UNSURE}</small>
+            <small id="level-help" className="help">{t("If you are unsure, choose \"I don't know\" and ask for a check at a clinic.")}</small>
           </div>
         </section>
 
         <section className="card form-section" aria-labelledby="life-heading">
-          <h2 id="life-heading"><span className="step-num" aria-hidden="true">3</span>Lifestyle</h2>
+          <h2 id="life-heading"><span className="step-num" aria-hidden="true">3</span>{t("Lifestyle")}</h2>
           <div className="field-grid field-grid-3">
-            <NumberField name="cigarettes_per_day" label="Cigarettes per day" help="Enter 0 if you do not smoke." {...shared} />
-            <NumberField name="drinks_per_week" label="Alcoholic drinks per week"
-              help="One drink = a can of beer, a glass of wine or a shot. Enter 0 if you do not drink." {...shared} />
-            <NumberField name="activity_minutes" label="Moderate exercise" unit="minutes per week"
-              help="Activities like brisk walking or cycling. 150 minutes or more a week counts as active (WHO guideline)."
+            <NumberField name="cigarettes_per_day" label={t("Cigarettes per day")} help={t("Enter 0 if you do not smoke.")} {...shared} />
+            <NumberField name="drinks_per_week" label={t("Alcoholic drinks per week")}
+              help={t("One drink = a can of beer, a glass of wine or a shot. Enter 0 if you do not drink.")} {...shared} />
+            <NumberField name="activity_minutes" label={t("Moderate exercise")} unit={t("minutes per week")}
+              help={t("Activities like brisk walking or cycling. 150 minutes or more a week counts as active (WHO guideline).")}
               {...shared} />
           </div>
-          <p className="help">Cigarettes per day change the score. For alcohol the model uses only Yes or No, and for exercise only
-            whether you reach 150 minutes a week. Your amounts also personalise the written advice.</p>
+          <p className="help">{t("Cigarettes per day change the score. For alcohol the model uses only Yes or No, and for exercise only whether you reach 150 minutes a week. Your amounts also personalise the written advice.")}</p>
         </section>
 
         <div className="submit-row assess-submit">
           <div>
-            {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{error}</p>}
+            {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(error)}</p>}
             <p className="help">
-              {estimated.length > 0 && <span className="estimated-note"><b>Estimated inputs:</b> typical values will stand in for {estimatedNames(estimated)}. </span>}
-              Your result is an estimate, not a medical diagnosis.
+              {estimated.length > 0 && <span className="estimated-note">{rich("<b>Estimated inputs:</b> typical values will stand in for {names}.", { names: estimatedNames(estimated) })} </span>}
+              {t("Your result is an estimate, not a medical diagnosis.")}
             </p>
           </div>
-          <button type="submit" disabled={busy}>{busy ? "Analysing... (this can take up to 10 seconds)" : "Predict Risk"}</button>
+          <button type="submit" disabled={busy}>{busy ? t("Analysing... (this can take up to 10 seconds)") : t("Predict Risk")}</button>
         </div>
       </form>
     </>

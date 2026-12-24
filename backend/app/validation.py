@@ -24,6 +24,14 @@ def read_json():
     return data if isinstance(data, dict) else None
 
 
+def reply_language():
+    """"ms" or "en": the page sends the language the user chose in Accept-Language (CHANGES.md #93).
+
+    Error messages stay English here; the page translates them (frontend/src/locales/ms.js).
+    """
+    return "ms" if request.headers.get("Accept-Language", "").lower().startswith("ms") else "en"
+
+
 REQUIRED = "This field is required."
 NOT_A_NUMBER = "Please enter a number."
 NOT_WHOLE = "Please enter a whole number."

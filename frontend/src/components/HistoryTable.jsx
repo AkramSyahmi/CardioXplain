@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { t } from "../i18n.jsx";
 import { formatDateTime } from "../format.js";
 import { categoryClass } from "./RiskGauge.jsx";
 
@@ -10,10 +11,10 @@ export default function HistoryTable({ predictions }) {
     <table className="history-table">
       <thead>
         <tr>
-          <th scope="col">Date</th>
-          <th scope="col">Risk score</th>
-          <th scope="col">Category</th>
-          <th scope="col">Details</th>
+          <th scope="col">{t("Date")}</th>
+          <th scope="col">{t("Risk score")}</th>
+          <th scope="col">{t("Category")}</th>
+          <th scope="col">{t("Details")}</th>
         </tr>
       </thead>
       <tbody>
@@ -21,10 +22,10 @@ export default function HistoryTable({ predictions }) {
           <tr key={p.prediction_id}>
             <td>{formatDateTime(p.prediction_date)}</td>
             <td>{p.risk_percent}%</td>
-            <td><span className={`chip ${categoryClass(p.risk_category)}`}>{p.risk_category}</span></td>
+            <td><span className={`chip ${categoryClass(p.risk_category)}`}>{t(p.risk_category)}</span></td>
             <td>
               <Link to={`/result/${p.prediction_id}`}>
-                View <span className="visually-hidden">result of {formatDateTime(p.prediction_date)}</span>
+                {t("View")} <span className="visually-hidden">{t("result of {date}", { date: formatDateTime(p.prediction_date) })}</span>
               </Link>
             </td>
           </tr>

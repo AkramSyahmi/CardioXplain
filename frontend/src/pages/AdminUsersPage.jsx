@@ -1,5 +1,6 @@
 // UC-800 Manage User Accounts (Figure 3.35).
 import { useEffect, useRef, useState } from "react";
+import { t } from "../i18n.jsx";
 import { apiRequest } from "../api.js";
 import FieldError from "../components/FieldError.jsx";
 import Icon from "../components/Icon.jsx";
@@ -49,34 +50,34 @@ function UserRow({ user, onUpdated }) {
     <tr>
       <td className="user-cell"><span>{user.full_name}</span><small>{user.email}</small></td>
       <td>
-        <select aria-label={`Role for ${user.full_name}`} value={role} onChange={(e) => setRole(e.target.value)}>
-          <option value="general_user">{ROLE_NAMES.general_user}</option>
-          <option value="admin">{ROLE_NAMES.admin}</option>
+        <select aria-label={t("Role for {name}", { name: user.full_name })} value={role} onChange={(e) => setRole(e.target.value)}>
+          <option value="general_user">{t(ROLE_NAMES.general_user)}</option>
+          <option value="admin">{t(ROLE_NAMES.admin)}</option>
         </select>
         {/* Appears only after another role is picked, so an unchanged row has nothing to press by mistake. */}
         {role !== user.role && (
           <button type="button" className="save-role" disabled={busy} onClick={() => update({ role }, "Saved.")}>
-            Save Role
+            {t("Save Role")}
           </button>
         )}
       </td>
-      <td><span className={user.status === "active" ? "chip chip-active status" : "chip status"}>{user.status}</span></td>
+      <td><span className={user.status === "active" ? "chip chip-active status" : "chip status"}>{t(user.status)}</span></td>
       <td>{formatDate(user.created_at)}</td>
       <td className="row-actions">
         <button type="button" className={user.status === "active" ? "danger" : ""} disabled={busy}
           onClick={() => update({ status: nextStatus }, nextStatus === "active" ? "Activated." : "Deactivated.")}>
-          {user.status === "active" ? "Deactivate" : "Activate"}
+          {user.status === "active" ? t("Deactivate") : t("Activate")}
         </button>
         {/* Password reset stays folded away so each row is one line until it is needed. */}
         <details className="pw-reset">
-          <summary>Set New Password</summary>
+          <summary>{t("Set New Password")}</summary>
           <div className="pw-pop">
-            <input type="password" aria-label={`New password for ${user.full_name}`} placeholder="New password"
+            <input type="password" aria-label={t("New password for {name}", { name: user.full_name })} placeholder={t("New password")}
               value={password} onChange={(e) => setPassword(e.target.value)} />
-            <button type="button" disabled={busy || !password} onClick={resetPassword}>Reset Password</button>
+            <button type="button" disabled={busy || !password} onClick={resetPassword}>{t("Reset Password")}</button>
           </div>
         </details>
-        {message && <p role="status" className="row-message">{message}</p>}
+        {message && <p role="status" className="row-message">{t(message)}</p>}
       </td>
     </tr>
   );
@@ -89,7 +90,7 @@ export default function AdminUsersPage() {
   const [error, setError] = useState("");
   const [fields, setFields] = useState({});
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(null); // [sentence, user]
   const [creating, setCreating] = useState(false);
   const openButton = useRef(null);
   const dialog = useRef(null);
@@ -102,7 +103,7 @@ export default function AdminUsersPage() {
     // A new role moves the row to another group, so say where it went.
     const old = users.find((u) => u.user_id === updated.user_id);
     if (old && old.role !== updated.role) {
-      setNotice(`${updated.full_name} is now in ${GROUP_NAMES[updated.role] ?? updated.role}.`);
+      setNotice(["{name} is now in {group}.", updated]);
     }
     setUsers((list) => list.map((u) => (u.user_id === updated.user_id ? updated : u)));
   }
@@ -149,7 +150,7 @@ export default function AdminUsersPage() {
       const data = await apiRequest("/admin/users", { method: "POST", body: form });
       setUsers((list) => [...list, data.user]);
       closeCreate();
-      setNotice(`${data.user.full_name} was created and added to ${GROUP_NAMES[data.user.role] ?? data.user.role}.`);
+      setNotice(["{name} was created and added to {group}.", data.user]);
     } catch (err) {
       setError(err.message);
       setFields(err.fields || {});
@@ -160,25 +161,25 @@ export default function AdminUsersPage() {
 
   return (
     <>
-      <PageHeader icon="user" title="User Management" lead="Create accounts, deactivate users and reset passwords.">
-        {users && <span className="chip">{users.length} account{users.length === 1 ? "" : "s"}</span>}
+      <PageHeader icon="user" title={t("User Management")} lead={t("Create accounts, deactivate users and reset passwords.")}>
+        {users && <span className="chip">{users.length === 1 ? t("1 account") : t("{n} accounts", { n: users.length })}</span>}
         <button type="button" className="btn btn-primary" ref={openButton} onClick={openCreate}>
-          <span className="go go-light"><Icon name="plus" /></span>Create User
+          <span className="go go-light"><Icon name="plus" /></span>{t("Create User")}
         </button>
       </PageHeader>
-      {loadError && <p role="alert" className="form-error"><Icon name="alert" size={18} />{loadError}</p>}
+      {loadError && <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(loadError)}</p>}
       {!users && !loadError && <Skeleton lines={6} />}
-      {notice && <p role="status" className="users-notice">{notice}</p>}
+      {notice && <p role="status" className="users-notice">{t(notice[0], { name: notice[1].full_name, group: t(GROUP_NAMES[notice[1].role] ?? notice[1].role) })}</p>}
       {users && groupByRole(users).map((group) => (
         <section key={group.role} className="card users-group" aria-labelledby={`group-${group.role}`}>
           <h2 id={`group-${group.role}`} className="users-group-head">
-            {group.name} <span className="chip">{group.users.length}</span>
+            {t(group.name)} <span className="chip">{group.users.length}</span>
           </h2>
-          {group.users.length === 0 ? <p className="help">No {group.name.toLowerCase()} yet.</p> : (
+          {group.users.length === 0 ? <p className="help">{group.role === "admin" ? t("No administrators yet.") : t("No general users yet.")}</p> : (
             <div className="table-scroll users-card">
-              <table aria-label={group.name}>
+              <table aria-label={t(group.name)}>
                 <thead>
-                  <tr><th>User</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+                  <tr><th>{t("User")}</th><th>{t("Role")}</th><th>{t("Status")}</th><th>{t("Created")}</th><th>{t("Actions")}</th></tr>
                 </thead>
                 <tbody>
                   {group.users.map((u) => <UserRow key={u.user_id} user={u} onUpdated={replaceUser} />)}
@@ -193,38 +194,38 @@ export default function AdminUsersPage() {
       // Dark backdrop: clicking it (outside the card) closes the dialog, like Cancel.
       <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeCreate(); }}>
       <section className="card modal" role="dialog" aria-modal="true" aria-labelledby="create-heading" ref={dialog}>
-      <h2 id="create-heading">Create a user</h2>
-      <p className="help">The new user signs in with the temporary password. Share it with them privately.</p>
-      {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{error}</p>}
+      <h2 id="create-heading">{t("Create a user")}</h2>
+      <p className="help">{t("The new user signs in with the temporary password. Share it with them privately.")}</p>
+      {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(error)}</p>}
       <form onSubmit={createUser} noValidate>
         <div className="field-grid">
         <div className="field">
-          <label htmlFor="new_full_name">Full name</label>
+          <label htmlFor="new_full_name">{t("Full name")}</label>
           <input id="new_full_name" name="full_name" value={form.full_name} onChange={change} {...described(fields, "full_name")} />
           <FieldError fields={fields} name="full_name" />
         </div>
         <div className="field">
-          <label htmlFor="new_email">Email</label>
+          <label htmlFor="new_email">{t("Email")}</label>
           <input id="new_email" name="email" type="email" value={form.email} onChange={change} {...described(fields, "email")} />
           <FieldError fields={fields} name="email" />
         </div>
         <div className="field">
-          <label htmlFor="new_role">Role</label>
+          <label htmlFor="new_role">{t("Role")}</label>
           <select id="new_role" name="role" value={form.role} onChange={change} {...described(fields, "role")}>
-            <option value="general_user">{ROLE_NAMES.general_user}</option>
-            <option value="admin">{ROLE_NAMES.admin}</option>
+            <option value="general_user">{t(ROLE_NAMES.general_user)}</option>
+            <option value="admin">{t(ROLE_NAMES.admin)}</option>
           </select>
           <FieldError fields={fields} name="role" />
         </div>
         <div className="field">
-          <label htmlFor="new_password">Temporary password</label>
+          <label htmlFor="new_password">{t("Temporary password")}</label>
           <input id="new_password" name="password" type="password" value={form.password} onChange={change} {...described(fields, "password")} />
           <FieldError fields={fields} name="password" />
         </div>
         </div>
         <div className="modal-actions">
-          <button type="button" className="btn btn-light" onClick={closeCreate}>Cancel</button>
-          <button type="submit" disabled={busy}>{busy ? "Saving..." : "Save User"}</button>
+          <button type="button" className="btn btn-light" onClick={closeCreate}>{t("Cancel")}</button>
+          <button type="submit" disabled={busy}>{busy ? t("Saving...") : t("Save User")}</button>
         </div>
       </form>
       </section>

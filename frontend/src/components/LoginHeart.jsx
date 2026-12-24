@@ -2,6 +2,7 @@
 // Sketchfab Standard licence) shown with <model-viewer>. Users who ask for reduced motion get a still Fluent heart (MIT).
 // Phones show no heart, so they never download the 3D viewer.
 import { useEffect } from "react";
+import { t } from "../i18n.jsx";
 import heart from "../assets/heart-3d.png";
 import useMedia from "../useMedia.js";
 
@@ -26,7 +27,7 @@ export default function LoginHeart() {
             Drag (or arrow keys) to rotate; it turns again by itself 3 s after you let go.
             autoplay must be {true}: after a logout the viewer is already loaded and "" would count as off. */}
         <model-viewer src="/models/heart-anatomical.glb" poster={heart}
-          alt="3D model of a beating human heart. Drag or use the arrow keys to rotate it."
+          alt={t("3D model of a beating human heart. Drag or use the arrow keys to rotate it.")}
           autoplay={true} time-scale="1.8" camera-controls="" disable-zoom="" disable-pan="" touch-action="pan-y"
           auto-rotate="" rotation-per-second="12deg" auto-rotate-delay="3000" interaction-prompt="none"
           camera-orbit="0deg 80deg auto" field-of-view="42deg" max-field-of-view="42deg" exposure={1.1} shadow-intensity="0" loading="eager" />

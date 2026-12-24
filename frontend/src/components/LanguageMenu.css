@@ -1,0 +1,73 @@
+/* Desktop only: a quiet row like Sign Out, and a small menu with a tick beside the current language. */
+.language { display: none; }
+@media (min-width: 1101px) {
+  .language { display: block; position: relative; }
+  .language summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 216px;
+    min-height: var(--h-md);
+    padding: 0 12px 0 14px;
+    border-radius: var(--pill);
+    color: #515154;
+    font-size: var(--text-label);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    list-style: none;
+    transition: width var(--move), background-color var(--glide), color var(--glide);
+  }
+  .language summary::-webkit-details-marker { display: none; }
+  .language summary:hover, .language[open] summary { background: rgba(0, 0, 0, 0.045); color: #1d1d1f; }
+  .language summary .icon { flex: none; }
+  .language-name { flex: 1; transition: opacity var(--glide) 0.08s; }
+  .language summary .icon:last-child { opacity: 0.6; transition: opacity var(--glide) 0.08s; }
+  .language-options {
+    position: absolute;
+    z-index: 6;
+    left: 0;
+    bottom: calc(100% + 6px);
+    width: 216px;
+    padding: 6px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.14);
+    outline: 0;
+    transform-origin: 24px 100%; /* it opens from the row that was clicked */
+    animation: language-open 0.18s ease-out;
+  }
+  .language .language-options button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: none;
+    box-shadow: none;
+    color: #1d1d1f;
+    font-size: var(--text-label);
+    font-weight: 500;
+  }
+  .language .language-options button:hover { background: rgba(0, 0, 0, 0.045); color: #1d1d1f; }
+  .language-options button .icon { flex: none; color: var(--blue); }
+  .language-options button[aria-pressed="false"] .icon { visibility: hidden; }
+  /* Icon-only sidebar: the menu opens over the page. */
+  .shell-rail .language summary { width: 48px; }
+  .shell-rail :is(.language-name, .language summary .icon:last-child) { opacity: 0; transition: opacity 0.12s; }
+  /* Login page: the top right corner of the form side. */
+  .login-panel .language { position: absolute; top: 24px; right: 24px; }
+  .login-panel .language summary { width: auto; gap: 8px; }
+  .login-panel .language-options { top: calc(100% + 6px); bottom: auto; right: 0; left: auto; transform-origin: calc(100% - 24px) 0; }
+}
+@keyframes language-open { from { opacity: 0; transform: scale(0.96); } }
+/* Malay words that need a little more room than the English ones. */
+@media (min-width: 1101px) {
+  :lang(ms) .ledger { --cols: 44px minmax(200px, 1.3fr) minmax(0, 2fr) 104px; }
+  :lang(ms) :is(.result-wide, .sim-wide) .ledger { --cols: 28px minmax(200px, 260px) minmax(0, 1fr) 104px; }
+  :lang(ms) .users-card th:nth-child(2) { width: 208px; }
+}

@@ -1,5 +1,6 @@
 // UC-500 Simulate Lifestyle Changes (Figure 3.30).
 import { useEffect, useRef, useState } from "react";
+import { t, useLanguage } from "../i18n.jsx";
 import { Link, useNavigate } from "react-router";
 import { apiRequest } from "../api.js";
 import FieldError from "../components/FieldError.jsx";
@@ -17,6 +18,7 @@ import useMedia from "../useMedia.js";
 import { scrollBehavior } from "../motion.js";
 import "./SimulatorPage.css";
 import Skeleton from "../components/Skeleton.jsx";
+import TranslationNote from "../components/TranslationNote.jsx";
 
 const CHANGEABLE = ["smoke", "alco", "active", "weight", "cigarettes_per_day", "drinks_per_week", "activity_minutes"];
 
@@ -53,8 +55,12 @@ function changesFrom(form, inputs) {
 }
 
 function changeSentence(points, same = true) {
-  if (points === 0) return `The model's estimate ${same ? "stays the same" : "changes by less than 0.1 percentage points"} in this scenario.`;
-  return `The model's estimate is ${Math.abs(points)} percentage points ${points < 0 ? "lower" : "higher"} in this scenario.`;
+  if (points === 0) {
+    return same ? t("The model's estimate stays the same in this scenario.") : t("The model's estimate changes by less than 0.1 percentage points in this scenario.");
+  }
+  const values = { points: Math.abs(points) };
+  return points < 0 ? t("The model's estimate is {points} percentage points lower in this scenario.", values)
+    : t("The model's estimate is {points} percentage points higher in this scenario.", values);
 }
 
 /** Desktop: the API's exact difference as a large number. It counts on the same sweep as the gauge and ends on that value. */
@@ -66,7 +72,8 @@ function Difference({ points, same }) {
     <p className={`risk-diff ${points < 0 ? "is-lower" : points > 0 ? "is-higher" : ""}`}>
       <span className="visually-hidden">{changeSentence(points, same)}</span>
       <strong ref={number} aria-hidden="true">{shown === "0.0" ? "" : points < 0 ? "−" : "+"}{shown}</strong>
-      <span aria-hidden="true">percentage points<small>{points === 0 ? (same ? "The model's estimate stays the same" : "The model's estimate changes by less than 0.1") : `${points < 0 ? "Lower" : "Higher"} model estimate`} in this scenario</small></span>
+      <span aria-hidden="true">{t("percentage points")}<small>{points < 0 ? t("Lower model estimate in this scenario") : points > 0 ? t("Higher model estimate in this scenario")
+        : same ? t("The model's estimate stays the same in this scenario") : t("The model's estimate changes by less than 0.1 in this scenario")}</small></span>
     </p>
   );
 }
@@ -75,12 +82,12 @@ function Difference({ points, same }) {
 function ChangedValues({ inputs, changes }) {
   const names = [...LIFESTYLE.flatMap((item) => [item.amount, item.flag]), "weight"].filter((name) => name in changes);
   return (
-    <ul className="changed-values" aria-label="Values changed in this scenario">
+    <ul className="changed-values" aria-label={t("Values changed in this scenario")}>
       {names.map((name) => (
         <li key={name}>
-          <p>{SLIDERS[name] ? <>{SLIDERS[name].label} <small>{SLIDERS[name].unit}</small></> : LABELS[name]}</p>
-          <span><small>Assessment</small> {displayValue(name, inputs[name])}</span>{" "}
-          <span className="is-new"><small>What-if</small> {displayValue(name, changes[name])}</span>
+          <p>{SLIDERS[name] ? <>{t(SLIDERS[name].label)} <small>{t(SLIDERS[name].unit)}</small></> : t(LABELS[name])}</p>
+          <span><small>{t("Assessment")}</small> {displayValue(name, inputs[name])}</span>{" "}
+          <span className="is-new"><small>{t("What-if")}</small> {displayValue(name, changes[name])}</span>
         </li>
       ))}
     </ul>
@@ -97,7 +104,7 @@ function Compared({ name, form, inputs }) {
   const changed = form[name] !== "" && Number(form[name]) !== Number(inputs[name]);
   return (
     <small id={`${name}-original`} className={changed ? "help changed" : "help"}>
-      {form[name] === "" ? `Empty: ${original} will be used` : changed ? `Changed from ${original}` : "Same as your assessment"}
+      {form[name] === "" ? t("Empty: {value} will be used", { value: original }) : changed ? t("Changed from {value}", { value: original }) : t("Same as your assessment")}
     </small>
   );
 }
@@ -115,6 +122,9 @@ export default function SimulatorPage() {
   const [busy, setBusy] = useState(false);
   const [simulation, setSimulation] = useState(null);
   const [sentChanges, setSentChanges] = useState({});
+  const lang = useLanguage();
+  const [retold, setRetold] = useState(null); // the explanation again, after the language was changed
+  const [failed, setFailed] = useState(""); // the language it could not be given in
   const [run, setRun] = useState(0); // a new number per simulation, so its result opens from the start
   const heading = useRef(null);
   const comparison = useRef(null);
@@ -141,6 +151,17 @@ export default function SimulatorPage() {
       .catch((err) => (err.status === 404 ? setNoAssessment : setLoadError)(err.message));
   }, []);
 
+  // Simulations are not saved, so after a language change the same values are sent again for the text. The numbers stay.
+  const written = retold?.language === lang ? lang : simulation?.narrative.language;
+  const waiting = Boolean(written) && written !== lang;
+  useEffect(() => {
+    if (!waiting || failed === lang) return undefined;
+    let current = true;
+    apiRequest("/simulation", { method: "POST", body: sentChanges })
+      .then((data) => current && setRetold(data.narrative)).catch(() => current && setFailed(lang));
+    return () => { current = false; };
+  }, [waiting, failed, lang, sentChanges]);
+
   function change(event) {
     setForm({ ...form, [event.target.name]: event.target.value });
   }
@@ -166,6 +187,8 @@ export default function SimulatorPage() {
     setBusy(true);
     try {
       setSimulation(await apiRequest("/simulation", { method: "POST", body: changes }));
+      setRetold(null);
+      setFailed("");
       setSentChanges(changes);
       setRun((number) => number + 1);
     } catch (err) {
@@ -182,12 +205,12 @@ export default function SimulatorPage() {
   const looksOff = simulation
     && Math.abs(simulation.simulated.risk_percent - simulation.original.risk_percent - points) >= 0.05;
   // "I don't know" values from the assessment (CHANGES.md #23) stay marked as estimated here too.
-  const mark = (...names) => (names.some((name) => estimated.includes(name)) ? " (estimated)" : "");
+  const mark = (...names) => (names.some((name) => estimated.includes(name)) ? ` (${t("estimated")})` : "");
 
   const changed = form ? Object.keys(changesFrom(form, inputs)).length : 0;
   const edited = form && (simulation || error || CHANGEABLE.some((name) => form[name] !== formFrom(inputs)[name]));
   const fixed = inputs && [
-    ["Age", `${inputs.age} years`],
+    ["Age", `${inputs.age} ${t("years")}`],
     ["Gender", displayValue("gender", inputs.gender)],
     ["Height", `${inputs.height} cm`],
     ["Blood pressure", `${inputs.ap_hi}/${inputs.ap_lo} mmHg`, Boolean(mark("ap_hi", "ap_lo"))],
@@ -197,76 +220,77 @@ export default function SimulatorPage() {
 
   const factors = simulation && (
     <section className="card" aria-labelledby="after-heading">
-      <h3 id="after-heading">Factors in the simulated estimate</h3>
+      <h3 id="after-heading">{t("Factors in the simulated estimate")}</h3>
       {simulation.simulated.shap ? (
         <>
           <p className="help">
-            This explains the simulated estimate, not the difference between the two. One change can also move the
-            effect of other factors.
+            {t("This explains the simulated estimate, not the difference between the two. One change can also move the effect of other factors.")}
           </p>
           <ShapLedger shap={simulation.simulated.shap} riskScore={simulation.simulated.risk_score}
             riskPercent={simulation.simulated.risk_percent} estimated={estimated} simulated />
           <details className="exact">
-            <summary>Show exact numbers</summary>
+            <summary>{t("Show exact numbers")}</summary>
             <ShapTable shap={simulation.simulated.shap} estimated={estimated} />
           </details>
         </>
-      ) : <p role="alert">{simulation.simulated.shap_error}</p>}
+      ) : <p role="alert">{t(simulation.simulated.shap_error)}</p>}
     </section>
   );
-  const story = desktop && simulation ? groupNarrative(simulation.narrative.text) : null;
+  const narrative = retold?.language === lang ? retold : simulation?.narrative;
+  const story = desktop && simulation ? groupNarrative(narrative.text) : null;
   const meaning = simulation && (
     <section className="card narrative" key={`meaning-${run}`} aria-labelledby="means-heading">
-      <h3 id="means-heading">What this means</h3>
+      <h3 id="means-heading">{t("What this means")}</h3>
+      <TranslationNote state={!waiting ? "" : failed === lang ? "failed" : "working"} retry={() => setFailed("")} />
       {story ? (
         <div className="sim-story">
           <div className="sim-opening"><Prose>{story.opening}</Prose></div>
           <Prose>{story.factors.join("\n\n")}</Prose>
-          <h4>What to do next</h4>
+          <h4>{t("What to do next")}</h4>
           <Prose>{story.advice}</Prose>
         </div>
-      ) : <div className="lead"><Prose>{simulation.narrative.text}</Prose></div>}
+      ) : <div className="lead"><Prose>{narrative.text}</Prose></div>}
       {/* The ready-made text already ends with it. */}
-      {!simulation.narrative.text.includes(simulation.disclaimer) && <p className="disclaimer"><em>{simulation.disclaimer}</em></p>}
+      {!narrative.text.includes(t(simulation.disclaimer)) && <p className="disclaimer"><em>{t(simulation.disclaimer)}</em></p>}
       <button type="button" className="plan-button" onClick={() => navigate("/plan", { state: { lifestyle: sentChanges } })}>
-        Create a health plan with these values
+        {t("Create a health plan with these values")}
       </button>
     </section>
   );
 
   return (
     <>
-      <PageHeader icon="gauge" title="What-If Simulator" lead="Try different lifestyle values and see how the model's estimate changes.">
-        {basedOn && <span className="chip">Based on your latest assessment,  {formatDate(basedOn)}</span>}
+      <PageHeader icon="gauge" title={t("What-If Simulator")} lead={t("Try different lifestyle values and see how the model's estimate changes.")}>
+        {basedOn && <span className="chip">{t("Based on your latest assessment, {date}", { date: formatDate(basedOn) })}</span>}
       </PageHeader>
 
       {noAssessment && (
         <div className="empty">
-          <p role="alert">{noAssessment}</p>
-          <p><Link className="btn btn-primary" to="/assessment">New Assessment</Link></p>
+          <p role="alert">{t(noAssessment)}</p>
+          <p><Link className="btn btn-primary" to="/assessment">{t("New Assessment")}</Link></p>
         </div>
       )}
-      {loadError && <p role="alert" className="form-error"><Icon name="alert" size={18} />{loadError}</p>}
+      {loadError && <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(loadError)}</p>}
       {!form && !noAssessment && !loadError && <Skeleton cards={2} lines={4} />}
 
       {form && desktop && (
         <form className="sim-wide sim-controls" onSubmit={simulate} aria-busy={busy} noValidate>
           <section className="card" aria-labelledby="fixed-heading">
             <div className="card-head">
-              <h2 id="fixed-heading">Your fixed values</h2>
-              <p className="help">From your assessment. The simulator does not change these.</p>
+              <h2 id="fixed-heading">{t("Your fixed values")}</h2>
+              <p className="help">{t("From your assessment. The simulator does not change these.")}</p>
             </div>
             <dl className="sim-fixed">
               {fixed.map(([name, value, isEstimated]) => (
-                <div key={name}><dt>{name}</dt><dd>{value}{isEstimated && <span className="est">Estimated</span>}</dd></div>
+                <div key={name}><dt>{t(name)}</dt><dd>{value}{isEstimated && <span className="est">{t("Estimated")}</span>}</dd></div>
               ))}
             </dl>
           </section>
 
           <section className="card" aria-labelledby="change-heading">
             <div className="card-head">
-              <h2 id="change-heading">Lifestyle changes to try</h2>
-              <p className="help sim-key"><i aria-hidden="true" />marks your assessment. The boxes also take numbers past the end of a slider.</p>
+              <h2 id="change-heading">{t("Lifestyle changes to try")}</h2>
+              <p className="help sim-key"><i aria-hidden="true" />{t("marks your assessment. The boxes also take numbers past the end of a slider.")}</p>
             </div>
             <div className="sim-sliders">
               {[...LIFESTYLE, { amount: "weight" }].map((item) => (inputs[item.amount] == null ? (
@@ -279,12 +303,12 @@ export default function SimulatorPage() {
                   original={inputs[item.amount]} fields={fields} onChange={(name, value) => setForm({ ...form, [name]: value })} />
               )))}
             </div>
-            <p className="help sim-note">{MODEL_NOTE}</p>
-            {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{error}</p>}
+            <p className="help sim-note">{t(MODEL_NOTE)}</p>
+            {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(error)}</p>}
             <div className="sim-actions">
-              <p>{changed === 0 ? "Move a slider or type a number to start." : `${changed} value${changed === 1 ? "" : "s"} changed`}</p>
-              <button type="button" className="btn btn-light" onClick={reset} disabled={busy || !edited}>Reset</button>
-              <button type="submit" disabled={busy}><span key={busy}>{busy ? "Simulating..." : "Simulate"}</span></button>
+              <p>{changed === 0 ? t("Move a slider or type a number to start.") : changed === 1 ? t("1 value changed") : t("{n} values changed", { n: changed })}</p>
+              <button type="button" className="btn btn-light" onClick={reset} disabled={busy || !edited}>{t("Reset")}</button>
+              <button type="submit" disabled={busy}><span key={busy}>{busy ? t("Simulating...") : t("Simulate")}</span></button>
             </div>
           </section>
         </form>
@@ -293,20 +317,20 @@ export default function SimulatorPage() {
       {form && !desktop && (
         <form className="sim-form" onSubmit={simulate} noValidate>
           <section className="card" aria-labelledby="fixed-heading">
-            <h2 id="fixed-heading">Your fixed values</h2>
-            <p className="help">From your assessment. The simulator does not change these.</p>
+            <h2 id="fixed-heading">{t("Your fixed values")}</h2>
+            <p className="help">{t("From your assessment. The simulator does not change these.")}</p>
             <ul className="fixed-values">
-              <li>Age: {inputs.age} years</li>
-              <li>Gender: {displayValue("gender", inputs.gender)}</li>
-              <li>Height: {inputs.height} cm</li>
-              <li>Blood pressure: {inputs.ap_hi}/{inputs.ap_lo} mmHg{mark("ap_hi", "ap_lo")}</li>
-              <li>Cholesterol: {displayValue("cholesterol", inputs.cholesterol)}{mark("cholesterol")}</li>
-              <li>Glucose: {displayValue("gluc", inputs.gluc)}{mark("gluc")}</li>
+              <li>{t("Age")}: {inputs.age} {t("years")}</li>
+              <li>{t("Gender")}: {displayValue("gender", inputs.gender)}</li>
+              <li>{t("Height")}: {inputs.height} cm</li>
+              <li>{t("Blood pressure")}: {inputs.ap_hi}/{inputs.ap_lo} mmHg{mark("ap_hi", "ap_lo")}</li>
+              <li>{t("Cholesterol")}: {displayValue("cholesterol", inputs.cholesterol)}{mark("cholesterol")}</li>
+              <li>{t("Glucose")}: {displayValue("gluc", inputs.gluc)}{mark("gluc")}</li>
             </ul>
           </section>
 
           <section className="card" aria-labelledby="change-heading">
-            <h2 id="change-heading">Lifestyle changes to try</h2>
+            <h2 id="change-heading">{t("Lifestyle changes to try")}</h2>
             <div className="field-grid">
               {LIFESTYLE.map((item) => (inputs[item.amount] == null ? (
                 <div className="field" key={item.flag}>
@@ -315,7 +339,7 @@ export default function SimulatorPage() {
                 </div>
               ) : (
                 <div className="field" key={item.amount}>
-                  <label htmlFor={item.amount}>{item.amountLabel}</label>
+                  <label htmlFor={item.amount}>{t(item.amountLabel)}</label>
                   <input id={item.amount} name={item.amount} type="number" inputMode="numeric" value={form[item.amount]}
                     onChange={change} {...described(fields, item.amount, `${item.amount}-original`)} />
                   <Compared name={item.amount} form={form} inputs={inputs} />
@@ -323,17 +347,17 @@ export default function SimulatorPage() {
                 </div>
               )))}
               <div className="field">
-                <label htmlFor="weight">Weight (kg)</label>
+                <label htmlFor="weight">{t("Weight (kg)")}</label>
                 <input id="weight" name="weight" type="number" inputMode="decimal" value={form.weight} onChange={change}
                   {...described(fields, "weight", "weight-original")} />
                 <Compared name="weight" form={form} inputs={inputs} />
                 <FieldError fields={fields} name="weight" />
               </div>
             </div>
-            <p className="help">{MODEL_NOTE}</p>
-            {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{error}</p>}
+            <p className="help">{t(MODEL_NOTE)}</p>
+            {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(error)}</p>}
             <div className="submit-row">
-              <button type="submit" disabled={busy}>{busy ? "Simulating..." : "Simulate"}</button>
+              <button type="submit" disabled={busy}>{busy ? t("Simulating...") : t("Simulate")}</button>
             </div>
           </section>
         </form>
@@ -341,34 +365,33 @@ export default function SimulatorPage() {
 
       {simulation && (
         <section className={desktop ? "sim-result sim-wide" : "sim-result"} aria-labelledby="sim-heading" ref={comparison}>
-          <h2 id="sim-heading" ref={heading} tabIndex={-1}>Simulation result</h2>
+          <h2 id="sim-heading" ref={heading} tabIndex={-1}>{t("Simulation result")}</h2>
           <div role="status">
             {outdated && (
-              <p className="outdated"><Icon name="alert" size={18} />You changed the values after this simulation. Press
-                Simulate to update the result.</p>
+              <p className="outdated"><Icon name="alert" size={18} />{t("You changed the values after this simulation. Press Simulate to update the result.")}</p>
             )}
           </div>
           <div className={desktop ? "card card-dark compare" : "card compare"} key={run}>
             <div className="compare-side">
-              <h3 className="compare-caption">Your assessment</h3>
+              <h3 className="compare-caption">{t("Your assessment")}</h3>
               <RiskGauge percent={simulation.original.risk_percent} category={simulation.original.risk_category} size="small" {...(desktop && { size: "large", detailed: true, from: simulation.original.risk_percent })} />
             </div>
             <span className="compare-arrow" aria-hidden="true"><Icon name="right" size={28} /></span>
             <div className="compare-side">
-              <h3 className="compare-caption">What-if scenario</h3>
+              <h3 className="compare-caption">{t("What-if scenario")}</h3>
               <RiskGauge percent={simulation.simulated.risk_percent} category={simulation.simulated.risk_category} size="small"
                 {...(desktop && { size: "large", detailed: true, from: simulation.original.risk_percent })} />
             </div>
             {desktop ? <><Difference points={points} same={simulation.original.risk_score === simulation.simulated.risk_score} /><ChangedValues inputs={inputs} changes={sentChanges} /></> : <>
             <p className={`delta ${points < 0 ? "delta-down" : points > 0 ? "delta-up" : ""}`}>{changeSentence(points)}</p>
-            <ul className="fixed-values" aria-label="Values changed in this scenario">
+            <ul className="fixed-values" aria-label={t("Values changed in this scenario")}>
               {Object.entries(sentChanges).map(([name, value]) => (
-                <li key={name}>{LABELS[name]}: {displayValue(name, inputs[name])} to {displayValue(name, value)}</li>
+                <li key={name}>{t(LABELS[name])}: {t("{first} to {last}", { first: displayValue(name, inputs[name]), last: displayValue(name, value) })}</li>
               ))}
             </ul></>}
             <p className="help">
-              Both estimates use the current model. This shows how it reacts to different values, not what would happen in
-              real life.{looksOff && " The two percentages are rounded down; the difference uses the exact estimates."}
+              {t("Both estimates use the current model. This shows how it reacts to different values, not what would happen in real life.")}
+              {looksOff && ` ${t("The two percentages are rounded down; the difference uses the exact estimates.")}`}
             </p>
           </div>
 

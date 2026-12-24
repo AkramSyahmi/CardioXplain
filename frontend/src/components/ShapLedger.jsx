@@ -1,6 +1,7 @@
 // SHAP waterfall (UC-300): it starts at the model's baseline, each factor pushes up or down, and the pushes
 // add up to the user's estimate. SHAP values are in probability terms, so they sum exactly (in percentage points).
-import { effectText, effectWord, valueWithUnit } from "../format.js";
+import { effectText, effectTone, effectWord, valueWithUnit } from "../format.js";
+import { t } from "../i18n.jsx";
 import Icon from "./Icon.jsx";
 import "./ShapLedger.css";
 
@@ -48,21 +49,21 @@ export default function ShapLedger({ shap, riskScore, riskPercent = percent(risk
   return (
     <div className="ledger" style={grid}>
       <p className="ledger-intro">
-        The chart starts at the model baseline ({percent(baseline)}%), the average estimate for a sample of its training
-        data, not the public. Each factor then moves it up or down in percentage points (pts), to {simulated ? "the simulated" : "your"} {riskPercent}%.
+        {t("The chart starts at the model baseline ({base}%), the average estimate for a sample of its training data, not the public. Each factor then moves it up or down in percentage points (pts), to {end}.", {
+          base: percent(baseline), end: simulated ? t("the simulated {percent}%", { percent: riskPercent }) : t("your {percent}%", { percent: riskPercent }) })}
       </p>
       <ol className="ledger-rows">
         {rows.map((row) => {
           const word = effectWord(row.shap);
-          const tone = { "Raises estimate": "up", "Lowers estimate": "down" }[word] ?? "none";
+          const tone = effectTone(row.shap);
           return (
             <li key={row.feature} className={estimated.includes(row.feature) ? "ledger-row ledger-estimated" : "ledger-row"}>
               <span className="ledger-icon"><Icon name={ICONS[row.feature] ?? "dots"} /></span>
               <span className="ledger-name">
-                {row.label}
+                {t(row.label)}
                 <small>
                   {valueWithUnit(row.feature, row.value)}
-                  {estimated.includes(row.feature) && <span className="est"> (estimated)</span>}
+                  {estimated.includes(row.feature) && <span className="est"> ({t("estimated")})</span>}
                 </small>
               </span>
               <span className="ledger-bar" aria-hidden="true">
@@ -82,10 +83,10 @@ export default function ShapLedger({ shap, riskScore, riskPercent = percent(risk
         })}
         <li className="ledger-row ledger-total">
           <span className="ledger-icon"><Icon name="heart" /></span>
-          <span className="ledger-name">{simulated ? "Simulated estimate" : "Your estimate"}<small>baseline + all pushes</small></span>
+          <span className="ledger-name">{simulated ? t("Simulated estimate") : t("Your estimate")}<small>{t("baseline + all pushes")}</small></span>
           <span className="ledger-bar" aria-hidden="true">
             {start}
-            <span className="ledger-you" data-label={simulated ? "What if" : "You"} style={{ left: `${pos(riskScore)}%` }} />
+            <span className="ledger-you" data-label={simulated ? t("What if") : t("You")} style={{ left: `${pos(riskScore)}%` }} />
           </span>
           <span className="ledger-effect">{riskPercent}%</span>
         </li>
@@ -96,14 +97,13 @@ export default function ShapLedger({ shap, riskScore, riskPercent = percent(risk
         </span>
       </div>
       <p className="ledger-legend" aria-hidden="true">
-        <span><i className="up" />Raises the estimate</span>
-        <span><i className="down" />Lowers the estimate</span>
-        <span><i className="avg" />Model baseline ({percent(baseline)}%)</span>
+        <span><i className="up" />{t("Raises the estimate")}</span>
+        <span><i className="down" />{t("Lowers the estimate")}</span>
+        <span><i className="avg" />{t("Model baseline")} ({percent(baseline)}%)</span>
       </p>
       {smokingAdjusted && (
         <p className="ledger-note">
-          Smoking includes an extra effect measured in the Framingham Heart Study, because the main training data
-          could not measure smoking well. Research shows smoking raises heart disease risk, more with each cigarette.
+          {t("Smoking includes an extra effect measured in the Framingham Heart Study, because the main training data could not measure smoking well. Research shows smoking raises heart disease risk, more with each cigarette.")}
         </p>
       )}
     </div>

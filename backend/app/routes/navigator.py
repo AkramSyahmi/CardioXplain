@@ -5,7 +5,7 @@ from app import db
 from app.auth import login_required
 from app.models import latest_prediction, log_event
 from app.services.llm_service import DISCLAIMER, LLMUnavailable, navigator_reply
-from app.validation import read_json
+from app.validation import read_json, reply_language
 
 navigator_bp = Blueprint("navigator", __name__)
 
@@ -39,7 +39,7 @@ def ask():
     estimated = (prediction.estimated_fields or []) if prediction else []
     messages = [*_clean_history(data.get("history")), {"role": "user", "content": message.strip()}]
     try:
-        reply = navigator_reply(messages, category, top, estimated)
+        reply = navigator_reply(messages, category, top, estimated, reply_language())
     except LLMUnavailable:
         db.session.commit()  # keep the LLM_CALL log
         return jsonify(error="The Virtual Care Navigator is currently unavailable. Please try again later."), 503

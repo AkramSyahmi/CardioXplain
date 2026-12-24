@@ -1,9 +1,11 @@
 import { useLayoutEffect, useState } from "react";
+import { t } from "../i18n.jsx";
 import { Link, NavLink, useLocation, useNavigate, useNavigationType } from "react-router";
 import { homeFor, useAuth } from "../auth.jsx";
 import logo from "../assets/logo-full.png";
 import useMedia from "../useMedia.js";
 import Icon from "./Icon.jsx";
+import LanguageMenu from "./LanguageMenu.jsx";
 import "./Layout.css";
 
 // Menu groups: [name, links]. The names show on desktop only; the phone tab bar has icons only.
@@ -71,31 +73,31 @@ export default function Layout({ children }) {
 
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a className="skip-link" href="#main">{t("Skip to content")}</a>
       {/* Desktop: sidebar on the left, page on the right. Phones: top bar plus bottom tab bar. */}
       <div className={rail ? "shell shell-rail" : "shell"}>
       <header className="topbar">
         <div className="sidebar-head">
-          <Link className="logo" to={homeFor(user)} aria-label="CardioXplain home">
+          <Link className="logo" to={homeFor(user)} aria-label={t("CardioXplain home")}>
             <img src={logo} alt="" width="211" height="40" />
           </Link>
           {!narrow && (
-            <button type="button" className="sidebar-toggle" onClick={toggleSidebar} title={hidden ? "Show menu" : "Hide menu"}>
+            <button type="button" className="sidebar-toggle" onClick={toggleSidebar} title={hidden ? t("Show menu") : t("Hide menu")}>
               <Icon name="left" />
-              <span className="visually-hidden">{hidden ? "Show menu" : "Hide menu"}</span>
+              <span className="visually-hidden">{hidden ? t("Show menu") : t("Hide menu")}</span>
             </button>
           )}
         </div>
-        <nav className="mainnav" aria-label="Main">
+        <nav className="mainnav" aria-label={t("Main")}>
           {groups.map(([group, links]) => (
-            <div key={group} className="nav-group" role="group" aria-label={group}>
-              <span className="nav-title" aria-hidden="true">{group}</span>
+            <div key={group} className="nav-group" role="group" aria-label={t(group)}>
+              <span className="nav-title" aria-hidden="true">{t(group)}</span>
               {links.map(([to, label, icon]) => (
                 // end: "/admin" is not also active on "/admin/users".
                 // title: a tooltip when the narrow sidebar shows icons only.
-                <NavLink key={to} to={to} end title={label}>
+                <NavLink key={to} to={to} end title={t(label)}>
                   <Icon name={icon} />
-                  <span className="nav-label">{label}</span>
+                  <span className="nav-label">{t(label)}</span>
                 </NavLink>
               ))}
             </div>
@@ -106,12 +108,13 @@ export default function Layout({ children }) {
             <span className="avatar" aria-hidden="true">{initials(user.full_name)}</span>
             <span className="me-text">
               <span className="me-name" title={user.full_name}>{user.full_name}</span>
-              <small>{user.role === "admin" ? "Administrator" : "General User"}</small>
+              <small>{user.role === "admin" ? t("Administrator") : t("General User")}</small>
             </span>
           </span>
-          <button type="button" className="signout" onClick={signOut} title="Sign Out">
+          <LanguageMenu />
+          <button type="button" className="signout" onClick={signOut} title={t("Sign Out")}>
             <Icon name="logout" />
-            <span className="signout-label">Sign Out</span>
+            <span className="signout-label">{t("Sign Out")}</span>
           </button>
         </div>
       </header>
@@ -121,10 +124,10 @@ export default function Layout({ children }) {
         <p>
           {/* On desktop the name and the year move to the last line. */}
           <span className="footer-phone"><strong>CardioXplain</strong> · </span>
-          Final Year Project, Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)<span className="footer-phone">, 2026</span>
+          {t("Final Year Project")}, Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)<span className="footer-phone">, 2026</span>
         </p>
         <p>
-          For education only. Results are not a medical diagnosis; always consult a qualified healthcare professional.
+          {t("For education only. Results are not a medical diagnosis; always consult a qualified healthcare professional.")}
         </p>
         <div className="footer-legal">
           <span>CardioXplain · 2026</span>

@@ -1,4 +1,5 @@
 // One place for every call to the Flask API (Phase 4 endpoints under /api).
+import { language } from "./i18n.jsx";
 
 const TOKEN_KEY = "cardioxplain_token";
 const SERVER_DOWN = "Cannot reach the server. Please check that the backend is running.";
@@ -26,7 +27,7 @@ export function clearToken() {
 }
 
 export async function apiRequest(path, { method = "GET", body } = {}) {
-  const headers = { "Content-Type": "application/json" };
+  const headers = { "Content-Type": "application/json", "Accept-Language": language() }; // the AI writes in this language
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 

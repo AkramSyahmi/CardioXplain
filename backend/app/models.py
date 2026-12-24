@@ -114,6 +114,8 @@ class LlmNarrative(db.Model):
     prediction_id = db.Column(db.Integer, db.ForeignKey("predictions.prediction_id"),
                               nullable=False, unique=True)
     narrative_text = db.Column(db.Text, nullable=False)
+    # Added in FYP2 (CHANGES.md #93): {"en": "...", "ms": "..."}. Empty for old records, which are English.
+    texts = db.Column(db.JSON, nullable=True)
     generated_at = db.Column(db.DateTime, nullable=False, server_default=func.now())
 
     prediction = db.relationship("Prediction", back_populates="narrative")
@@ -126,6 +128,8 @@ class HealthPlan(db.Model):
     prediction_id = db.Column(db.Integer, db.ForeignKey("predictions.prediction_id"),
                               nullable=False, unique=True)
     plan_text = db.Column(db.Text, nullable=False)
+    # Added in FYP2 (CHANGES.md #93): translated weeks, {"ms": {"1": {"theme": ..., "days": [...]}}}.
+    translations = db.Column(db.JSON, nullable=True)
     generated_at = db.Column(db.DateTime, nullable=False, server_default=func.now())
 
     prediction = db.relationship("Prediction", back_populates="health_plan")

@@ -1,5 +1,6 @@
 // Half-circle tick gauge for the risk score. The category always comes from the backend and is shown in words.
 import { useLayoutEffect, useRef, useState } from "react";
+import { t } from "../i18n.jsx";
 import "./RiskGauge.css";
 
 const TICKS = 51;
@@ -81,7 +82,7 @@ export default function RiskGauge({ percent, category, size = "large", detailed 
   return (
     <figure className={`gauge gauge-${size}${detailed ? " gauge-detailed" : ""}`}>
       <div className="gauge-dial">
-        <svg ref={svg} style={detailed ? { "--score": place, "--from": (from ?? 0) / 100 } : undefined} viewBox={detailed ? "0 0 400 260" : "0 0 400 230"} role="img" aria-label={`Risk gauge: ${percent} percent, ${category} risk`}>
+        <svg ref={svg} style={detailed ? { "--score": place, "--from": (from ?? 0) / 100 } : undefined} viewBox={detailed ? "0 0 400 260" : "0 0 400 230"} role="img" aria-label={t("Risk gauge: {percent} percent, {category} risk", { percent, category: t(category) })}>
           {ticks}
           {detailed && [0, 40, 70, 100].map((mark) => {
             const [x, y] = mark % 100 ? at(outer + 23, mark / 100) : [at((inner + outer) / 2, mark / 100)[0], cy + 26];
@@ -98,8 +99,8 @@ export default function RiskGauge({ percent, category, size = "large", detailed 
         <p className="gauge-read" aria-hidden="true">{shown}<span className="unit">%</span></p>
       </div>
       <figcaption>
-        <span className={`chip ${categoryClass(category)}`}>{category} risk</span>
-        <span className="gauge-scale" aria-hidden="true">Low 0–39% · Moderate 40–69% · High 70%+</span>
+        <span className={`chip ${categoryClass(category)}`}>{t("{category} risk", { category: t(category) })}</span>
+        <span className="gauge-scale" aria-hidden="true">{t("Low 0–39% · Moderate 40–69% · High 70%+")}</span>
       </figcaption>
     </figure>
   );

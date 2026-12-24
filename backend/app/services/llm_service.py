@@ -12,6 +12,8 @@ from ml.features import risk_percent
 
 DISCLAIMER = "This result is for educational purposes only and does not replace professional medical advice."
 
+DISCLAIMER_MS = "Keputusan ini untuk tujuan pendidikan sahaja dan tidak menggantikan nasihat perubatan profesional."
+
 # Safety instruction added to every prompt (3.2.8.1 point 4, NFR09).
 SAFETY_RULES = (
     "Safety rules: You give general health education only. Do not diagnose any disease, "
@@ -25,8 +27,35 @@ UNSAFE_PATTERNS = [
         r"you have been diagnosed", r"you have (a )?(heart|cardiovascular) disease",
         r"\b(i|we)\s+(will\s+|would\s+)?prescribe\b", r"\bdosage\b",
         r"\b\d+(\.\d+)?\s?mg\b(?!\s?/)",  # a dose like "50 mg", but not a unit like "200 mg/dL"
+        # The same rules in Malay (CHANGES.md #93).
+        r"anda\s+(telah\s+|sudah\s+)?didiagnos",
+        r"anda\s+(memang\s+|sudah\s+|telah\s+)?(menghidapi?|mempunyai|mengalami|ada)\s+(penyakit\s+)?(jantung|kardiovaskular)\b",
+        r"\b(saya|kami)\s+(akan\s+)?(mem)?preskripsi", r"\bdos\s+(ubat|harian)\b", r"\b\d+([.,]\d+)?\s?miligram\b",
     )
 ]
+
+
+# Added to the prompt when the user chose Bahasa Melayu (CHANGES.md #93). The word list keeps the AI's terms the same as
+# the website's (frontend/src/locales/ms.js).
+MALAY_RULE = (
+    "\nLanguage: write your whole reply in natural, everyday Malaysian Bahasa Melayu, like a leaflet from a Malaysian "
+    "health clinic. Do not translate word by word and do not use Indonesian words. Call the user 'anda'. Use these "
+    "terms: cardiovascular disease = penyakit kardiovaskular, risk = risiko, Low = Rendah, Moderate = Sederhana, "
+    "High = Tinggi, estimate = anggaran, percentage points = mata peratusan, systolic blood pressure = tekanan darah "
+    "sistolik, diastolic blood pressure = tekanan darah diastolik, cholesterol = kolesterol, glucose = glukosa, "
+    "Above normal = Melebihi normal, Well above normal = Jauh melebihi normal, assumed value = nilai andaian, "
+    "healthcare professional = profesional kesihatan, brisk walk = berjalan pantas."
+)
+LANGUAGE_RULES = {"en": "", "ms": MALAY_RULE}
+SHORT_REPLY = {"en": 400, "ms": 700}  # tokens: the same text needs more of them in Malay
+
+CATEGORIES_MS = {"Low": "Rendah", "Moderate": "Sederhana", "High": "Tinggi"}
+LABELS_MS = {
+    "age": "umur", "gender": "jantina", "height": "tinggi", "weight": "berat badan",
+    "bmi": "indeks jisim badan (BMI)", "ap_hi": "tekanan darah sistolik", "ap_lo": "tekanan darah diastolik",
+    "cholesterol": "tahap kolesterol", "gluc": "tahap glukosa", "smoke": "merokok",
+    "alco": "pengambilan alkohol", "active": "aktiviti fizikal",
+}
 
 
 # Note: 4 worker threads, so at most 4 short LLM calls run at once. Increase if many users test together.
@@ -40,18 +69,18 @@ class LLMUnavailable(Exception):
     """The LLM could not give a usable reply (network error, timeout, empty reply)."""
 
 
-def chat(system, messages, long_reply=False):
+def chat(system, messages, long_reply=False, max_tokens=400):
     """Send one conversation to the LLM and return the reply text.
 
     NFR02: the reply must come within LLM_TIMEOUT_SECONDS (10 s) in total. The client's own
     timeout only limits the wait between pieces of data, so the call runs in a worker thread
     with an overall deadline. One attempt only: retries could keep the user waiting ~30 s.
-    long_reply=True (the calendar plan) allows 6000 tokens, a 45 s deadline and uses the plan threads.
+    long_reply=True (the calendar plan) allows 8000 tokens, a 45 s deadline and uses the plan threads.
     It also turns on JSON mode: without it, long plan JSON sometimes came back with a missing brace.
     """
     config = current_app.config
     deadline = config["LLM_PLAN_TIMEOUT_SECONDS"] if long_reply else config["LLM_TIMEOUT_SECONDS"]
-    max_tokens = 6000 if long_reply else 400  # 400 keeps normal replies short and fast
+    max_tokens = 8000 if long_reply else max_tokens  # 400 keeps normal replies short and fast
     json_mode = {"response_format": {"type": "json_object"}} if long_reply else {}
     try:
         client = OpenAI(api_key=config["LLM_API_KEY"], base_url=config["LLM_BASE_URL"],
@@ -121,7 +150,9 @@ def _in_words(item):
     return {**item, "value": words.get(item["feature"], {}).get(item["value"], item["value"])}
 
 
-def _estimated_labels(estimated):
+def _estimated_labels(estimated, lang="en"):
+    if lang == "ms":
+        return ", ".join(LABELS_MS[name] for name in estimated)
     from ml.features import FEATURE_LABELS
     return ", ".join(FEATURE_LABELS[name].lower() for name in estimated)
 
@@ -132,8 +163,18 @@ def _estimated_rule(estimated):
             "reading, and never call it normal, healthy, good or high for this user, because nobody measured it. ")
 
 
-def _fallback_narrative(risk_score, category, top, estimated=()):
+def _fallback_narrative(risk_score, category, top, estimated=(), lang="en"):
     """Pre-written explanation used when the LLM is unavailable or unsafe (3.2.8.2 step 6)."""
+    if lang == "ms":
+        text = f"Anggaran risiko kardiovaskular anda ialah {CATEGORIES_MS[category]} ({_percent(risk_score)}%). "
+        if top:
+            direction = "meningkatkan" if top[0]["shap"] > 0 else "menurunkan"
+            text += (f"Faktor yang paling mempengaruhi keputusan ini ialah {LABELS_MS[top[0]['feature']]}, "
+                     f"yang {direction} risiko anda. ")
+        if estimated:
+            text += (f"Keputusan ini menggunakan nilai lazim untuk: {_estimated_labels(estimated, lang)}. "
+                     "Nilai ini bukan bacaan anda sendiri. Keputusan akan lebih tepat jika anda membuat pemeriksaan. ")
+        return text + DISCLAIMER_MS + " Sila berunding dengan profesional kesihatan."
     text = f"Your predicted cardiovascular risk is {category} ({_percent(risk_score)}%). "
     if top:
         direction = "increased" if top[0]["shap"] > 0 else "lowered"
@@ -144,10 +185,10 @@ def _fallback_narrative(risk_score, category, top, estimated=()):
     return text + DISCLAIMER + " Please consult a healthcare professional."
 
 
-def risk_narrative(risk_score, category, top, estimated=(), values=None):
+def risk_narrative(risk_score, category, top, estimated=(), values=None, lang="en"):
     """Plain-language explanation of a risk result (UC-400). Returns (text, source)."""
     system = ("You are a health assistant that explains cardiovascular disease risk results "
-              "to a general audience with no medical training. " + SAFETY_RULES)
+              "to a general audience with no medical training. " + SAFETY_RULES + LANGUAGE_RULES[lang])
     prompt = (
         f"Predicted risk category: {category}\n"
         f"Predicted probability: {_percent(risk_score)}%\n"
@@ -161,12 +202,12 @@ def risk_narrative(risk_score, category, top, estimated=(), values=None):
           "End by recommending the user consult a healthcare professional."
     )
     try:
-        text = chat(system, [{"role": "user", "content": prompt}])
+        text = chat(system, [{"role": "user", "content": prompt}], max_tokens=SHORT_REPLY[lang])
     except LLMUnavailable:
-        return _fallback_narrative(risk_score, category, top, estimated), "fallback"
+        return _fallback_narrative(risk_score, category, top, estimated, lang), "fallback"
     if not is_safe(text):
         log_event("LLM_UNSAFE", "risk narrative replaced by fallback")
-        return _fallback_narrative(risk_score, category, top, estimated), "fallback"
+        return _fallback_narrative(risk_score, category, top, estimated, lang), "fallback"
     return text, "llm"
 
 
@@ -186,8 +227,10 @@ def _describe_changes(changes):
     return "\n".join(lines)
 
 
-def _model_effects(changes):
+def _model_effects(changes, lang="en"):
     """What the model does with each change: (used, ignored), as sentences (UC-500).
+
+    ignored is also shown in the ready-made text, so it follows lang. used is only for the prompt.
 
     Exercise and alcohol are Yes/No for the model (CHANGES.md #24), so many changed amounts cannot move the
     estimate. When an amount does switch its Yes/No value, that field is in changes too.
@@ -199,17 +242,24 @@ def _model_effects(changes):
         used.append(f"Exercise {reached} the 150 minutes a week that the model checks for.")
     elif "activity_minutes" in changes:
         side = "at or above" if changes["activity_minutes"][1] >= 150 else "below"
-        ignored.append("The exercise change had no effect on the estimate, because the model only checks whether you "
+        sisi = "mencapai" if changes["activity_minutes"][1] >= 150 else "tidak mencapai"
+        ignored.append("Perubahan senaman tidak mengubah anggaran kerana model hanya menyemak sama ada anda mencapai "
+                       f"150 minit seminggu, dan kedua-dua jumlah {sisi} tahap itu." if lang == "ms" else
+                       "The exercise change had no effect on the estimate, because the model only checks whether you "
                        f"reach 150 minutes a week, and both amounts are {side} that.")
     if "alco" in changes:
         used.append("The model only checks whether you drink alcohol or not, and this changed from "
                     f"{YES_NO[changes['alco'][0]]} to {YES_NO[changes['alco'][1]]}.")
     elif "drinks_per_week" in changes:
-        ignored.append("The alcohol change had no effect on the estimate, because the model only checks whether you "
+        ignored.append("Perubahan alkohol tidak mengubah anggaran kerana model hanya menyemak sama ada anda minum "
+                       "atau tidak, bukan jumlahnya." if lang == "ms" else
+                       "The alcohol change had no effect on the estimate, because the model only checks whether you "
                        "drink or not, not how much.")
     cigarettes = changes.get("cigarettes_per_day")
     if cigarettes and cigarettes[0] is not None and min(cigarettes) >= MAX_CIGARETTES:
-        ignored.append(f"The smoking change had no effect on the estimate, because {MAX_CIGARETTES} or more cigarettes "
+        ignored.append(f"Perubahan merokok tidak mengubah anggaran kerana {MAX_CIGARETTES} batang rokok atau lebih "
+                       "sehari dikira sama." if lang == "ms" else
+                       f"The smoking change had no effect on the estimate, because {MAX_CIGARETTES} or more cigarettes "
                        "a day count the same.")
     elif cigarettes or "smoke" in changes:
         used.append("The smoking change was used in the estimate.")
@@ -218,7 +268,7 @@ def _model_effects(changes):
     return used, ignored
 
 
-def simulation_narrative(original, simulated, changes, points):
+def simulation_narrative(original, simulated, changes, points, lang="en"):
     """Explain how a What-If lifestyle change affects the predicted risk (UC-500 step 9).
 
     original/simulated: {"risk_score", "risk_category"}; changes: {field: (before, after)};
@@ -232,12 +282,16 @@ def simulation_narrative(original, simulated, changes, points):
         difference = "The model's estimate stays the same."
     else:
         difference = "The model's estimate changes by less than 0.1 percentage points."
-    used, ignored = _model_effects(changes)
+    used, ignored = _model_effects(changes, lang)
     if used and original["risk_score"] == simulated["risk_score"]:
-        ignored.append("The model did check the other changes, but for these values they made no difference to the estimate."
-                       if ignored else "The model did check this, but for these values it made no difference to the estimate.")
+        if lang == "ms":
+            ignored.append("Model telah menyemak perubahan lain, tetapi nilai ini tidak mengubah anggaran."
+                           if ignored else "Model telah menyemak perubahan ini, tetapi nilai ini tidak mengubah anggaran.")
+        else:
+            ignored.append("The model did check the other changes, but for these values they made no difference to the estimate."
+                           if ignored else "The model did check this, but for these values it made no difference to the estimate.")
     system = ("You are a health assistant that explains what a risk model did in a what-if simulation, "
-              "for a general audience. " + SAFETY_RULES)
+              "for a general audience. " + SAFETY_RULES + LANGUAGE_RULES[lang])
     prompt = (
         f"Risk before the change: {before}\n"
         f"Risk after the simulated change: {after}\n"
@@ -251,7 +305,7 @@ def simulation_narrative(original, simulated, changes, points):
         "say why. "
         + ("Do not say or guess which change mattered most, because that was not measured. " if len(used) > 1 else "")
         + "Do not give medical reasons for the difference.\n"
-        "3. One sentence that starts with \"Separately from this estimate,\" about the general health value of the "
+        f"3. One sentence that starts with \"{'Di luar anggaran ini,' if lang == 'ms' else 'Separately from this estimate,'}\" about the general health value of the "
         "healthy habits involved. Never say this benefit is part of the simulated result, and never praise a change "
         "to a less healthy habit.\n"
         "4. Say that this is a simulation, not a guarantee.\n"
@@ -261,8 +315,19 @@ def simulation_narrative(original, simulated, changes, points):
     )
     fallback = (f"Your simulated risk is {after}, compared with {before} before the change. {difference} "
                 + "".join(f"{line} " for line in ignored) + "This is a simulation only. " + DISCLAIMER)
+    if lang == "ms":
+        before = f"{CATEGORIES_MS[original['risk_category']]} ({_percent(original['risk_score'])}%)"
+        after = f"{CATEGORIES_MS[simulated['risk_category']]} ({_percent(simulated['risk_score'])}%)"
+        if points:
+            difference = (f"Anggaran model {abs(points)} mata peratusan lebih {'rendah' if points < 0 else 'tinggi'}.")
+        elif original["risk_score"] == simulated["risk_score"]:
+            difference = "Anggaran model tidak berubah."
+        else:
+            difference = "Anggaran model berubah kurang daripada 0.1 mata peratusan."
+        fallback = (f"Risiko simulasi anda ialah {after}, berbanding {before} sebelum perubahan. {difference} "
+                    + "".join(f"{line} " for line in ignored) + "Ini hanya simulasi. " + DISCLAIMER_MS)
     try:
-        text = chat(system, [{"role": "user", "content": prompt}])
+        text = chat(system, [{"role": "user", "content": prompt}], max_tokens=SHORT_REPLY[lang])
     except LLMUnavailable:
         return fallback, "fallback"
     if not is_safe(text):
@@ -318,7 +383,7 @@ def parse_week(text, days_in_week):
             "days": [{"title": day["title"], "blocks": {b: day["blocks"][b] for b in PLAN_BLOCKS}} for day in days]}
 
 
-def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in_week, previous_themes=()):
+def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in_week, previous_themes=(), lang="en"):
     """One week of the day-by-day calendar plan (UC-1000 steps 3-5).
 
     lifestyle: smoke, alco, active, weight, bmi and the amounts (may be None). Returns {"theme", "days"}.
@@ -326,7 +391,7 @@ def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in
     There is no fallback plan (UC-1000 E1 shows a message instead).
     """
     system = ("You are a health coach who writes practical, encouraging day-by-day lifestyle plans for "
-              "people with no medical training. " + SAFETY_RULES)
+              "people with no medical training. " + SAFETY_RULES + LANGUAGE_RULES[lang])
     profile = "\n".join([*_lifestyle_lines(lifestyle),
                          f"- Weight: {lifestyle['weight']} kg, BMI: {lifestyle['bmi']}"])
     progress = (f"Earlier weeks: {'; '.join(previous_themes)}. Make this week slightly more challenging "
@@ -347,6 +412,8 @@ def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in
           "Do not write amounts in mg; use grams, teaspoons, glasses or plain words "
           "(e.g. 'less than 1 teaspoon of salt a day'). Give at least one task in every block.\n"
         + WEEK_FORMAT
+        + (" Keep the JSON keys and the type values in English; write only theme, title, task and steps in Bahasa Melayu."
+           if lang == "ms" else "")
     )
     text = chat(system, [{"role": "user", "content": prompt}],
                 long_reply=True)
@@ -357,7 +424,7 @@ def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in
     return week_data
 
 
-def navigator_reply(messages, category=None, top=None, estimated=()):
+def navigator_reply(messages, category=None, top=None, estimated=(), lang="en"):
     """Virtual Care Navigator answer (UC-700). messages: cleaned chat ending with the user's question.
 
     The user's latest risk result is added to the system prompt so answers are personal.
@@ -381,8 +448,71 @@ def navigator_reply(messages, category=None, top=None, estimated=()):
                            "The other values above were entered by the user.")
             else:
                 system += "\nThe values above were entered by the user."
-    text = chat(system, messages)
+    # Last, so it also holds when earlier messages are in the other language.
+    system += MALAY_RULE if lang == "ms" else "\nLanguage: always reply in English."
+    text = chat(system, messages, max_tokens=SHORT_REPLY[lang])
     if not is_safe(text):
         log_event("LLM_UNSAFE", "navigator reply blocked")
         raise LLMUnavailable("unsafe reply")
     return text
+
+
+# ---- Saved texts in the other language (CHANGES.md #93) ----
+
+NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+
+
+def _same_numbers(original, translated):
+    """A translation may never change a score, an amount or a time."""
+    return sorted(NUMBER.findall(original)) == sorted(NUMBER.findall(translated))
+
+
+def _translator(lang):
+    return ("You translate health education texts for patients. Keep the exact meaning: add nothing, leave nothing out, "
+            "and make no advice stronger or weaker. Keep every number as the same digits and keep **bold** marks."
+            + (MALAY_RULE if lang == "ms" else "\nLanguage: write simple, natural English."))
+
+
+def translate_text(text, lang):
+    """One saved explanation in the other language. Raises LLMUnavailable if it fails or changes a number."""
+    translated = chat(_translator(lang) + "\nReply with the translation only.",
+                      [{"role": "user", "content": text}], max_tokens=SHORT_REPLY["ms"])
+    if not is_safe(translated) or not _same_numbers(text, translated):
+        log_event("LLM_UNSAFE", "translation rejected")
+        raise LLMUnavailable("bad translation")
+    return translated
+
+
+def translate_week(week, lang):
+    """One saved plan week in the other language: same days, tasks and order, so the user's ticks still fit.
+
+    A sentence that comes back missing or with another number keeps its original wording.
+    """
+    tasks = [task for day in week["days"] for block in PLAN_BLOCKS for task in day["blocks"][block]]
+    texts = [week["theme"], *(day["title"] for day in week["days"]),
+             *(text for task in tasks for text in (task["task"], *task["steps"]))]
+    numbered = {str(i): text for i, text in enumerate(dict.fromkeys(texts))}  # each different sentence once
+    reply = chat(_translator(lang) + "\nThe user sends a JSON object. Reply with JSON only: the same keys, with each "
+                 "value translated.", [{"role": "user", "content": json.dumps(numbered, ensure_ascii=False)}], long_reply=True)
+    try:
+        translated = json.loads(reply)
+        if not isinstance(translated, dict):
+            raise ValueError("not an object")
+    except ValueError as error:
+        log_event("LLM_BAD_PLAN", "plan translation had the wrong shape")
+        raise LLMUnavailable("bad translation shape") from error
+    if not is_safe(json.dumps(translated, ensure_ascii=False)):
+        log_event("LLM_UNSAFE", "plan translation rejected")
+        raise LLMUnavailable("unsafe translation")
+    words = {text: translated[key].strip() for key, text in numbered.items()
+             if isinstance(translated.get(key), str) and translated[key].strip() and _same_numbers(text, translated[key])}
+    if len(words) < len(numbered) * 0.9:
+        log_event("LLM_BAD_PLAN", "plan translation was incomplete")
+        raise LLMUnavailable("incomplete translation")
+
+    def say(text):
+        return words.get(text, text)
+    return {"theme": say(week["theme"]), "days": [
+        {"title": say(day["title"]), "blocks": {block: [
+            {**task, "task": say(task["task"]), "steps": [say(step) for step in task["steps"]]}
+            for task in day["blocks"][block]] for block in PLAN_BLOCKS}} for day in week["days"]]}

@@ -21,7 +21,7 @@ def test_predict_returns_full_result(client, user_headers, fake_llm, valid_input
     assert body["risk_category"] == risk_category(body["risk_score"])
     assert body["inputs"]["bmi"] == 27.68
     assert len(body["shap"]) == 12
-    assert body["narrative"] == {"text": fake_llm.reply, "source": "llm"}
+    assert body["narrative"] == {"text": fake_llm.reply, "source": "llm", "language": "en"}
     assert body["disclaimer"] == DISCLAIMER
 
 

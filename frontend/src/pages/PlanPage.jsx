@@ -1,5 +1,6 @@
 // UC-1000 View Personalised Health Action Plan (Figure 3.31), as a day-by-day calendar (CHANGES.md #25).
 import { useEffect, useRef, useState } from "react";
+import { t } from "../i18n.jsx";
 import Markdown from "react-markdown";
 import { Link, useLocation } from "react-router";
 import { apiRequest } from "../api.js";
@@ -11,9 +12,10 @@ import useMedia from "../useMedia.js";
 import { scrollBehavior } from "../motion.js";
 import "./PlanPage.css";
 import Skeleton from "../components/Skeleton.jsx";
+import TranslationNote from "../components/TranslationNote.jsx";
+import usePlanTranslation from "../usePlanTranslation.js";
 
 const NO_PLAN_YET = "No health action plan yet.";
-const WAIT = "(this can take up to 45 seconds)";
 
 function daysPlanned(calendar) {
   return calendar.weeks.reduce((total, week) => total + week.days.length, 0);
@@ -21,14 +23,14 @@ function daysPlanned(calendar) {
 
 /** "Week 2 of 5", or "Week 1" for a 7-day plan. */
 function weekName({ week, length }) {
-  return length === 30 ? `Week ${week} of 5` : `Week ${week}`;
+  return length === 30 ? t("Week {week} of 5", { week }) : t("Week {week}", { week });
 }
 
 /** Desktop: while it works the button itself shows the status. It keeps the focus, and further clicks do nothing. */
 function GenerateButton({ job, disabled, onClick, children, note = true }) {
   return (
     <button type="button" className={job ? "generate is-working" : "generate"} aria-disabled={Boolean(job)} disabled={disabled} onClick={onClick}>
-      {job ? <span key="working">Generating {weekName(job)}{note && <small>This can take up to 45 seconds</small>}</span> : <span key="ready">{children}</span>}
+      {job ? <span key="working">{t("Generating {week}", { week: weekName(job) })}{note && <small>{t("This can take up to 45 seconds")}</small>}</span> : <span key="ready">{children}</span>}
     </button>
   );
 }
@@ -45,13 +47,13 @@ function Failure({ failed, retry }) {
     <div role="alert" className="plan-failed" ref={box}>
       <Icon name="alert" />
       <div>
-        <strong>{unsure ? `No answer for ${weekName(job)}.` : `${weekName(job)} was not generated.`}</strong>
-        <p>{message}{status === 503 && job.replaces && " Your current plan has not changed."}
-          {unsure && " It may still have been saved. Reload the page to check before you try again."}</p>
-        {riskCategory && <p>Your risk category: {riskCategory}</p>}
+        <strong>{unsure ? t("No answer for {week}.", { week: weekName(job) }) : t("{week} was not generated.", { week: weekName(job) })}</strong>
+        <p>{t(message)}{status === 503 && job.replaces && ` ${t("Your current plan has not changed.")}`}
+          {unsure && ` ${t("It may still have been saved. Reload the page to check before you try again.")}`}</p>
+        {riskCategory && <p>{t("Your risk category")}: {t(riskCategory)}</p>}
       </div>
-      {(status === 409 || unsure) && <button type="button" className="btn btn-light" onClick={() => window.location.reload()}>Reload Page</button>}
-      {(status === 0 || status >= 500) && <button type="button" className="btn btn-light" onClick={retry}>Try Again</button>}
+      {(status === 409 || unsure) && <button type="button" className="btn btn-light" onClick={() => window.location.reload()}>{t("Reload Page")}</button>}
+      {(status === 0 || status >= 500) && <button type="button" className="btn btn-light" onClick={retry}>{t("Try Again")}</button>}
     </div>
   );
 }
@@ -75,6 +77,7 @@ export default function PlanPage() {
   const [fresh, setFresh] = useState(null); // desktop: the week that just arrived
   const article = useRef(null);
   const nextRow = useRef(null);
+  const translation = usePlanTranslation(plan, setPlan);
 
   useEffect(() => {
     apiRequest("/action-plan")
@@ -129,39 +132,39 @@ export default function PlanPage() {
   }
 
   function generate() {
-    request("/action-plan", lifestyle ? { length, lifestyle } : { length }, `Generating your plan... ${WAIT}`,
+    request("/action-plan", lifestyle ? { length, lifestyle } : { length }, t("Generating your plan... (this can take up to 45 seconds)"),
       { kind: "new", week: 1, length, replaces: Boolean(plan) });
   }
 
-  const generating = busy.startsWith("Generating your plan");
+  const generating = Boolean(busy) && job?.kind === "new";
   const failure = (kind) => desktop && failed?.job.kind === kind
     && <Failure failed={failed} retry={() => request(failed.path, failed.body, failed.waitingText, failed.job)} />;
   const createForm = (
     <div className="plan-create-body">
-      {lifestyle && <p className="chip">Using your What-If values.</p>}
-      {notice && <p className="help">{notice}</p>}
-      {plan && <p className="help plan-replace">{desktop && <Icon name="alert" size={18} />}A new plan replaces this one. Your ticks do not carry over.</p>}
+      {lifestyle && <p className="chip">{t("Using your What-If values.")}</p>}
+      {notice && <p className="help">{t(notice)}</p>}
+      {plan && <p className="help plan-replace">{desktop && <Icon name="alert" size={18} />}{t("A new plan replaces this one. Your ticks do not carry over.")}</p>}
       <fieldset className="plan-length" disabled={desktop && Boolean(busy)}>
-        <legend>Plan length</legend>
+        <legend>{t("Plan length")}</legend>
         {desktop ? (
           <>
             <div className="segments">
               {[7, 30].map((days) => (
                 <label key={days}>
-                  <input type="radio" name="length" checked={length === days} onChange={() => setLength(days)} />{days}-day plan
+                  <input type="radio" name="length" checked={length === days} onChange={() => setLength(days)} />{t("{days}-day plan", { days })}
                 </label>
               ))}
             </div>
-            <p className="help">The 30-day plan is built one week at a time.</p>
+            <p className="help">{t("The 30-day plan is built one week at a time.")}</p>
           </>
         ) : (
           <>
             <label className="choice">
-              <input type="radio" name="length" checked={length === 7} onChange={() => setLength(7)} /> 7-day plan
+              <input type="radio" name="length" checked={length === 7} onChange={() => setLength(7)} /> {t("{days}-day plan", { days: 7 })}
             </label>
             <label className="choice">
-              <input type="radio" name="length" checked={length === 30} onChange={() => setLength(30)} /> 30-day plan
-              (built one week at a time)
+              <input type="radio" name="length" checked={length === 30} onChange={() => setLength(30)} /> {t("{days}-day plan", { days: 30 })}{" "}
+              ({t("built one week at a time")})
             </label>
           </>
         )}
@@ -169,11 +172,11 @@ export default function PlanPage() {
       <div className="submit-row">
         {desktop ? (
           <GenerateButton job={job?.kind === "new" ? job : null} disabled={job?.kind === "next"} onClick={generate}>
-            {plan ? "Generate a new plan" : "Generate my plan"}
+            {plan ? t("Generate a new plan") : t("Generate my plan")}
           </GenerateButton>
         ) : (
           <button type="button" onClick={generate} disabled={Boolean(busy)}>
-            {generating ? busy : plan ? "Generate a new plan" : "Generate my plan"}
+            {generating ? busy : plan ? t("Generate a new plan") : t("Generate my plan")}
           </button>
         )}
       </div>
@@ -183,8 +186,8 @@ export default function PlanPage() {
   );
   const problem = !desktop && (
     <>
-      {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{error}</p>}
-      {riskCategory && <p>Your risk category: {riskCategory}</p>}
+      {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(error)}</p>}
+      {riskCategory && <p>{t("Your risk category")}: {t(riskCategory)}</p>}
     </>
   );
 
@@ -194,29 +197,29 @@ export default function PlanPage() {
 
   return (
     <>
-      <PageHeader icon="calendar" title="Health Action Plan" lead="A day-by-day plan based on your latest result and lifestyle.">
-        {plan && <span className="plan-generated">Generated: {formatDateTime(plan.generated_at)}</span>}
-        {calendar && <span className="chip">{calendar.length}-day plan{nextWeek && `, ${planned} days ready`}</span>}
+      <PageHeader icon="calendar" title={t("Health Action Plan")} lead={t("A day-by-day plan based on your latest result and lifestyle.")}>
+        {plan && <span className="plan-generated">{t("Generated")}: {formatDateTime(plan.generated_at)}</span>}
+        {calendar && <span className="chip">{t("{days}-day plan", { days: calendar.length })}{nextWeek && `, ${t("{n} days ready", { n: planned })}`}</span>}
       </PageHeader>
 
       <span role="status" className="visually-hidden">
-        {desktop && job ? `Generating ${weekName(job)}. This can take up to 45 seconds.` : desktop && fresh ? `${weekName(fresh)} is ready.` : busy}
+        {desktop && job ? `${t("Generating {week}", { week: weekName(job) })}. ${t("This can take up to 45 seconds")}.` : desktop && fresh ? t("{week} is ready.", { week: weekName(fresh) }) : busy}
       </span>
       {!loaded && <Skeleton lines={6} />}
       {noAssessment && (
         <div className="empty">
-          <p role="alert">{noAssessment}</p>
-          <p><Link className="btn btn-primary" to="/assessment">New Assessment</Link></p>
+          <p role="alert">{t(noAssessment)}</p>
+          <p><Link className="btn btn-primary" to="/assessment">{t("New Assessment")}</Link></p>
         </div>
       )}
 
       {loadError && (
-        <p role="alert" className="form-error"><Icon name="alert" size={18} />{loadError} Reload the page to try again.</p>
+        <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(loadError)} {t("Reload the page to try again.")}</p>
       )}
 
       {/* No plan yet: making one is the main action. */}
       {loaded && !noAssessment && !loadError && !plan && (
-        <section className="card plan-create" aria-label="Create a plan">
+        <section className="card plan-create" aria-label={t("Create a plan")}>
           {createForm}
           {problem}
         </section>
@@ -225,9 +228,9 @@ export default function PlanPage() {
       {plan && (
         <article className="plan" ref={article}>
           <p className="help plan-note">
-            <span>{disclaimer}</span> Ask a doctor before you start new exercise, and stop if you feel dizzy, breathless
-            or have chest pain.
+            <span>{t(disclaimer)}</span> {t("Ask a doctor before you start new exercise, and stop if you feel dizzy, breathless or have chest pain.")}
           </p>
+          <TranslationNote {...translation} />
           {problem}
           {calendar ? (
             <>
@@ -236,9 +239,9 @@ export default function PlanPage() {
               {nextWeek && desktop && (
                 <NextWeek key={nextWeek} ref={nextRow} calendar={calendar} week={nextWeek} working={job?.kind === "next"}>
                   <GenerateButton note={false} job={job?.kind === "next" ? job : null} disabled={job?.kind === "new"}
-                    onClick={() => request("/action-plan/next-week", {}, `Generating Week ${nextWeek}... ${WAIT}`,
+                    onClick={() => request("/action-plan/next-week", {}, t("Generating Week {week}... (this can take up to 45 seconds)", { week: nextWeek }),
                       { kind: "next", week: nextWeek, length: 30, replaces: true })}>
-                    Generate Week {nextWeek}
+                    {t("Generate Week {week}", { week: nextWeek })}
                   </GenerateButton>
                   {failure("next")}
                 </NextWeek>
@@ -246,8 +249,8 @@ export default function PlanPage() {
               {nextWeek && !desktop && (
                 <div className="submit-row">
                   <button type="button" disabled={Boolean(busy)}
-                    onClick={() => request("/action-plan/next-week", {}, `Generating Week ${nextWeek}... ${WAIT}`)}>
-                    {busy.startsWith("Generating Week") ? busy : `Generate Week ${nextWeek}`}
+                    onClick={() => request("/action-plan/next-week", {}, t("Generating Week {week}... (this can take up to 45 seconds)", { week: nextWeek }))}>
+                    {busy && !generating ? busy : t("Generate Week {week}", { week: nextWeek })}
                   </button>
                 </div>
               )}
@@ -258,7 +261,7 @@ export default function PlanPage() {
           )}
           {/* A plan exists: it comes first, and replacing it is a folded option underneath. */}
           <details className="card plan-create plan-new" open={generating || Boolean(failure("new"))}>
-            <summary>Make a new plan</summary>
+            <summary>{t("Make a new plan")}</summary>
             {createForm}
           </details>
         </article>

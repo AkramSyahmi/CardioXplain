@@ -1,5 +1,6 @@
 // "Your risk over time" (the monitoring part of CardioXplain): every assessment's risk on Low / Moderate / High bands.
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { locale, t } from "../i18n.jsx";
 import { formatDate, formatDateTime, pointsVersus } from "../format.js";
 import useMedia from "../useMedia.js";
 import "./RiskTrend.css";
@@ -48,9 +49,9 @@ function Compare({ percents }) {
   return (
     <div className="trend-compare">
       <span className={base === "first" && difference < 0 ? "chip trend-down" : "chip"} role="status"><span key={base} className="trend-versus">{pointsVersus(difference, base)}</span></span>
-      <div className="trend-toggle" role="group" aria-label="Compare the latest result with">
+      <div className="trend-toggle" role="group" aria-label={t("Compare the latest result with")}>
         {[["first", "First"], ["highest", "Highest"]].map(([key, name]) => (
-          <button key={key} type="button" aria-pressed={base === key} onClick={() => setBase(key)}>{name}</button>
+          <button key={key} type="button" aria-pressed={base === key} onClick={() => setBase(key)}>{t(name)}</button>
         ))}
       </div>
     </div>
@@ -95,7 +96,7 @@ export default function RiskTrend({ predictions, note, tall = false }) {
   const step = points.length > 1 ? (width - PAD_X - padRight) / (points.length - 1) : 0;
   const x = (i) => (points.length > 1 ? PAD_X + i * step : (width - padRight + PAD_X) / 2);
   const labelled = pickLabels(percents, x);
-  const label = `Risk over time: ${points.map((p) => `${p.risk_percent}% on ${formatDate(p.prediction_date)}`).join(", ")}`;
+  const label = `${t("Risk over time")}: ${points.map((p) => t("{percent}% on {date}", { percent: p.risk_percent, date: formatDate(p.prediction_date) })).join(", ")}`;
 
   // Every assessment has its date and time: on two lines when there is room, slanted when there is not.
   // Desktop swaps a crowded row of slanted dates for a few straight ones, counted back from the latest.
@@ -104,9 +105,9 @@ export default function RiskTrend({ predictions, note, tall = false }) {
   const few = [];
   for (let i = points.length - 1; desktop && !flat && i >= 0; i -= 1) if (!few.length || x(few.at(-1)) - x(i) >= 84) few.push(i);
   const years = new Set(points.map((p) => p.prediction_date.slice(0, 4)));
-  const dayOf = (iso) => new Date(iso).toLocaleDateString("en-GB",
+  const dayOf = (iso) => new Date(iso).toLocaleDateString(locale(),
     { day: "numeric", month: "short", ...(years.size > 1 && { year: "2-digit" }) });
-  const timeOf = (iso) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const timeOf = (iso) => new Date(iso).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
   // A valley's label goes under its point, where the line does not cross it.
   // On desktop points can be 3 px apart, so everything as near as the label is wide counts, not only the next point.
@@ -135,12 +136,12 @@ export default function RiskTrend({ predictions, note, tall = false }) {
   return (
     <section className="card trend" aria-labelledby="trend-heading">
       <div className="card-head">
-        <h2 id="trend-heading">Your risk over time</h2>
+        <h2 id="trend-heading">{t("Your risk over time")}</h2>
         {points.length > 1 && <Compare percents={percents} />}
       </div>
       {desktop && (
-        <ul className="trend-legend" aria-label="Risk categories">
-          {LEGEND.map(([key, name, range]) => <li key={key}><i className={`legend-${key}`} />{name} <span>{range}</span></li>)}
+        <ul className="trend-legend" aria-label={t("Risk categories")}>
+          {LEGEND.map(([key, name, range]) => <li key={key}><i className={`legend-${key}`} />{t(name)} <span>{range}</span></li>)}
         </ul>
       )}
       <div className="trend-frame">
@@ -159,7 +160,7 @@ export default function RiskTrend({ predictions, note, tall = false }) {
               <g key={cls}>
                 <rect className={cls} x={PAD_X - 40} width={width - PAD_X - padRight + 58} y={y(hi)} height={y(lo) - y(hi)} />
                 {/* Band names sit in their own column right of the chart, so they never touch a point. Desktop has the legend. */}
-                {!desktop && <><text className="band-label" x={width - padRight + 28} y={(y(hi) + y(lo)) / 2 - 3}>{name}</text>
+                {!desktop && <><text className="band-label" x={width - padRight + 28} y={(y(hi) + y(lo)) / 2 - 3}>{t(name)}</text>
                 <text className="trend-axis" x={width - padRight + 28} y={(y(hi) + y(lo)) / 2 + 13}>{range}</text></>}
               </g>
             ))}
@@ -218,18 +219,18 @@ export default function RiskTrend({ predictions, note, tall = false }) {
             // The chart's own label already lists every value for screen readers.
             <p key={hover.visit} className={tipClass} aria-hidden="true"
               style={{ left: Math.min(Math.max(x(points.indexOf(shown)), 84), width - 84), top: y(shown.risk_percent) }}>
-              <strong>{desktop && <i className={`legend-${LEGEND.find(([, name]) => name === shown.risk_category)?.[0]}`} />}{shown.risk_percent}% {shown.risk_category}</strong>{formatDateTime(shown.prediction_date)}
+              <strong>{desktop && <i className={`legend-${LEGEND.find(([, name]) => name === shown.risk_category)?.[0]}`} />}{shown.risk_percent}% {t(shown.risk_category)}</strong>{formatDateTime(shown.prediction_date)}
             </p>
           )}
         </div>
       </div>
       </div>
-      {points.length === 1 && <p className="help">Do another assessment later to see your trend.</p>}
+      {points.length === 1 && <p className="help">{t("Do another assessment later to see your trend.")}</p>}
       {points.length > 1 && (
         <p className="help trend-hint">
-          Results are in date order with equal gaps, however far apart the dates are.
-          {points.length > labelled.length && " Point at or tap the chart to see each one."}
-          {width > boxWidth && " Scroll it sideways for older ones."}
+          {t("Results are in date order with equal gaps, however far apart the dates are.")}
+          {points.length > labelled.length && ` ${t("Point at or tap the chart to see each one.")}`}
+          {width > boxWidth && ` ${t("Scroll it sideways for older ones.")}`}
         </p>
       )}
       {points.length > 1 && note && <p className="help trend-hint">{note}</p>}

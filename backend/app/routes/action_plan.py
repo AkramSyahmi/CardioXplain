@@ -5,6 +5,8 @@ The calendar is stored as JSON text in health_plans.plan_text:
  "weeks": [{"week": 1, "theme": "...", "days": [{"day": 1, "date": "YYYY-MM-DD", "title": "...",
                                                   "blocks": {"morning": [...], "afternoon": [...], "evening": [...]}}]}]}
 A 30-day plan is built one week at a time (POST /next-week); its last week has 2 days.
+Each week has the language it was written in (CHANGES.md #93; none = English). Translated weeks are kept in
+health_plans.translations, so the original and its order never change and the user's ticks still fit.
 """
 import json
 import math
@@ -18,8 +20,8 @@ from app import db
 from app.auth import login_required
 from app.models import HealthPlan, latest_prediction, log_event
 from app.routes.simulation import CHANGEABLE, NO_ASSESSMENT
-from app.services.llm_service import DISCLAIMER, LLMUnavailable, health_week
-from app.validation import amount_record_conflict, assessment_problems, read_json
+from app.services.llm_service import DISCLAIMER, LLMUnavailable, health_week, translate_week
+from app.validation import amount_record_conflict, assessment_problems, read_json, reply_language
 
 action_plan_bp = Blueprint("action_plan", __name__)
 
@@ -38,8 +40,21 @@ def _calendar_of(plan):
     return data if isinstance(data, dict) and data.get("format") == "calendar" else None
 
 
+def _in_language(week, translations, lang):
+    """The week in lang when it is saved in it, else as it was written. Its "language" says which one it is."""
+    written = week.get("language", "en")
+    translated = translations.get(lang, {}).get(str(week["week"]))
+    if written == lang or not translated:
+        return {**week, "language": written}
+    days = [{**day, **words} for day, words in zip(week["days"], translated["days"])]
+    return {**week, "theme": translated["theme"], "days": days, "language": lang}
+
+
 def _plan_dict(plan):
-    return {"plan_text": plan.plan_text, "calendar": _calendar_of(plan),
+    calendar = _calendar_of(plan)
+    if calendar:
+        calendar["weeks"] = [_in_language(week, plan.translations or {}, reply_language()) for week in calendar["weeks"]]
+    return {"plan_text": plan.plan_text, "calendar": calendar,
             "generated_at": plan.generated_at.isoformat(), "prediction_id": plan.prediction_id}
 
 
@@ -51,12 +66,13 @@ def _add_week(prediction, calendar):
     top = (prediction.shap.all_shap_values if prediction.shap else [])[:3]
     week = health_week(prediction.risk_category, prediction.risk_score, top, calendar["lifestyle"],
                        week_number, math.ceil(calendar["length"] / 7), days_in_week,
-                       [w["theme"] for w in calendar["weeks"]])
+                       [w["theme"] for w in calendar["weeks"]], reply_language())
     start = date.fromisoformat(calendar["start_date"])
     for offset, day in enumerate(week["days"]):
         number = done + offset + 1
         day.update(day=number, date=(start + timedelta(days=number - 1)).isoformat())
-    calendar["weeks"].append({"week": week_number, "theme": week["theme"], "days": week["days"]})
+    calendar["weeks"].append({"week": week_number, "theme": week["theme"], "days": week["days"],
+                              "language": reply_language()})
 
 
 def _unavailable(prediction):
@@ -112,6 +128,7 @@ def create_plan():
         db.session.add(plan)
     else:
         plan.plan_text = text
+        plan.translations = None
         plan.generated_at = func.now()
     log_event("HEALTH_PLAN", f"prediction_id={prediction.prediction_id} length={length}", user_id=g.user.user_id)
     try:
@@ -120,6 +137,7 @@ def create_plan():
         db.session.rollback()
         plan = HealthPlan.query.filter_by(prediction_id=prediction.prediction_id).one()
         plan.plan_text = text
+        plan.translations = None
         plan.generated_at = func.now()
         log_event("HEALTH_PLAN", f"prediction_id={prediction.prediction_id} length={length}", user_id=g.user.user_id)
         db.session.commit()
@@ -161,3 +179,34 @@ def next_week():
     db.session.commit()
     db.session.refresh(plan)
     return jsonify(plan=_plan_dict(plan), disclaimer=DISCLAIMER), 201
+
+
+@action_plan_bp.post("/translate")
+@login_required("general_user")
+def translate_plan_week():
+    """One saved week in the user's language (body: {"week": n}). Translated once, then kept."""
+    prediction = latest_prediction(g.user.user_id)
+    plan = prediction.health_plan if prediction else None
+    calendar = _calendar_of(plan) if plan else None
+    number = (read_json() or {}).get("week")
+    week = next((w for w in calendar["weeks"] if w["week"] == number), None) if calendar else None
+    if week is None:
+        return jsonify(error=NO_PLAN), 404
+    lang = reply_language()
+    if _in_language(week, plan.translations or {}, lang)["language"] != lang:
+        plan_id = plan.plan_id
+        try:
+            translated = translate_week(week, lang)
+        except LLMUnavailable:
+            db.session.commit()  # keep the LLM_CALL log
+            return jsonify(error="The translation is currently unavailable. Please try again later."), 503
+        # Read again with a row lock: another week may have been translated, or the plan replaced, during the wait.
+        plan = HealthPlan.query.filter_by(plan_id=plan_id).with_for_update().populate_existing().one()
+        current = _calendar_of(plan)
+        if current is None or week not in current["weeks"]:
+            db.session.rollback()
+            return jsonify(error="Your plan was changed in another tab. Please reload the page."), 409
+        saved = plan.translations or {}
+        plan.translations = {**saved, lang: {**saved.get(lang, {}), str(number): translated}}
+        db.session.commit()
+    return jsonify(plan=_plan_dict(plan), disclaimer=DISCLAIMER)

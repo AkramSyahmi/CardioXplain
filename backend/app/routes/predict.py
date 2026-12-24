@@ -7,7 +7,7 @@ from app.models import LlmNarrative, Prediction, PredictionInput, ShapExplanatio
 from app.services.llm_service import DISCLAIMER, risk_narrative
 from app.services.ml_service import predict_probability
 from app.services.shap_service import explain
-from app.validation import assessment_problems, fill_unknown, lifestyle_conflicts, read_json
+from app.validation import assessment_problems, fill_unknown, lifestyle_conflicts, read_json, reply_language
 from ml.features import risk_category, risk_percent
 
 predict_bp = Blueprint("predict", __name__)
@@ -33,7 +33,8 @@ def create_prediction():
         current_app.logger.exception("SHAP calculation failed")
         shap_items = None
     top = (shap_items or [])[:3]
-    narrative, source = risk_narrative(risk_score, category, top, estimated, values)
+    lang = reply_language()
+    narrative, source = risk_narrative(risk_score, category, top, estimated, values, lang)
 
     prediction = Prediction(user_id=g.user.user_id, risk_score=risk_score, risk_category=category,
                             estimated_fields=estimated)
@@ -48,7 +49,7 @@ def create_prediction():
             feature_3=top[2]["feature"], shap_value_3=top[2]["shap"],
             all_shap_values=shap_items,
         ))
-    db.session.add(LlmNarrative(prediction_id=prediction.prediction_id, narrative_text=narrative))
+    db.session.add(LlmNarrative(prediction_id=prediction.prediction_id, narrative_text=narrative, texts={lang: narrative}))
     log_event("PREDICT", f"prediction_id={prediction.prediction_id}", user_id=g.user.user_id)
     db.session.commit()
 
@@ -60,7 +61,7 @@ def create_prediction():
         "inputs": values,
         "estimated_fields": estimated,
         "shap": shap_items,
-        "narrative": {"text": narrative, "source": source},
+        "narrative": {"text": narrative, "source": source, "language": lang},
         "disclaimer": DISCLAIMER,
     }
     if shap_items is None:

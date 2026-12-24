@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { t } from "../i18n.jsx";
 import { described } from "../format.js";
 import useCounted from "../useCounted.js";
 import FieldError from "./FieldError.jsx";
@@ -52,12 +53,12 @@ export default function SliderField({ name, label, unit, min = 0, max, easy = ma
   return (
     <div className="field slider-field">
       <div className="slider-head">
-        <label htmlFor={name}>{label} <span className="label-unit">{unit}</span></label>
+        <label htmlFor={name}>{t(label)} <span className="label-unit">{t(unit)}</span></label>
         <input id={name} name={name} type="number" inputMode="decimal" value={shown}
           onChange={(event) => { setTyped(true); onChange(name, event.target.value); }} {...described(fields, name, `${name}-original`)} />
       </div>
       <div className="slider" ref={slider} onPointerDown={drag} style={{ "--at": at(number), "--was": at(original) }}>
-        <input type="range" aria-label={`${label} ${unit}, slider`} aria-valuetext={`${number} ${unit}`}
+        <input type="range" aria-label={t("{name}, slider", { name: `${t(label)} ${t(unit)}` })} aria-valuetext={`${number} ${t(unit)}`}
           min={min} max={end} step={step} value={number} onChange={slide} />
         <span className="slider-track" aria-hidden="true"><i /></span>
         <span className="slider-was" aria-hidden="true" />
@@ -65,12 +66,12 @@ export default function SliderField({ name, label, unit, min = 0, max, easy = ma
       </div>
       <div className="slider-scale" aria-hidden="true">
         <span>{min}</span>
-        {goal && end !== max && <span className="slider-goal" style={{ "--at": at(goal[0]) }}>{goal[1]}</span>}
+        {goal && end !== max && <span className="slider-goal" style={{ "--at": at(goal[0]) }}>{t(goal[1])}</span>}
         <span>{end}</span>
       </div>
       <p id={`${name}-original`} className="slider-compare">
-        <span>{value === "" ? `Empty: ${original} will be used` : <>Your assessment: <strong>{original}</strong></>}</span>{" "}
-        <b className={change ? "is-changed" : undefined}>{change ? `${signed(change)} ${unit}` : "No change"}</b>
+        <span>{value === "" ? t("Empty: {value} will be used", { value: original }) : <>{t("Your assessment")}: <strong>{original}</strong></>}</span>{" "}
+        <b className={change ? "is-changed" : undefined}>{change ? `${signed(change)} ${t(unit)}` : t("No change")}</b>
       </p>
       <FieldError fields={fields} name={name} />
     </div>

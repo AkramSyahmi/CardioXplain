@@ -8,7 +8,7 @@ from app.routes.predict import SHAP_ERROR
 from app.services.llm_service import DISCLAIMER, simulation_narrative
 from app.services.ml_service import predict_probability
 from app.services.shap_service import explain
-from app.validation import amount_record_conflict, assessment_problems, read_json
+from app.validation import amount_record_conflict, assessment_problems, read_json, reply_language
 from ml.features import risk_category, risk_percent
 
 simulation_bp = Blueprint("simulation", __name__)
@@ -67,11 +67,12 @@ def simulate():
     changed = {name: (original_inputs[name], values[name])
                for name in CHANGEABLE if values[name] != original_inputs[name]}
     points = round((simulated_score - original_score) * 100, 1)
-    narrative, source = simulation_narrative(original, simulated, changed, points)
+    lang = reply_language()
+    narrative, source = simulation_narrative(original, simulated, changed, points, lang)
 
     # Nothing is stored except the log (UC-500 post-condition).
     log_event("SIMULATE", f"prediction_id={prediction.prediction_id}", user_id=g.user.user_id)
     db.session.commit()
     return jsonify(original=original, simulated=simulated,
                    change_percent_points=points,
-                   narrative={"text": narrative, "source": source}, disclaimer=DISCLAIMER)
+                   narrative={"text": narrative, "source": source, "language": lang}, disclaimer=DISCLAIMER)

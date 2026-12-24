@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { t } from "../i18n.jsx";
 import Icon from "./Icon.jsx";
 import "./ActionCards.css";
 
@@ -10,7 +11,7 @@ export default function ActionCards({ items }) {
         <li key={to}>
           <Link className={`action action-${tone}`} to={to}>
             <span className="action-icon"><Icon name={icon} /></span>
-            <span>{label} <small>{about}</small></span>
+            <span>{t(label)} <small>{t(about)}</small></span>
           </Link>
         </li>
       ))}

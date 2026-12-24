@@ -1,5 +1,6 @@
 // Who is logged in (UC-100), and page guards by role.
 import { createContext, useContext, useEffect, useState } from "react";
+import { t } from "./i18n.jsx";
 import { Navigate } from "react-router";
 import { apiRequest, clearToken, getToken, setToken } from "./api.js";
 import Layout from "./components/Layout.jsx";
@@ -68,7 +69,7 @@ export function useAuth() {
 /** Shows the page (inside the main layout) only to a logged-in user with the given role. */
 export function ProtectedRoute({ role, children }) {
   const { user, loading } = useAuth();
-  if (loading) return <p>Loading...</p>;
+  if (loading) return <p>{t("Loading...")}</p>;
   if (!user) return <Navigate to="/login" replace />;
   if (role && user.role !== role) return <Navigate to={homeFor(user)} replace />;
   return <Layout>{children}</Layout>;
