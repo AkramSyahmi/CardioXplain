@@ -187,6 +187,17 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - "Privacy and limits" is a native popover. It opens above the emergency line and never covers it.
 - The dots mean "working". The words "Preparing an answer..." are always beside them.
 
+### Model Performance (admin)
+
+- Order: model evaluation, system usage, recent activity. AUC leads on the dark card; accuracy, precision, recall and F1-score are `StatTile`s beside it, each with one plain line that says what it measures.
+- Every bar, ring and shade is sized by a number from the API. Nothing on the page is a fixed example value.
+- The AUC bar runs from 0.5 (guessing) to 1.0 (perfect), so it is shorter than the number may suggest.
+- Confusion matrix: still a real table. Each percentage is a share of its row, and it also sets how blue the cell is. Blue is used because these are counts, not risk levels.
+- Risk colours appear only in the category check and the ring, where they mean Low, Moderate and High. The number is always written beside the colour.
+- LLM success is rounded down to one decimal, so one failure never reads as 100%.
+- Hyperparameters are a native `<details>`. Older activity rows stay in the table, folded and hidden from the keyboard and screen readers, until "Show All".
+- Phones and tablets keep the plain tiles and tables.
+
 ## Messages and empty pages
 
 - Something failed: `<p role="alert" className="form-error">` with the `alert` icon. Never offer New Assessment for a server error; only a 404 means there is no assessment.

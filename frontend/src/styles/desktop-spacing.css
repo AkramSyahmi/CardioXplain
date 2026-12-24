@@ -222,8 +222,6 @@
 
   /* Admin pages */
   main .admin-section:not(.card) + .admin-section:not(.card) { margin-top: 48px; } /* a new part of the page, as above Quick actions */
-  .stats-6 .stat:is(.butter, .sage) { background: var(--tile); } /* a coloured tile would look like a health warning */
-  .stats-6 .stat:is(.butter, .sage) .unit { color: var(--ink-2); }
   .admin-tables tbody th { font-size: 1rem; } /* on one line with its numbers */
   .users-card td button { font-size: var(--text-md); }
   .not-found h1 { margin-bottom: 20px; }

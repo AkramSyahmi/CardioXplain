@@ -182,3 +182,62 @@ test("create user dialog shows field errors and can be cancelled", async () => {
   await userEvent.keyboard("{Escape}");
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
+
+describe("Model Performance on desktop", () => {
+  beforeEach(() => vi.stubGlobal("matchMedia", (query) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} })));
+  afterEach(() => vi.unstubAllGlobals());
+  const open = (stats = STATS, logs = LOGS) => {
+    adminApi({ "GET /admin/metrics": [200, METRICS], "GET /admin/stats": [200, stats], "GET /admin/logs?limit=50": [200, logs] });
+    renderApp("/admin");
+  };
+
+  test("every metric, matrix share, category bar and hyperparameter comes from the API", async () => {
+    open();
+    for (const text of ["AUC: 0.8015", "Accuracy: 73.4%", "Precision: 75.9%", "Recall: 67.6%", "F1-score: 71.5%"]) {
+      expect(await screen.findByText(text)).toBeInTheDocument();
+    }
+    const matrix = screen.getByRole("table", { name: "Confusion matrix" });
+    expect(within(matrix).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(expect.arrayContaining([
+      "5,473True negative79.0%", "1,458False positive21.0%", "2,197False negative32.4%", "4,592True positive67.6%"]));
+    const check = screen.getByRole("table", { name: "Risk category check" });
+    expect([...check.querySelectorAll(".bar i")].map((bar) => bar.style.width)).toEqual(["24.5%", "54%", "83.2%"]);
+    const params = screen.getByText("Hyperparameters (2)").closest("details");
+    expect(params).not.toHaveAttribute("open");
+    await userEvent.click(within(params).getByText("Hyperparameters (2)"));
+    expect(params).toHaveAttribute("open");
+    expect(params).toHaveTextContent("max_depth6n_estimators351");
+  });
+
+  test("usage shows the counts, the ring and the LLM success rate", async () => {
+    open();
+    expect((await screen.findByText("Total users")).parentElement).toHaveTextContent("12");
+    expect(document.querySelector(".donut-key")).toHaveTextContent("Low1033.3%Moderate1550.0%High516.7%");
+    const parts = [...document.querySelectorAll(".donut circle:not(.donut-track)")];
+    expect(parts.map((part) => Number(part.getAttribute("stroke-dashoffset")).toFixed(1))).toEqual(["0.0", "-33.3", "-83.3"]);
+    expect(screen.getByText("93.0%")).toBeInTheDocument(); // 40 of 43
+    expect(screen.getByText("Failed").parentElement).toHaveTextContent("Failed3");
+  });
+
+  test("a new system shows zeros, and one failure never reads as 100%", async () => {
+    open({ total_users: 1, total_assessments: 0, risk_distribution: { Low: 0, Moderate: 0, High: 0 }, llm_calls: { success: 0, failed: 0 } });
+    expect(await screen.findByText("No LLM calls yet.")).toBeInTheDocument();
+    expect(document.querySelectorAll(".donut circle:not(.donut-track)")).toHaveLength(0);
+    expect(document.body).not.toHaveTextContent("NaN");
+  });
+
+  test("the success rate is rounded down", async () => {
+    open({ ...STATS, llm_calls: { success: 9999, failed: 1 } });
+    expect(await screen.findByText("99.9%")).toBeInTheDocument();
+  });
+
+  test("older activity opens and closes with one button", async () => {
+    open(STATS, { logs: Array.from({ length: 25 }, (_, i) => ({ log_id: 100 - i, user_id: 3, action: "LOGIN", description: "", timestamp: "2026-06-12T08:48:00" })) });
+    const button = await screen.findByRole("button", { name: "Show All 25" });
+    expect(document.querySelectorAll(".log-table .folded")).toHaveLength(15);
+    await userEvent.click(button);
+    expect(document.querySelectorAll(".log-table .folded")).toHaveLength(0);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Show Fewer" }));
+    expect(document.querySelectorAll(".log-table .folded")).toHaveLength(15);
+  });
+});
