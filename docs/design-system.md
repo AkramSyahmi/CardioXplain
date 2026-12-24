@@ -199,6 +199,17 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - Hyperparameters are a native `<details>`. Recent activity shows five rows a page with two round buttons; an empty cell has a dash. The API sends the newest 50 rows and no overall total, so a full list says "of the latest 50".
 - Phones and tablets keep the plain tiles and tables.
 
+### User Management (admin)
+
+- Desktop rows are in `pages/AccountRow.jsx`: avatar with initials, name and email, status, date and a three-dot menu. The group title already gives the role, so there is no role column. Phones and tablets keep the controls in the row.
+- The menu is a native popover: Escape, a click elsewhere or scrolling closes it. The arrow keys move through it. It opens upwards near the bottom of the window.
+- Two rules, checked on the page and again by the server: nobody deactivates their own account, and one active administrator always stays. A blocked choice is grey and says why.
+- Changing a role, setting a password and deactivating open a dialog that shows the full name and email. Deactivate starts on Cancel. Reactivating needs no question, because it can be undone.
+- Changes to your own account say what will happen: a new password signs you out, and giving up the role closes the administrator pages.
+- A long name or email ends in dots; the tooltip and the dialogs show all of it.
+- The result of a change shows at the bottom of the window for 6 seconds.
+- `<Modal>` is the shared dialog: it keeps the keyboard focus inside and gives it back when it closes.
+
 ## Messages and empty pages
 
 - Something failed: `<p role="alert" className="form-error">` with the `alert` icon. Never offer New Assessment for a server error; only a 404 means there is no assessment.

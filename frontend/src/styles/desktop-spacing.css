@@ -55,9 +55,9 @@
   .page > main :is(button, .btn) { transition: background-color var(--glide), border-color var(--glide), transform var(--glide); }
   .page > main :is(a, button):active:not(:disabled) { transform: scale(0.98); }
   .page > main .btn-light { border-color: transparent; }
-  .page > main .card:not(.card-dark) :is(.btn-light, .history-table a, .card-head > a, .today-link, .today-more, .users-card td button:not(.danger), .pw-reset:not([open]) summary) { border-color: transparent; background: var(--panel); transition: background-color var(--glide), transform var(--glide); }
+  .page > main .card:not(.card-dark) :is(.btn-light, .history-table a, .card-head > a, .today-link, .today-more) { border-color: transparent; background: var(--panel); transition: background-color var(--glide), transform var(--glide); }
   .page > main .btn-light:hover:not(:disabled),
-  .page > main .card:not(.card-dark) :is(.btn-light, .history-table a, .card-head > a, .today-link, .today-more, .users-card td button:not(.danger), .pw-reset:not([open]) summary):hover:not(:disabled) { border-color: transparent; background: var(--panel-hover); color: var(--ink); }
+  .page > main .card:not(.card-dark) :is(.btn-light, .history-table a, .card-head > a, .today-link, .today-more):hover:not(:disabled) { border-color: transparent; background: var(--panel-hover); color: var(--ink); }
 
   /* Tables in cards: thin dividers, and the first and last columns line up with the card title. */
   .page > main .card th { border-bottom-width: 1px; }
@@ -223,6 +223,5 @@
   /* Admin pages */
   main .admin-section:not(.card) + .admin-section:not(.card) { margin-top: 48px; } /* a new part of the page, as above Quick actions */
   .admin-tables tbody th { font-size: 1rem; } /* on one line with its numbers */
-  .users-card td button { font-size: var(--text-md); }
   .not-found h1 { margin-bottom: 20px; }
 }

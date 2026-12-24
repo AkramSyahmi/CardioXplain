@@ -1,13 +1,17 @@
 // UC-800 Manage User Accounts (Figure 3.35).
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { t } from "../i18n.jsx";
 import { apiRequest } from "../api.js";
 import FieldError from "../components/FieldError.jsx";
 import Icon from "../components/Icon.jsx";
+import Modal from "../components/Modal.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import "./AdminPages.css";
 import { described, formatDate } from "../format.js";
 import Skeleton from "../components/Skeleton.jsx";
+import { useAuth } from "../auth.jsx";
+import useMedia from "../useMedia.js";
+import AccountRow, { AccountDialog } from "./AccountRow.jsx";
 
 const ROLE_NAMES = { admin: "Administrator", general_user: "General User" };
 const EMPTY = { full_name: "", email: "", role: "general_user", password: "" };
@@ -19,6 +23,7 @@ function groupByRole(users) {
   return roles.map((role) => ({ role, name: GROUP_NAMES[role] ?? role, users: users.filter((u) => u.role === role) }));
 }
 
+/** Phones and tablets: the controls stay in the row. */
 function UserRow({ user, onUpdated }) {
   const [role, setRole] = useState(user.role);
   const [password, setPassword] = useState("");
@@ -90,10 +95,12 @@ export default function AdminUsersPage() {
   const [error, setError] = useState("");
   const [fields, setFields] = useState({});
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState(null); // [sentence, user]
+  const [notice, setNotice] = useState(null); // [sentence, user, "error" when it failed]
   const [creating, setCreating] = useState(false);
-  const openButton = useRef(null);
-  const dialog = useRef(null);
+  const { user: me } = useAuth();
+  const desktop = useMedia("(min-width: 1101px)");
+  const [search, setSearch] = useState("");
+  const [asked, setAsked] = useState(null); // desktop: { kind, user } of the open account dialog
 
   useEffect(() => {
     apiRequest("/admin/users").then((data) => setUsers(data.users)).catch((err) => setLoadError(err.message));
@@ -115,27 +122,42 @@ export default function AdminUsersPage() {
     setCreating(true);
   }
 
-  function closeCreate() {
-    setCreating(false);
-    openButton.current?.focus(); // back to the button that opened the dialog
+  const closeCreate = useCallback(() => setCreating(false), []);
+  const closeAsked = useCallback(() => setAsked(null), []);
+
+  // Desktop shows the message over the page for a few seconds. Phones keep it above the list.
+  useEffect(() => {
+    if (!desktop || !notice) return undefined;
+    const timer = setTimeout(() => setNotice(null), 6000);
+    return () => clearTimeout(timer);
+  }, [desktop, notice]);
+
+  function accountChanged(updated) {
+    const { kind, user } = asked;
+    setAsked(null);
+    // An administrator who gives up the role has no access here any more: start again as a general user.
+    if (user.user_id === me.user_id && updated.role !== "admin") { window.location.reload(); return; }
+    replaceUser(updated);
+    if (kind === "password") setNotice(["New password set for {name}.", updated]);
+    if (kind === "deactivate") setNotice(["{name} was deactivated.", updated]);
   }
 
-  useEffect(() => {
-    if (!creating) return undefined;
-    dialog.current.querySelector("input")?.focus();
-    function onKey(event) {
-      if (event.key === "Escape") closeCreate();
-      if (event.key !== "Tab") return;
-      // Keep keyboard focus inside the dialog while it is open.
-      const items = [...dialog.current.querySelectorAll("input, select, button")].filter((el) => !el.disabled);
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  async function reactivate(user) {
+    try {
+      const data = await apiRequest(`/admin/users/${user.user_id}`, { method: "PATCH", body: { status: "active" } });
+      replaceUser(data.user);
+      setNotice(["{name} is active again.", data.user]);
+    } catch (err) {
+      setNotice([err.message, user, "error"]);
     }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [creating]);
+  }
+
+  // The same two rules as the server: nobody deactivates themselves, and one active administrator always stays.
+  const activeAdmins = (users ?? []).filter((u) => u.role === "admin" && u.status === "active");
+  const guard = (user) => ({ isYou: user.user_id === me.user_id, lastAdmin: activeAdmins.length === 1 && activeAdmins[0].user_id === user.user_id });
+  const wanted = desktop ? search.trim().toLowerCase() : "";
+  const found = (users ?? []).filter((u) => `${u.full_name}\n${u.email}`.toLowerCase().includes(wanted));
+  const groups = groupByRole(found).filter((group) => !wanted || group.users.length > 0);
 
   function change(event) {
     setForm({ ...form, [event.target.name]: event.target.value });
@@ -163,19 +185,38 @@ export default function AdminUsersPage() {
     <>
       <PageHeader icon="user" title={t("User Management")} lead={t("Create accounts, deactivate users and reset passwords.")}>
         {users && <span className="chip">{users.length === 1 ? t("1 account") : t("{n} accounts", { n: users.length })}</span>}
-        <button type="button" className="btn btn-primary" ref={openButton} onClick={openCreate}>
+        <button type="button" id="create-user" className="btn btn-primary" onClick={openCreate}>
           <span className="go go-light"><Icon name="plus" /></span>{t("Create User")}
         </button>
       </PageHeader>
       {loadError && <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(loadError)}</p>}
       {!users && !loadError && <Skeleton lines={6} />}
-      {notice && <p role="status" className="users-notice">{t(notice[0], { name: notice[1].full_name, group: t(GROUP_NAMES[notice[1].role] ?? notice[1].role) })}</p>}
-      {users && groupByRole(users).map((group) => (
+      {notice && <p key={notice[0] + notice[1].user_id} role={notice[2] ? "alert" : "status"} className={notice[2] ? "users-notice is-error" : "users-notice"}>{t(notice[0], { name: notice[1].full_name, group: t(GROUP_NAMES[notice[1].role] ?? notice[1].role) })}</p>}
+      {users && desktop && (
+        <div className="account-search">
+          <Icon name="search" />
+          <input type="search" aria-label={t("Search accounts")} placeholder={t("Search by name or email")} value={search} onChange={(event) => setSearch(event.target.value)} />
+          <span role="status" className="visually-hidden">{wanted && t("Accounts found: {n}", { n: found.length })}</span>
+        </div>
+      )}
+      {users && groups.length === 0 && <div className="empty"><p>{t("No account matches this search.")}</p></div>}
+      {users && groups.map((group) => (
         <section key={group.role} className="card users-group" aria-labelledby={`group-${group.role}`}>
           <h2 id={`group-${group.role}`} className="users-group-head">
             {t(group.name)} <span className="chip">{group.users.length}</span>
           </h2>
-          {group.users.length === 0 ? <p className="help">{group.role === "admin" ? t("No administrators yet.") : t("No general users yet.")}</p> : (
+          {group.users.length === 0 ? <p className="help">{group.role === "admin" ? t("No administrators yet.") : t("No general users yet.")}</p> : desktop ? (
+            <table className="accounts" aria-label={t(group.name)}>
+              <thead>
+                <tr><th>{t("User")}</th><th>{t("Status")}</th><th>{t("Created")}</th><th><span className="visually-hidden">{t("Actions")}</span></th></tr>
+              </thead>
+              <tbody>
+                {group.users.map((u) => (
+                  <AccountRow key={u.user_id} user={u} guard={guard(u)} onAsk={(kind) => setAsked({ kind, user: u })} onActivate={() => reactivate(u)} />
+                ))}
+              </tbody>
+            </table>
+          ) : (
             <div className="table-scroll users-card">
               <table aria-label={t(group.name)}>
                 <thead>
@@ -191,9 +232,7 @@ export default function AdminUsersPage() {
       ))}
 
       {creating && (
-      // Dark backdrop: clicking it (outside the card) closes the dialog, like Cancel.
-      <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeCreate(); }}>
-      <section className="card modal" role="dialog" aria-modal="true" aria-labelledby="create-heading" ref={dialog}>
+      <Modal labelledBy="create-heading" returnTo="create-user" onClose={closeCreate}>
       <h2 id="create-heading">{t("Create a user")}</h2>
       <p className="help">{t("The new user signs in with the temporary password. Share it with them privately.")}</p>
       {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(error)}</p>}
@@ -228,9 +267,9 @@ export default function AdminUsersPage() {
           <button type="submit" disabled={busy}>{busy ? t("Saving...") : t("Save User")}</button>
         </div>
       </form>
-      </section>
-      </div>
+      </Modal>
       )}
+      {asked && <AccountDialog key={asked.kind} {...asked} isYou={asked.user.user_id === me.user_id} onDone={accountChanged} onClose={closeAsked} />}
     </>
   );
 }

@@ -265,3 +265,122 @@ describe("Model Performance on desktop", () => {
     expect(screen.queryByRole("button", { name: "Next page" })).not.toBeInTheDocument();
   });
 });
+
+describe("User Management on desktop", () => {
+  beforeEach(() => vi.stubGlobal("matchMedia", (query) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} })));
+  afterEach(() => vi.unstubAllGlobals());
+  const second = { user_id: 4, full_name: "Siti Aminah", email: "siti@mail.com", role: "admin", status: "active", created_at: "2026-06-03T10:00:00" };
+  const open = async (users, extra) => {
+    const api = adminApi({ "GET /admin/users": [200, { users }], ...extra });
+    renderApp("/admin/users");
+    await screen.findByRole("table", { name: "Administrators" });
+    return api;
+  };
+  // The menus are closed, so they are looked up as hidden. jsdom cannot open a popover.
+  const menu = (name) => {
+    const items = within(document.getElementById(`menu-${[...USERS.users, second].find((u) => u.full_name === name).user_id}`));
+    return { getByRole: (role, options) => items.getByRole(role, { ...options, hidden: true }) };
+  };
+  const patches = (api) => api.mock.calls.filter(([, o]) => o.method === "PATCH").map(([url, o]) => [url, JSON.parse(o.body)]);
+
+  test("the current administrator is marked and cannot deactivate themselves", async () => {
+    const api = await open([...USERS.users, second]);
+    expect(screen.getAllByText("You")).toHaveLength(1);
+    expect(screen.getByText("You").closest("tr")).toHaveTextContent("admin@cardioxplain.com");
+    const own = menu("Admin").getByRole("menuitem", { name: /Deactivate Account/ });
+    expect(own).toHaveAttribute("aria-disabled", "true");
+    expect(own).toHaveTextContent("You cannot deactivate your own account.");
+    await userEvent.click(own);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(menu("Admin").getByRole("menuitem", { name: "Change Role" })).toHaveAttribute("aria-disabled", "false"); // another one is active
+    expect(menu("Siti Aminah").getByRole("menuitem", { name: "Deactivate Account" })).toHaveAttribute("aria-disabled", "false");
+    expect(patches(api)).toEqual([]);
+  });
+
+  test("the only active administrator keeps the role", async () => {
+    await open([...USERS.users, { ...second, status: "inactive" }]);
+    const role = menu("Admin").getByRole("menuitem", { name: /Change Role/ });
+    expect(role).toHaveTextContent("This is the only active administrator.");
+    await userEvent.click(role);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  test("deactivating asks first, starts on Cancel, and reactivating is one click", async () => {
+    let ali = USERS.users[1];
+    const api = await open(USERS.users, { "PATCH /admin/users/3": (body) => [200, { user: (ali = { ...ali, ...body }) }] });
+    await userEvent.click(menu("Ali Ahmad").getByRole("menuitem", { name: "Deactivate Account" }));
+    let dialog = screen.getByRole("dialog", { name: "Deactivate this account?" });
+    expect(dialog).toHaveTextContent("ali@mail.com");
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(patches(api)).toEqual([]);
+    expect(screen.getByRole("button", { name: "Actions for Ali Ahmad" })).toHaveFocus();
+    await userEvent.click(menu("Ali Ahmad").getByRole("menuitem", { name: "Deactivate Account" }));
+    dialog = screen.getByRole("dialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Deactivate" }));
+    expect(await screen.findByText("Ali Ahmad was deactivated.")).toBeInTheDocument();
+    expect(screen.getByText("inactive")).toBeInTheDocument();
+    await userEvent.click(menu("Ali Ahmad").getByRole("menuitem", { name: "Reactivate Account" }));
+    expect(await screen.findByText("Ali Ahmad is active again.")).toBeInTheDocument();
+    expect(patches(api).map(([, body]) => body)).toEqual([{ status: "inactive" }, { status: "active" }]);
+  });
+
+  test("a new role moves the account to the other group", async () => {
+    const api = await open(USERS.users, { "PATCH /admin/users/3": (body) => [200, { user: { ...USERS.users[1], ...body } }] });
+    await userEvent.click(menu("Ali Ahmad").getByRole("menuitem", { name: "Change Role" }));
+    const dialog = screen.getByRole("dialog", { name: "Change role" });
+    const save = within(dialog).getByRole("button", { name: "Change Role" });
+    expect(save).toBeDisabled(); // nothing changed yet
+    await userEvent.click(within(dialog).getByRole("radio", { name: /Administrator/ }));
+    await userEvent.click(save);
+    expect(await screen.findByText("Ali Ahmad is now in Administrators.")).toBeInTheDocument();
+    expect(within(screen.getByRole("table", { name: "Administrators" })).getByText("ali@mail.com")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Actions for Ali Ahmad" })).toHaveFocus();
+    expect(patches(api)).toEqual([["/api/admin/users/3", { role: "admin" }]]);
+  });
+
+  test("a new password shows the server's rule, then is saved", async () => {
+    const rule = "Password must contain at least 8 characters including uppercase, lowercase, and a number.";
+    await open(USERS.users, { "PATCH /admin/users/3": (body) => (body.password === "NewPass99" ? [200, { user: USERS.users[1] }]
+      : [400, { error: "Please correct the highlighted fields.", fields: { password: rule } }]) });
+    await userEvent.click(menu("Ali Ahmad").getByRole("menuitem", { name: "Set New Password" }));
+    const dialog = screen.getByRole("dialog", { name: "Set a new password" });
+    const field = within(dialog).getByLabelText("New password");
+    expect(field).toHaveFocus();
+    await userEvent.type(field, "short{Enter}");
+    expect(await within(dialog).findByText(rule)).toBeInTheDocument();
+    await userEvent.clear(field);
+    await userEvent.type(field, "NewPass99{Enter}");
+    expect(await screen.findByText("New password set for Ali Ahmad.")).toBeInTheDocument();
+  });
+
+  test("changes to your own account say what happens to you", async () => {
+    await open([...USERS.users, second]);
+    await userEvent.click(menu("Admin").getByRole("menuitem", { name: "Set New Password" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("You will be signed out");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(menu("Admin").getByRole("menuitem", { name: "Change Role" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("radio", { name: /General User/ }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("You will lose access to the administrator pages.");
+  });
+
+  test("a refusal from the server is shown in the dialog", async () => {
+    await open([...USERS.users, second], { "PATCH /admin/users/4": [400, { error: "At least one active administrator account must exist." }] });
+    await userEvent.click(menu("Siti Aminah").getByRole("menuitem", { name: "Deactivate Account" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Deactivate" }));
+    expect(await within(screen.getByRole("dialog")).findByText("At least one active administrator account must exist.")).toBeInTheDocument();
+  });
+
+  test("search looks in names and emails", async () => {
+    await open(USERS.users);
+    const box = screen.getByRole("searchbox", { name: "Search accounts" });
+    await userEvent.type(box, " ALI@ ");
+    expect(screen.getByText("Ali Ahmad")).toBeInTheDocument();
+    expect(screen.queryByRole("table", { name: "Administrators" })).not.toBeInTheDocument();
+    await userEvent.clear(box);
+    await userEvent.type(box, "zzz");
+    expect(screen.getByText("No account matches this search.")).toBeInTheDocument();
+    await userEvent.clear(box);
+    expect(screen.getByRole("table", { name: "Administrators" })).toBeInTheDocument();
+  });
+});

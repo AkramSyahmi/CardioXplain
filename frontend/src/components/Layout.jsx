@@ -3,6 +3,7 @@ import { t } from "../i18n.jsx";
 import { Link, NavLink, useLocation, useNavigate, useNavigationType } from "react-router";
 import { homeFor, useAuth } from "../auth.jsx";
 import logo from "../assets/logo-full.png";
+import { initials } from "../format.js";
 import useMedia from "../useMedia.js";
 import Icon from "./Icon.jsx";
 import LanguageMenu from "./LanguageMenu.jsx";
@@ -35,10 +36,6 @@ function savedHidden() {
   } catch {
     return false;
   }
-}
-
-function initials(name) {
-  return name.split(" ").filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("");
 }
 
 export default function Layout({ children }) {

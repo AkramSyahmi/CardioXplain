@@ -69,5 +69,4 @@
 @media (min-width: 1101px) {
   :lang(ms) .ledger { --cols: 44px minmax(200px, 1.3fr) minmax(0, 2fr) 104px; }
   :lang(ms) :is(.result-wide, .sim-wide) .ledger { --cols: 28px minmax(200px, 260px) minmax(0, 1fr) 104px; }
-  :lang(ms) .users-card th:nth-child(2) { width: 208px; }
 }

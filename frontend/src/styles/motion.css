@@ -42,7 +42,7 @@
 }
 @media (min-width: 1101px) and (prefers-reduced-motion: no-preference) {
   /* Every <details> opens to its own height, except the pop-up ones. A browser without this opens it at once. */
-  .page > main details:not(.how, .pw-reset) { interpolate-size: allow-keywords; }
-  .page > main details:not(.how, .pw-reset)::details-content { height: 0; overflow: clip; opacity: 0; transition: height var(--move), opacity var(--glide), content-visibility 0.4s allow-discrete; }
-  .page > main details:not(.how, .pw-reset)[open]::details-content { height: auto; opacity: 1; }
+  .page > main details:not(.how) { interpolate-size: allow-keywords; }
+  .page > main details:not(.how)::details-content { height: 0; overflow: clip; opacity: 0; transition: height var(--move), opacity var(--glide), content-visibility 0.4s allow-discrete; }
+  .page > main details:not(.how)[open]::details-content { height: auto; opacity: 1; }
 }

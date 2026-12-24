@@ -121,6 +121,11 @@ export function described(fields, name, ...helpIds) {
     "aria-describedby": [fields[name] && `${name}-error`, ...helpIds].filter(Boolean).join(" ") || undefined };
 }
 
+/** "Ali bin Ahmad" -> "AB", for avatars. */
+export function initials(name) {
+  return name.split(" ").filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("");
+}
+
 /** BMI group in plain words (WHO adult cut-offs: 18.5, 25, 30). */
 export function bmiRange(bmi) {
   if (bmi < 18.5) return t("underweight");
