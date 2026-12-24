@@ -38,8 +38,9 @@
   .topbar { box-shadow: 1px 0 0 var(--line); }
 
   /* Page: one width, centred. The footer is narrower, like the one on apple.com, and centred under the content. */
-  .page > main { max-width: calc(var(--content) + 2 * var(--page-pad)); color: var(--ink); }
-  .page > .app-footer { padding-inline: max(var(--page-pad), calc((100% - 980px) / 2)); }
+  .page > main { max-width: calc(var(--content) + 2 * var(--page-pad)); padding-bottom: 0; color: var(--ink); }
+  .page > main > :last-child { margin-bottom: 0; } /* the footer sets the space below the content */
+  .page > .app-footer { margin-top: 80px; padding-inline: max(var(--page-pad), calc((100% - 980px) / 2)); }
 
   /* Type: a large title with one quiet line under it, then one size for every card title. */
   .page > main h1 { font-size: 3rem; line-height: 1.08; letter-spacing: -0.045em; }

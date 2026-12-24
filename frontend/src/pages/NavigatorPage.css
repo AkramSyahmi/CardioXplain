@@ -79,7 +79,7 @@
 /* Desktop: one centred conversation. The page scrolls; the question box, the emergency line and the disclaimer
    stay at the bottom of the window. */
 @media (min-width: 1101px) {
-  .page > main:has(.navigator) { display: flex; min-height: 100dvh; padding-bottom: 0; } /* the page footer starts below the window */
+  .page > main:has(.navigator) { display: flex; min-height: 100dvh; } /* the page footer starts below the window */
   .navigator { --rise: 16px; display: flex; flex-direction: column; width: 100%; max-width: 920px; margin: 0 auto; }
 
   /* Welcome */
