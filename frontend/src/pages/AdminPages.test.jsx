@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { setToken } from "../api.js";
 import { ADMIN, mockApi, renderApp } from "../test/helpers.jsx";
@@ -231,15 +231,37 @@ describe("Model Performance on desktop", () => {
     expect(await screen.findByText("99.9%")).toBeInTheDocument();
   });
 
-  test("older activity opens and closes with one button", async () => {
-    open(STATS, { logs: Array.from({ length: 25 }, (_, i) => ({ log_id: 100 - i, user_id: 3, action: "LOGIN", description: "", timestamp: "2026-06-12T08:48:00" })) });
-    const button = await screen.findByRole("button", { name: "Show All 25" });
-    expect(document.querySelector(".log-table tbody tr").textContent).toMatch(/Signed in3—$/); // no description
-    expect(document.querySelectorAll(".log-table .folded")).toHaveLength(20);
-    await userEvent.click(button);
-    expect(document.querySelectorAll(".log-table .folded")).toHaveLength(0);
-    expect(button).toHaveAttribute("aria-expanded", "true");
-    await userEvent.click(screen.getByRole("button", { name: "Show Less" }));
-    expect(document.querySelectorAll(".log-table .folded")).toHaveLength(20);
+  const many = (n) => ({ logs: Array.from({ length: n }, (_, i) => ({ log_id: 100 - i, user_id: i + 1, action: "LOGIN", description: "", timestamp: "2026-06-12T08:48:00" })) });
+  const ids = () => [...document.querySelectorAll(".log-table tbody tr")].map((row) => Number(row.cells[2].textContent));
+
+  test("activity is shown five at a time, in the API's order", async () => {
+    open(STATS, many(12));
+    const next = await screen.findByRole("button", { name: "Next page" });
+    const previous = screen.getByRole("button", { name: "Previous page" });
+    expect(document.querySelector(".log-table tbody tr").textContent).toMatch(/Signed in1—$/); // no description
+    expect(ids()).toEqual([1, 2, 3, 4, 5]);
+    expect(screen.getByText("1–5 of 12")).toBeInTheDocument();
+    expect(previous).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(previous); // nothing before the first page
+    expect(ids()).toEqual([1, 2, 3, 4, 5]);
+    await userEvent.click(next);
+    await userEvent.click(next);
+    expect(ids()).toEqual([11, 12]);
+    expect(screen.getByText("11–12 of 12")).toBeInTheDocument();
+    expect(next).toHaveAttribute("aria-disabled", "true");
+    expect(next).toHaveFocus();
+    await userEvent.click(next); // nothing after the last page
+    expect(ids()).toEqual([11, 12]);
+    await userEvent.click(previous);
+    expect(ids()).toEqual([6, 7, 8, 9, 10]);
+  });
+
+  test("a full list says it is the latest 50, a short one has no buttons", async () => {
+    open(STATS, many(50));
+    expect(await screen.findByText("1–5 of the latest 50")).toBeInTheDocument();
+    cleanup();
+    open(STATS, many(3));
+    expect(await screen.findByText("1–3 of 3")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next page" })).not.toBeInTheDocument();
   });
 });

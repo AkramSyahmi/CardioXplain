@@ -152,20 +152,23 @@
   .reliability .is-failed dt::before { background: var(--failed); }
   .reliability dd { font-size: 1.5rem; line-height: 1.3; }
 
-  /* Recent activity: fixed columns, so nothing shifts when older rows open. */
+  /* Recent activity: fixed columns, so nothing shifts from page to page. */
   .log-table { table-layout: fixed; }
-  .log-table th:nth-child(1) { width: 24%; }
-  .log-table th:nth-child(2) { width: 25%; }
-  .log-table th:nth-child(3) { width: 16%; }
+  .log-table th:nth-child(1) { width: 19%; }
+  .log-table th:nth-child(2) { width: 27%; }
+  .log-table th:nth-child(3) { width: 13%; }
+  .log-table :is(th, td) { padding-inline: 8px; }
   .log-table td:nth-child(2) { font-weight: 600; }
   .log-table td:nth-child(odd) { color: var(--ink-2); }
   .page > main .log-table td { overflow-wrap: anywhere; }
-  /* Show All / Show Less: transitions, so a second click turns back from wherever the rows are. */
-  .page > main .log-table .extra td { transition: padding-block var(--move), border-bottom-width var(--move), opacity var(--glide), visibility 0.4s; }
-  .log-table .extra div { interpolate-size: allow-keywords; height: auto; overflow: clip; transition: height var(--move); }
-  .page > main .log-table .folded td { padding-block: 0; border-bottom-width: 0; opacity: 0; visibility: hidden; }
-  .log-table .folded div { height: 0; }
-  .page > main .log-table tr:has(+ .folded) td { border-bottom-color: transparent; }
+  .log-box { min-height: 318px; } /* heading and five rows: a short last page does not pull the buttons up */
+  .log-table tbody:is(.from-left, .from-right) { animation: page-in var(--move); }
+  .log-table .from-left { --from: -16px; }
+  .pager { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+  .pager p { margin: 0 auto 0 0; color: var(--ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .pager button { display: grid; place-items: center; width: var(--h-md); padding: 0; }
+  .pager [aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
 }
 @keyframes uncover { from { clip-path: inset(0 100% 0 0 round 5px); } to { clip-path: inset(0 0 0 0 round 5px); } }
+@keyframes page-in { from { opacity: 0; transform: translateX(var(--from, 16px)); } }
 @keyframes donut-in { from { stroke-dasharray: 0 100; } }

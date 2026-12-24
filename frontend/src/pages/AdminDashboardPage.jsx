@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { locale, t } from "../i18n.jsx";
 
-const LOG_PREVIEW = 10; // the log can hold 50 rows; the rest are one click away
-const LOG_PREVIEW_DESKTOP = 5;
+const LOG_LIMIT = 50; // the newest rows the page asks for
+const LOG_PREVIEW = 10; // phones and tablets: the rest are one click away
+const LOG_PAGE = 5; // desktop: rows on one page
 import { apiRequest } from "../api.js";
 import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
@@ -220,17 +221,34 @@ function Usage({ stats }) {
   );
 }
 
+/** Desktop: which records are shown, and round buttons to the newer and older ones. */
+function Pager({ start, total, onMove }) {
+  const values = { from: start + 1, to: Math.min(start + LOG_PAGE, total), total };
+  const button = (label, icon, next) => {
+    const end = next < 0 || next >= total;
+    // aria-disabled, not disabled: the button keeps the keyboard focus on the first and last page.
+    return <button type="button" className="btn-light" aria-label={label} title={label} aria-disabled={end} onClick={() => !end && onMove(next)}><Icon name={icon} size={18} /></button>;
+  };
+  return (
+    <nav className="pager" aria-label={t("Activity log pages")}>
+      <p role="status">{total < LOG_LIMIT ? t("{from}–{to} of {total}", values) : t("{from}–{to} of the latest {total}", values)}</p>
+      {total > LOG_PAGE && button(t("Previous page"), "left", start - LOG_PAGE)}
+      {total > LOG_PAGE && button(t("Next page"), "right", start + LOG_PAGE)}
+    </nav>
+  );
+}
+
 export default function AdminDashboardPage() {
   const desktop = useMedia("(min-width: 1101px)");
   const [model, modelError] = useAdminData("/admin/metrics");
   const [stats, statsError] = useAdminData("/admin/stats");
-  const [logs, logsError] = useAdminData("/admin/logs?limit=50");
+  const [logs, logsError] = useAdminData(`/admin/logs?limit=${LOG_LIMIT}`);
   const [allLogs, setAllLogs] = useState(false);
   const page = useRef(null);
   useChartsInView(page, desktop && Boolean(model || stats), [model, stats]);
-  const preview = desktop ? LOG_PREVIEW_DESKTOP : LOG_PREVIEW;
-  // Desktop keeps the older rows in the table, folded, so they can open and close smoothly.
-  const shownLogs = logs ? (allLogs || desktop ? logs.logs : logs.logs.slice(0, preview)) : [];
+  const [log, setLog] = useState({ start: 0, way: "" }); // way: the side a new page comes from
+  const total = logs?.logs.length ?? 0;
+  const shownLogs = !logs ? [] : desktop ? logs.logs.slice(log.start, log.start + LOG_PAGE) : allLogs ? logs.logs : logs.logs.slice(0, LOG_PREVIEW);
 
   return (
     <>
@@ -271,28 +289,29 @@ export default function AdminDashboardPage() {
         {desktop && !logs && !logsError && <Skeleton cards={0} lines={5} />}
         {logs && logs.logs.length === 0 && <p>{t("No activity yet.")}</p>}
         {logs && logs.logs.length > 0 && (
-          <div className="table-scroll">
+          <div className={total > LOG_PAGE ? "table-scroll log-box" : "table-scroll"}>
           <table className="log-table" aria-label={t("Activity log")}>
             <thead>
               <tr><th>{t("Time")}</th><th>{t("Action")}</th><th>{t("User ID")}</th><th>{t("Description")}</th></tr>
             </thead>
-            <tbody>
-              {shownLogs.map((log, i) => (
-                <tr key={log.log_id} className={desktop && i >= preview ? (allLogs ? "extra" : "extra folded") : undefined}>
-                  <td><div>{formatDateTime(log.timestamp)}</div></td>
-                  <td><div>{logAction(log.action)}</div></td>
-                  <td><div>{log.user_id ?? (desktop ? "—" : "-")}</div></td>
-                  <td><div>{logDescription(log.description) || (desktop && "—")}</div></td>
+            <tbody key={log.start} className={log.way}>
+              {shownLogs.map((row) => (
+                <tr key={row.log_id}>
+                  <td>{formatDateTime(row.timestamp)}</td>
+                  <td>{logAction(row.action)}</td>
+                  <td>{row.user_id ?? (desktop ? "—" : "-")}</td>
+                  <td>{logDescription(row.description) || (desktop && "—")}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           </div>
         )}
-        {logs && (desktop || !allLogs) && logs.logs.length > preview && (
-          <button type="button" className="btn btn-light show-more" aria-expanded={desktop ? allLogs : undefined} onClick={() => setAllLogs(!allLogs)}>
-            {allLogs ? t("Show Less") : t("Show All {n}", { n: logs.logs.length })}
-          </button>
+        {desktop && total > 0 && (
+          <Pager start={log.start} total={total} onMove={(start) => setLog({ start, way: start > log.start ? "from-right" : "from-left" })} />
+        )}
+        {!desktop && !allLogs && total > LOG_PREVIEW && (
+          <button type="button" className="btn btn-light show-more" onClick={() => setAllLogs(true)}>{t("Show All {n}", { n: total })}</button>
         )}
       </section>
     </>
