@@ -4,6 +4,7 @@ import { t } from "../i18n.jsx";
 import Markdown from "react-markdown";
 import { Link, useLocation } from "react-router";
 import { apiRequest } from "../api.js";
+import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import PlanCalendar, { NextWeek } from "../components/PlanCalendar.jsx";
@@ -60,7 +61,10 @@ function Failure({ failed, retry }) {
 
 export default function PlanPage() {
   // A1: values sent from the What-If simulator replace the assessment values.
-  const lifestyle = useLocation().state?.lifestyle;
+  // The browser keeps them for the Back button, so values from another account are left out.
+  const { user } = useAuth();
+  const sent = useLocation().state;
+  const lifestyle = sent?.user_id === user.user_id ? sent.lifestyle : undefined;
   const [plan, setPlan] = useState(null);
   const [disclaimer, setDisclaimer] = useState("");
   const [loaded, setLoaded] = useState(false);

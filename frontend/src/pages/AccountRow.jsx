@@ -14,7 +14,7 @@ const MENU_ROOM = 230; // px; with less room below the button, the menu opens up
 function RowMenu({ user, items }) {
   const menu = useRef(null);
   const id = `menu-${user.user_id}`;
-  const close = () => menu.current.hidePopover?.();
+  const close = () => menu.current?.hidePopover?.(); // the row can be gone: a new role moves it to the other group
   const choices = () => [...menu.current.querySelectorAll("button")];
 
   function place(event) {

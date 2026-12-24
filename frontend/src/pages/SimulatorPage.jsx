@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { t, useLanguage } from "../i18n.jsx";
 import { Link, useNavigate } from "react-router";
 import { apiRequest } from "../api.js";
+import { useAuth } from "../auth.jsx";
+import { translateSaved } from "../usePlanTranslation.js";
 import FieldError from "../components/FieldError.jsx";
 import Markdown from "react-markdown";
 import Icon from "../components/Icon.jsx";
@@ -111,6 +113,7 @@ function Compared({ name, form, inputs }) {
 
 export default function SimulatorPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [inputs, setInputs] = useState(null);
   const [estimated, setEstimated] = useState([]);
   const [basedOn, setBasedOn] = useState("");
@@ -157,7 +160,7 @@ export default function SimulatorPage() {
   useEffect(() => {
     if (!waiting || failed === lang) return undefined;
     let current = true;
-    apiRequest("/simulation", { method: "POST", body: sentChanges })
+    translateSaved("/simulation", sentChanges)
       .then((data) => current && setRetold(data.narrative)).catch(() => current && setFailed(lang));
     return () => { current = false; };
   }, [waiting, failed, lang, sentChanges]);
@@ -252,7 +255,7 @@ export default function SimulatorPage() {
       ) : <div className="lead"><Prose>{narrative.text}</Prose></div>}
       {/* The ready-made text already ends with it. */}
       {!narrative.text.includes(t(simulation.disclaimer)) && <p className="disclaimer"><em>{t(simulation.disclaimer)}</em></p>}
-      <button type="button" className="plan-button" onClick={() => navigate("/plan", { state: { lifestyle: sentChanges } })}>
+      <button type="button" className="plan-button" onClick={() => navigate("/plan", { state: { lifestyle: sentChanges, user_id: user.user_id } })}>
         {t("Create a health plan with these values")}
       </button>
     </section>
@@ -383,7 +386,7 @@ export default function SimulatorPage() {
                 {...(desktop && { size: "large", detailed: true, from: simulation.original.risk_percent })} />
             </div>
             {desktop ? <><Difference points={points} same={simulation.original.risk_score === simulation.simulated.risk_score} /><ChangedValues inputs={inputs} changes={sentChanges} /></> : <>
-            <p className={`delta ${points < 0 ? "delta-down" : points > 0 ? "delta-up" : ""}`}>{changeSentence(points)}</p>
+            <p className={`delta ${points < 0 ? "delta-down" : points > 0 ? "delta-up" : ""}`}>{changeSentence(points, simulation.original.risk_score === simulation.simulated.risk_score)}</p>
             <ul className="fixed-values" aria-label={t("Values changed in this scenario")}>
               {Object.entries(sentChanges).map(([name, value]) => (
                 <li key={name}>{t(LABELS[name])}: {t("{first} to {last}", { first: displayValue(name, inputs[name]), last: displayValue(name, value) })}</li>

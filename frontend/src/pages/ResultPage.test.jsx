@@ -88,7 +88,7 @@ test("saved result without SHAP explains why the chart is missing", async () => 
 
 test("a new result from the form is shown at once and then gets its saved date", async () => {
   const api = mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history/7": [200, { ...RESULT, prediction_date: "2026-12-23T10:30:00" }] });
-  renderApp({ pathname: "/result/7", state: { result: RESULT } });
+  renderApp({ pathname: "/result/7", state: { result: RESULT, user_id: 1 } });
   expect(await screen.findByText(/23 Dec 2026, 10:30/)).toBeInTheDocument();
   expect(screen.getByText("41%")).toBeInTheDocument();
   expect(api.mock.calls.filter(([url]) => url === "/api/history/7")).toHaveLength(1);

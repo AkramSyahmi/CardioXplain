@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { t } from "./i18n.jsx";
 import { Navigate } from "react-router";
-import { apiRequest, clearToken, getToken, setToken } from "./api.js";
+import { TOKEN_KEY, apiRequest, clearToken, getToken, setToken } from "./api.js";
 import Layout from "./components/Layout.jsx";
 
 const AuthContext = createContext(null);
@@ -33,8 +33,20 @@ export function AuthProvider({ children }) {
       // The server gives one answer for every reason, so do not guess that the session "expired".
       setNotice({ kind: "info", text: "You have been signed out. Please sign in again to continue." });
     };
+    // The role changed (a 403), or another tab signed in or out: every tab shares one login, so show the account it is for.
+    const onChange = () => {
+      if (!getToken()) setUser(null);
+      else apiRequest("/auth/me").then((data) => setUser(data.user)).catch(() => {});
+    };
+    const onStorage = (event) => { if (event.key === TOKEN_KEY || event.key === null) onChange(); };
     window.addEventListener("auth:logout", onLogout);
-    return () => window.removeEventListener("auth:logout", onLogout);
+    window.addEventListener("auth:changed", onChange);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("auth:logout", onLogout);
+      window.removeEventListener("auth:changed", onChange);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 
   async function login(email, password) {
@@ -72,5 +84,5 @@ export function ProtectedRoute({ role, children }) {
   if (loading) return <p>{t("Loading...")}</p>;
   if (!user) return <Navigate to="/login" replace />;
   if (role && user.role !== role) return <Navigate to={homeFor(user)} replace />;
-  return <Layout>{children}</Layout>;
+  return <Layout key={user.user_id}>{children}</Layout>; // key: another account never inherits a filled-in page
 }

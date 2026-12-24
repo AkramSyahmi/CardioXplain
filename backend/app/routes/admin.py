@@ -65,8 +65,10 @@ def admin_user_dict(user):
 
 
 def _other_active_admins(user):
-    return User.query.filter(User.role == "admin", User.status == "active",
-                             User.user_id != user.user_id).count()
+    # Every active administrator is locked, in the same order, until the change is saved. So two administrators cannot
+    # remove each other at the same moment: the second request waits and then counts again.
+    admins = User.query.filter_by(role="admin", status="active").order_by(User.user_id).with_for_update().all()
+    return sum(admin.user_id != user.user_id for admin in admins)
 
 
 @admin_bp.get("/users")

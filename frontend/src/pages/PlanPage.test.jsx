@@ -141,7 +141,7 @@ test("generate button disabled while waiting", async () => {
 test("plan uses What-If values from router state", async () => {
   const api = mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": NO_PLAN,
     "POST /action-plan": [201, plan(7, [week(1, 16)])] });
-  renderApp({ pathname: "/plan", state: { lifestyle: { active: 1 } } });
+  renderApp({ pathname: "/plan", state: { lifestyle: { active: 1 }, user_id: 1 } });
   expect(await screen.findByText("Using your What-If values.")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Generate my plan" }));
   await screen.findByRole("heading", { name: "Week 1: Theme 1" });

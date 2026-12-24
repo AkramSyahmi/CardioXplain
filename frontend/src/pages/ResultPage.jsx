@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { t, useLanguage } from "../i18n.jsx";
 import { Link, useLocation, useParams } from "react-router";
 import { apiRequest } from "../api.js";
+import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import ResultView from "../components/ResultView.jsx";
@@ -12,8 +13,10 @@ import { translateSaved } from "../usePlanTranslation.js";
 
 export default function ResultPage() {
   const { id } = useParams();
-  const passed = useLocation().state?.result;
-  const fromForm = passed?.prediction_id === Number(id);
+  const { user } = useAuth();
+  const { result: passed, user_id: owner } = useLocation().state ?? {};
+  // The browser keeps this for the Back button, also after someone else signed in, so check whose result it is.
+  const fromForm = passed?.prediction_id === Number(id) && owner === user.user_id;
   const [result, setResult] = useState(fromForm ? passed : null);
   const [error, setError] = useState("");
   const lang = useLanguage();

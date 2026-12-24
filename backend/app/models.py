@@ -1,5 +1,6 @@
 """Database tables for CardioXplain (data dictionary, Tables 3.28 - 3.34)."""
 from sqlalchemy import CheckConstraint, func
+from sqlalchemy.dialects.mysql import MEDIUMTEXT
 
 from app import db
 
@@ -127,7 +128,8 @@ class HealthPlan(db.Model):
     plan_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     prediction_id = db.Column(db.Integer, db.ForeignKey("predictions.prediction_id"),
                               nullable=False, unique=True)
-    plan_text = db.Column(db.Text, nullable=False)
+    # MEDIUMTEXT: a 30-day plan is about 80 KB and TEXT stops at 64 KB (CHANGES.md #102).
+    plan_text = db.Column(MEDIUMTEXT, nullable=False)
     # Added in FYP2 (CHANGES.md #93): translated weeks, {"ms": {"1": {"theme": ..., "days": [...]}}}.
     translations = db.Column(db.JSON, nullable=True)
     generated_at = db.Column(db.DateTime, nullable=False, server_default=func.now())

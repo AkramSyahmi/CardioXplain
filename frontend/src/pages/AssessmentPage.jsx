@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { rich, t } from "../i18n.jsx";
 import { useNavigate } from "react-router";
 import { apiRequest } from "../api.js";
+import { useAuth } from "../auth.jsx";
 import FieldError from "../components/FieldError.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import Icon from "../components/Icon.jsx";
@@ -66,6 +67,7 @@ function LevelField({ name, label, form, fields, onChange }) {
 
 export default function AssessmentPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [form, setForm] = useState(EMPTY);
   const [lastDate, setLastDate] = useState(null);
 
@@ -96,7 +98,8 @@ export default function AssessmentPage() {
 
   function change(event) {
     setForm({ ...form, [event.target.name]: event.target.value });
-    clearErrors(event.target.name);
+    // "Diastolic cannot be higher than systolic" is about both numbers, so either one can put it right.
+    clearErrors(...(event.target.name === "ap_hi" ? ["ap_hi", "ap_lo"] : [event.target.name]));
   }
 
   // "I don't know" (CHANGES.md #23): the backend uses typical values and marks the result as estimated.
@@ -115,7 +118,7 @@ export default function AssessmentPage() {
     setFields({});
     try {
       const result = await apiRequest("/predict", { method: "POST", body: toBody(form) });
-      navigate(`/result/${result.prediction_id}`, { state: { result } });
+      navigate(`/result/${result.prediction_id}`, { state: { result, user_id: user.user_id } });
     } catch (err) {
       setError(err.message);
       setFields(err.fields || {});

@@ -21,7 +21,7 @@ Open http://localhost:5000 — it should show "CardioXplain backend is running".
 ## Upgrading an existing database
 
 `flask --app run init-db` only creates missing tables; it does not add new columns to tables that
-already exist. If your database was created before 24 Dec 2026, run the lines it does not have yet once in MySQL Workbench
+already exist. If your database was created before 25 Dec 2026, run the lines it does not have yet once in MySQL Workbench
 (or simply drop `cardioxplain_db` and run `init-db` again):
 
 ```sql
@@ -32,6 +32,7 @@ ALTER TABLE prediction_inputs ADD COLUMN drinks_per_week INT NULL;
 ALTER TABLE prediction_inputs ADD COLUMN activity_minutes INT NULL;
 ALTER TABLE llm_narratives ADD COLUMN texts JSON NULL;                  -- CHANGES.md #93
 ALTER TABLE health_plans ADD COLUMN translations JSON NULL;
+ALTER TABLE health_plans MODIFY plan_text MEDIUMTEXT NOT NULL;          -- CHANGES.md #102
 ```
 
 ## Frontend setup

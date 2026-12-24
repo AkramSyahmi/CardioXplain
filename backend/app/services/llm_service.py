@@ -215,8 +215,9 @@ def risk_narrative(risk_score, category, top, estimated=(), values=None, lang="e
     prompt = (
         f"Predicted risk category: {category}\n"
         f"Model's estimate that cardiovascular disease is present now: {_percent(risk_score)}%\n"
-        + (f"Top contributing factors (from SHAP):\n{_factor_lines(top, estimated)}\n" if top else "")
-        + ("Lifestyle (the model itself only uses Yes/No for these):\n"
+        + (f"Top contributing factors (from SHAP):\n{_factor_lines([_in_words(item) for item in top], estimated)}\n" if top else "")
+        + ("Lifestyle (cigarettes per day change the score; for alcohol the model only uses Yes/No, and for exercise "
+           "only whether it reaches 150 minutes a week):\n"
            + "\n".join(_lifestyle_lines(values)) + "\n" if values else "")
         + (_estimated_rule(estimated) +
            "Say that the result is an estimate and suggest getting these values measured.\n" if estimated else "")
@@ -450,7 +451,7 @@ def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in
     text = chat(system, [{"role": "user", "content": prompt}],
                 long_reply=True)
     week_data = parse_week(text, days_in_week)
-    if not is_safe(json.dumps(week_data)):
+    if not is_safe(json.dumps(week_data, ensure_ascii=False)):  # as written, so an unusual space cannot hide a dose
         log_event("LLM_UNSAFE", "health plan rejected")
         raise LLMUnavailable("unsafe plan")
     return week_data
