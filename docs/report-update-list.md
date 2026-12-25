@@ -76,7 +76,7 @@ Credit the 3D heart on the login page as written in the README credits.
 | Place | Page | Change | Priority |
 |---|---|---|---|
 | Table 3.13 | 100-102 | Use the updated FR01 to FR11 and add FR12 to FR14 | A |
-| Table 3.14 | 103-104 | Use the updated criteria. NFR08 names Firefox, which was not tested | A |
+| Table 3.14 | 103-104 | Use the updated criteria | A |
 | Table 3.15 | 105 | CL02 must change. Add CL06 | A |
 | Table 3.17, UC-100 | 113 | The brief description says that administrators register themselves, but they cannot. Add the privacy box, consent for older accounts, the attempt limit and sign-out | A |
 | Table 3.18, UC-200 | 116 | Precondition: notice accepted. Give the ranges (age 18 to 100, height 120 to 250 cm). A1: the ready-made text is also used when the numbers or category in the AI text are wrong | A |

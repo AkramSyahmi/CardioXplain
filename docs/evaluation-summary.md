@@ -29,6 +29,8 @@ Run again for this document on 2026-12-25, code at `170734c`:
 
 248 of 248 API checks also passed on a running server. That run was before the consent change (#109) and was not repeated. The consent change has its own 14 backend tests.
 
+**Browsers.** On 2026-12-25 the same 16 steps passed in Chrome 159, Edge 159 and Firefox 159 (Playwright's test build, not the normal download) at 1440 x 900: login page with the 3D heart, wrong password, registration, sign-in, form errors, assessment and result, What-If, Care Navigator and its pop-up, history, Malay, sign-out and Back, dashboard, a plan tick kept after reload, administrator pages, and the consent screen with decline. The score was 75% in all three. No page error, sideways scrolling or cut-off button was found. It ran with invented people in the demo database.
+
 ## 2. Model
 
 The model file has not changed since the training on 2026-11-11. `python ml\check_model.py` was run again today and gave the same numbers.
@@ -117,7 +119,7 @@ The constraints cost very little accuracy. They stop results that make no sense,
 - No button to withdraw consent, or to download or delete your own data.
 - Eleven older results keep a score from before the smoking adjustment. The page says so.
 
-**Not tested:** real users (UAT), Firefox and Safari, a real phone, a screen reader, many real users, a public server.
+**Not tested:** real users (UAT), Safari, a real phone, a screen reader, many real users, a public server.
 
 ## 5. Deployment blockers
 

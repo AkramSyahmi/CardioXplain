@@ -34,7 +34,7 @@ Date: 2026-12-25. This updates Tables 3.13, 3.14 and 3.15 of the EV1 report. "Ch
 | NFR05 | Reliability | No crash during testing, and errors shown as messages. **Add:** the score still works when the AI is down | 390 backend and 219 frontend tests | Met in tests |
 | NFR06 | Scalability | New modules can be added with small changes | Separate route and service files | Design argument, not measured |
 | NFR07 | Maintainability | Model, SHAP, AI, server and website are separate and documented | Folder structure, tests, this documentation | Met by design |
-| NFR08 | Compatibility | Chrome, Firefox and Edge on desktop | Tested only in Chromium-based browsers | **Partly tested.** Firefox was not tested. Test it, or remove it from the text |
+| NFR08 | Compatibility | Chrome, Firefox and Edge on desktop | The same 16 automated steps passed in all three on 2026-12-25 (`evaluation-summary.md`, part 1) | Met at 1440 x 900 on this laptop |
 | NFR09 | Ethical | AI texts are educational and send people to a professional. **Add:** automatic checks on AI text | 158 real replies checked in the AI audit | Met in samples. Mistakes can remain |
 | NFR10 | Accessibility | The public can use it without medical knowledge. **Add:** English and Malay | Needs UAT. No screen reader test was done | **Not proven** |
 | NFR11 | Privacy (new) | Name, email, account number and password are not sent to the AI provider. Consent is recorded | Automated tests on the requests to the AI | Met in tests. No legal check was done |
