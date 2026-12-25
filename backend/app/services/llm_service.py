@@ -77,7 +77,7 @@ class UnsafeReply(LLMUnavailable):
     """The LLM answered, but the safety check did not let the reply through."""
 
 
-def chat(system, messages, long_reply=False, max_tokens=400):
+def chat(system, messages, long_reply=False, max_tokens=400, deadline=None):
     """Send one conversation to the LLM and return the reply text.
 
     NFR02: the reply must come within LLM_TIMEOUT_SECONDS (10 s) in total. The client's own
@@ -86,13 +86,13 @@ def chat(system, messages, long_reply=False, max_tokens=400):
     long_reply=True (the calendar plan) allows 8000 tokens, a 45 s deadline and uses the plan threads.
     It also turns on JSON mode: without it, long plan JSON sometimes came back with a missing brace.
     """
-    return chat_all(system, [messages], long_reply, max_tokens)[0]
+    return chat_all(system, [messages], long_reply, max_tokens, deadline)[0]
 
 
-def chat_all(system, conversations, long_reply=False, max_tokens=400):
-    """chat() for several conversations at the same time, with one deadline. All must succeed."""
+def chat_all(system, conversations, long_reply=False, max_tokens=400, deadline=None):
+    """chat() for several conversations at the same time, with one deadline (in seconds). All must succeed."""
     config = current_app.config
-    deadline = config["LLM_PLAN_TIMEOUT_SECONDS"] if long_reply else config["LLM_TIMEOUT_SECONDS"]
+    deadline = deadline or (config["LLM_PLAN_TIMEOUT_SECONDS"] if long_reply else config["LLM_TIMEOUT_SECONDS"])
     max_tokens = 8000 if long_reply else max_tokens  # 400 keeps normal replies short and fast
     json_mode = {"response_format": {"type": "json_object"}} if long_reply else {}
     # Ends the read transaction, so the database connection is free for other people while the AI writes.
@@ -115,7 +115,7 @@ def chat_all(system, conversations, long_reply=False, max_tokens=400):
     except FutureTimeout as error:
         for future in futures:
             future.cancel()  # drops it if still waiting for a free thread (a running call cannot be stopped)
-        log_event("LLM_CALL", f"failed: no reply within {deadline} s")
+        log_event("LLM_CALL", f"failed: no reply within {deadline:.0f} s")
         raise LLMUnavailable("timeout") from error
     except Exception as error:  # any failure (network, bad reply shape) means "unavailable", never a crash
         log_event("LLM_CALL", f"failed: {type(error).__name__}")
@@ -452,13 +452,13 @@ def _valid_task(task):
 def _split_days(text, days_in_week):
     """The week when only the brackets between its days are wrong, else {}. DeepSeek does this now and then."""
     theme = re.search(r'"theme":\s*("(?:[^"\\]|\\.)*")', text)
-    starts = [m.start() for m in re.finditer(r'\{\s*"day":\s*\d', text)]
+    starts = [m.start() for m in re.finditer(r'"day":\s*\d', text)]  # the "{" before it is sometimes missing
     days = {}
     for start, end in zip(starts, [*starts[1:], len(text)]):
         # A day ends with the "]" of its evening tasks, so try each "]" from the back.
         for close in [m.end() for m in re.finditer("]", text[start:end])][::-1]:
             try:
-                day = json.loads(text[start:start + close] + "}")
+                day = json.loads("{" + text[start:start + close] + "}")
             except ValueError:
                 continue
             days[day["day"]] = day
@@ -501,6 +501,7 @@ def parse_week(text, days_in_week):
             "days": [{"title": day["title"], "blocks": {b: day["blocks"][b] for b in PLAN_BLOCKS}} for day in days]}
 
 
+PLAN_SECONDS = 20  # what writing one week needs (measured: 12 to 21 s)
 HEAVY_DRINKING = 35  # drinks a week. From about here the plan must not tell someone to stop at once (this project's choice)
 
 
@@ -565,9 +566,16 @@ def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in
         + (" Keep the JSON keys and the type values in English; write only theme, title, task and steps in Bahasa Melayu."
            if lang == "ms" else "")
     )
-    text = chat(system, [{"role": "user", "content": prompt}],
-                long_reply=True)
-    week_data = parse_week(text, days_in_week)
+    # Now and then the AI stops after a day or two. It is asked once more, when enough of the promised time is left.
+    end = time.monotonic() + current_app.config["LLM_PLAN_TIMEOUT_SECONDS"]
+    text = chat(system, [{"role": "user", "content": prompt}], long_reply=True, deadline=end - time.monotonic())
+    try:
+        week_data = parse_week(text, days_in_week)
+    except LLMUnavailable:
+        if end - time.monotonic() < PLAN_SECONDS:
+            raise
+        text = chat(system, [{"role": "user", "content": prompt}], long_reply=True, deadline=end - time.monotonic())
+        week_data = parse_week(text, days_in_week)
     if not is_safe(json.dumps(week_data, ensure_ascii=False)):  # as written, so an unusual space cannot hide a dose
         log_event("LLM_UNSAFE", "health plan rejected")
         raise UnsafeReply("unsafe plan")
