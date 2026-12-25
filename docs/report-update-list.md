@@ -63,7 +63,7 @@ Credit the 3D heart on the login page as written in the README credits.
 | 3.2.6.2 step 6 (p. 79) | "joblib or the native XGBoost save_model" | The native `save_model` in JSON format was used | B |
 | 3.2.6.3 (p. 81) | "Grid search or randomised search" | Randomized search was used: 40 combinations, 5 folds, best AUC 0.7978. Add the final settings to the table | A |
 | 3.2.6, new part | Missing | Monotonic constraints, with the comparison in the evaluation summary | A |
-| 3.2.6, new part | Missing | Framingham smoking adjustment: reason, numbers, limits. Tell the supervisor first | A |
+| 3.2.6, new part | Missing | Framingham smoking adjustment: reason, numbers, limits. | A |
 | 3.2.7.1 (p. 82) | Baseline is the average over the whole training dataset | The baseline (46.8%) is the average over 100 background rows from the training data. Probability mode. The smoking row includes the adjustment | A |
 | 3.2.7.2 (p. 83) | "top 3 to 5 features", "general users and clinicians" | The page shows all 12, and the top 3 go to the AI. The readers are the public, not clinicians | A |
 | 3.2.8.1, 3.2.8.2 | Prompt and simple call | Add the text checks, fallback, fixed warnings, Malay, time limits and what is sent (reference, 4.7) | A |

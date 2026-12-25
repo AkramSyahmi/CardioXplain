@@ -99,7 +99,7 @@ The constraints cost very little accuracy. They stop results that make no sense,
 - The data is not Malaysian. Ages outside 30 to 65 are less reliable, and people over 65 may be underestimated.
 - The 40% and 70% limits are this project's choice, not clinical ones.
 - Alcohol and exercise are only Yes or No for the model.
-- The smoking adjustment comes from another study with another outcome (heart disease within 10 years). The supervisor must be told.
+- The smoking adjustment comes from another study with another outcome (heart disease within 10 years).
 - The licence of the Framingham copy on Kaggle is unknown. The file is not shared.
 
 **AI**

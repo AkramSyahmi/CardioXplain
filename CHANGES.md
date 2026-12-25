@@ -132,7 +132,7 @@ Changes needed in the report only (no code change). **Use `docs/report-update-li
 - [ ] Section 3.2.6: describe the monotonic constraints and why they were needed (before/after results in `ml/output/unconstrained/`).
 - [ ] Ch4 limitation: model predicts CVD presence (not 10-year risk); in the Kaggle data smoking looks protective (self-reported and rare), so the smoking effect comes from Framingham instead (#29).
 - [ ] Section 3.2.6 / Ch4: explain the Framingham smoking adjustment (#29): why, method, results table (per cigarette, smoker, bands), the unknown licence of the Kaggle copy, and the cross-check with D'Agostino et al. (2008). Check the published smoking figures in the paper before citing.
-- [ ] Tell the supervisor about #29 (it changes how the risk score is calculated).
+- [x] Tell the supervisor about #29 (approved, confirmed by the student on 2026-12-25).
 - [ ] UC-100 (Table 3.17): remove or mark alternative flow A1 Forgot Password as future work; mention admin password reset in UC-800.
 - [ ] UC-400 E1 (Table 3.20): describe the fallback narrative instead of the 'Explanation is currently unavailable' message.
 - [ ] Ch4 NFR results (update with the DeepSeek numbers: 2026-11-13, narratives 1.8-3.3 s in 3 of 3 calls, Navigator about 2 s, 7-day plan 21.9 s): prediction + SHAP 0.02 s (NFR01 met); LLM narrative 4-8 s normally, fallback after 10 s (NFR02 met by the deadline). In 6 live calls on 2026-11-12, 2 hit the deadline (asai server slow).
