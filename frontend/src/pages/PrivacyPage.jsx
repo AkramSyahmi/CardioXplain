@@ -1,17 +1,61 @@
 // Privacy Notice (CHANGES.md #105). Anyone can read it, also before making an account. What it says must match the code:
 // llm_service.py decides what goes to the AI company and models.py what is stored.
+import { useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../auth.jsx";
 import LanguageMenu from "../components/LanguageMenu.jsx";
 import Layout from "../components/Layout.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import Icon from "../components/Icon.jsx";
 import { rich, t } from "../i18n.jsx";
 import "./PrivacyPage.css";
 
-function Notice() {
+// The day this text last changed. A change to what it says needs a new date here, in the line under the title and in
+// models.py: then everybody is asked again.
+export const PRIVACY_VERSION = "2026-12-25";
+
+/** For accounts without a recorded yes: made before the notice existed, by an administrator, or for an older version. */
+function Accept() {
+  const { acceptPrivacy } = useAuth();
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await acceptPrivacy(PRIVACY_VERSION);
+      document.documentElement.scrollTop = 0;
+      document.getElementById("main")?.focus({ preventScroll: true }); // the button is gone
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="card privacy-accept" onSubmit={submit}>
+      <h2>{t("Your agreement")}</h2>
+      <label>
+        <input type="checkbox" checked={agreed} required onChange={(event) => setAgreed(event.target.checked)} />
+        <span>{t("I have read this Privacy Notice and agree that my health answers are stored and partly sent to DeepSeek, an AI company in China.")}</span>
+      </label>
+      {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(error)}</p>}
+      <button type="submit" disabled={busy}>{busy ? t("Saving...") : t("Accept and Continue")}</button>
+      <p className="help">{t("If you do not agree, you can sign out. Until you accept, you cannot enter health information or use the AI features.")}</p>
+    </form>
+  );
+}
+
+/** asking: shown in place of the page the person wanted. */
+export function Notice({ asking = false }) {
+  const { user } = useAuth();
   return (
     <>
       <PageHeader icon="eye" title={t("Privacy Notice")} lead={t("What CardioXplain does with your information. Last changed on 25 December 2026.")} />
+      {asking && <p className="privacy-ask">{t("Please read this notice and accept it at the end to continue.")}</p>}
       <div className="privacy">
         <section className="card">
           <h2>{t("In short")}</h2>
@@ -39,7 +83,7 @@ function Notice() {
         <section className="card">
           <h2>{t("What is stored")}</h2>
           <ul>
-            <li>{rich("<b>In the project's database:</b> your name, email address, a protected form of your password, your assessments, results, explanations and health plans.")}</li>
+            <li>{rich("<b>In the project's database:</b> your name, email address, a protected form of your password, your assessments, results, explanations and health plans, and when you accepted which version of this notice.")}</li>
             <li>{rich("<b>In the activity log:</b> your account number, what was done and when. It has no health values, chat messages or passwords.")}</li>
             <li>{rich("<b>In this browser:</b> your sign-in, language, menu choice and ticked plan tasks.")}</li>
             <li>{rich("<b>Not stored by CardioXplain:</b> Care Navigator chats and What-If results.")}</li>
@@ -58,6 +102,8 @@ function Notice() {
           </ul>
           <p>{t("If you do not agree, please do not create an account or enter health information.")}</p>
         </section>
+
+        {user?.role === "general_user" && !user.privacy_accepted && <Accept />}
       </div>
     </>
   );

@@ -7,8 +7,11 @@ from flask import current_app, g, jsonify, request
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
 from app import db
-from app.models import User
+from app.models import User, has_consent
 from app.security import allow, event_key, is_ended, too_many
+
+
+ACCEPT_PRIVACY = "Please read and accept the Privacy Notice."
 
 
 def _serializer():
@@ -28,7 +31,8 @@ def make_token(user):
 def login_required(role=None, ai=False):
     """Allow the request only for a logged-in, active user (and the given role, if any).
 
-    ai=True: the request uses the AI, so it counts for the limit of this account.
+    ai=True: the request takes health answers or uses the AI. It needs an accepted Privacy Notice (CHANGES.md #109) and
+    counts for the limit of this account.
     The user is loaded again on every request, so a deactivated account stops working at once.
     """
     def decorator(view):
@@ -49,6 +53,8 @@ def login_required(role=None, ai=False):
             if role and user.role != role:
                 return jsonify(error="You do not have permission to access this page."), 403
 
+            if ai and not has_consent(user.user_id):
+                return jsonify(error=ACCEPT_PRIVACY), 403
             if ai and not allow((event_key("ai", user.user_id), current_app.config["AI_REQUESTS_PER_15_MINUTES"])):
                 return too_many()
 

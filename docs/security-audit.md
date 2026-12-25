@@ -53,6 +53,18 @@ DeepSeek's own privacy policy says it does not cover people who use other compan
 - All tests: backend 371 passed, frontend 205 passed.
 - Live: 20 wrong passwords at the same moment gave 4 normal refusals and 16 blocks. A token copied before sign-out was refused afterwards. 248 of 248 API checks passed.
 
+## Privacy consent (added 2026-12-25, CHANGES #109)
+
+At the time of the audit, older accounts and accounts made by an administrator had no recorded agreement. Now:
+
+- The table `privacy_consents` keeps the account, the version of the notice and the time. Rows are only added. No agreement was filled in for anybody.
+- Without an agreement to the current version, the server refuses all 7 requests that take health answers or use the AI (403). Nothing is saved or sent to DeepSeek.
+- The website shows the notice in place of the user pages, in English or Malay. Signing in, signing out, the notice and the language menu still work. The server still lets people read their own saved results, but the website shows them only after accepting.
+- An administrator cannot accept for someone else. A page with an older version of the notice cannot record an agreement.
+- Tests: 14 in `test_privacy_consent.py` and 12 more in `privacy.test.jsx`. With the server check switched off, 3 of them fail. Also tried in the browser with an account made by an administrator.
+
+This records what a person agreed to. It does not show that the project follows any privacy law.
+
 ## Remaining deployment blockers
 
 These must be solved before the website is public:
@@ -66,7 +78,8 @@ These must be solved before the website is public:
 
 ## Remaining limits
 
-- Accounts from before this change, and accounts made by an administrator, have no recorded agreement.
+- Administrators are not asked to accept, because they cannot enter health information or use the AI. They are asked if they become a general user.
+- There is no button to withdraw an agreement.
 - Email addresses are not verified, and registration says when an email is already used.
 - There is no two-step login and no "forgot password".
 - The login is kept in the browser's local storage, so a future XSS bug could read it.

@@ -8,11 +8,12 @@ from pathlib import Path
 import pytest
 
 from app import create_app, db
-from app.models import Prediction, SecurityEvent, SystemLog, User
+from app.models import PRIVACY_VERSION, Prediction, SecurityEvent, SystemLog, User
 from tests.conftest import TEST_PASSWORD, _headers_for, calendar_week
 
 BACKEND = Path(__file__).parent.parent
-NEW_USER = {"full_name": "Ali", "email": "ali@test.com", "password": TEST_PASSWORD, "privacy_accepted": True}
+NEW_USER = {"full_name": "Ali", "email": "ali@test.com", "password": TEST_PASSWORD, "privacy_accepted": True,
+            "privacy_version": PRIVACY_VERSION}
 
 
 def sign_in(client, email, password=TEST_PASSWORD, address="10.0.0.1"):

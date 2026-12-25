@@ -10,7 +10,7 @@ import LoginPage from "./pages/LoginPage.jsx";
 import NavigatorPage from "./pages/NavigatorPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import PlanPage from "./pages/PlanPage.jsx";
-import PrivacyPage from "./pages/PrivacyPage.jsx";
+import PrivacyPage, { Notice } from "./pages/PrivacyPage.jsx";
 import ResultPage from "./pages/ResultPage.jsx";
 import SimulatorPage from "./pages/SimulatorPage.jsx";
 
@@ -34,6 +34,11 @@ const ADMIN_PAGES = [
   ["/admin/users", AdminUsersPage],
 ];
 
+/** Someone who has not accepted the Privacy Notice sees it in place of the page. The server refuses the requests too. */
+function WithConsent({ children }) {
+  return useAuth().user.privacy_accepted ? children : <Notice asking />;
+}
+
 export function AppRoutes() {
   // Every text on the site is read while drawing, so a new language draws the open page again. Forms keep their values.
   useLanguage();
@@ -43,7 +48,7 @@ export function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       {USER_PAGES.map(([path, Page]) => (
-        <Route key={path} path={path} element={<ProtectedRoute role="general_user"><Page /></ProtectedRoute>} />
+        <Route key={path} path={path} element={<ProtectedRoute role="general_user"><WithConsent><Page /></WithConsent></ProtectedRoute>} />
       ))}
       {ADMIN_PAGES.map(([path, Page]) => (
         <Route key={path} path={path} element={<ProtectedRoute role="admin"><Page /></ProtectedRoute>} />

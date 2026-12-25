@@ -39,7 +39,7 @@ test("an administrator who lost the role leaves the administrator pages at the n
   let me = ADMIN;
   const denied = [403, { error: "You do not have permission to access this page." }];
   mockApi({ "GET /auth/me": () => [200, { user: me }], "GET /history": HISTORY,
-    "GET /admin/users": () => { me = { ...ADMIN, role: "general_user" }; return denied; } });
+    "GET /admin/users": () => { me = { ...ADMIN, role: "general_user", privacy_accepted: true }; return denied; } });
   renderApp("/admin/users");
   expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
 });

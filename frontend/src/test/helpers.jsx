@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router";
 import { AppRoutes } from "../App.jsx";
 import { AuthProvider } from "../auth.jsx";
 
-export const USER = { user_id: 1, full_name: "Ali Ahmad", email: "ali@mail.com", role: "general_user" };
+export const USER = { user_id: 1, full_name: "Ali Ahmad", email: "ali@mail.com", role: "general_user", privacy_accepted: true };
 export const ADMIN = { user_id: 2, full_name: "Admin", email: "admin@cardioxplain.com", role: "admin" };
 
 /**

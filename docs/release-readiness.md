@@ -100,6 +100,8 @@ The small increase now is the cost of the sign-out check and the AI request limi
 
 Ready. Steps, accounts, checklist and troubleshooting: `demo-guide.md`. Still needed for EV2, and only people can do it: UAT with real testers, a Malay review by a fluent speaker, a practice on the real projector, new report screenshots and the poster.
 
+> Added later on 2026-12-25: a recorded privacy agreement for every general user (CHANGES #109, `security-audit.md`). After it, 390 backend and 218 frontend tests passed.
+
 ## 7. Final checklist
 
 Verified on 2026-12-25:

@@ -6,8 +6,8 @@ from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db
-from app.auth import login_required, make_token
-from app.models import User, log_event
+from app.auth import ACCEPT_PRIVACY, login_required, make_token
+from app.models import PRIVACY_VERSION, PrivacyConsent, User, has_consent, log_event
 from app.security import allow, end_session, event_key, forget, too_many
 from app.validation import password_problem, read_json
 
@@ -16,11 +16,17 @@ auth_bp = Blueprint("auth", __name__)
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 # Checked when the email is unknown, so login takes the same time either way (no email guessing).
 DUMMY_HASH = generate_password_hash("not-a-real-password")
+PRIVACY_CHANGED = "The Privacy Notice has changed. Please reload the page and read it again."
 
 
 def user_to_dict(user):
     return {"user_id": user.user_id, "full_name": user.full_name,
             "email": user.email, "role": user.role}
+
+
+def _signed_in(user):
+    """The user for the website itself. It shows the Privacy Notice first when it is not accepted yet."""
+    return {**user_to_dict(user), "privacy_accepted": has_consent(user.user_id)}
 
 
 def _text(data, key):
@@ -53,7 +59,9 @@ def register():
     data = read_json() or {}
     values, fields = account_problems(data)
     if data.get("privacy_accepted") is not True:
-        fields["privacy_accepted"] = "Please read and accept the Privacy Notice."
+        fields["privacy_accepted"] = ACCEPT_PRIVACY
+    elif data.get("privacy_version") != PRIVACY_VERSION:  # a page that was opened before the notice changed
+        fields["privacy_accepted"] = PRIVACY_CHANGED
     if fields:
         return jsonify(error="Please correct the highlighted fields.", fields=fields), 400
     if not allow((event_key("register", request.remote_addr), 30)):
@@ -70,6 +78,7 @@ def register():
     except IntegrityError:  # same email registered at the same moment
         db.session.rollback()
         return jsonify(error="This email is already registered."), 409
+    db.session.add(PrivacyConsent(user_id=user.user_id, version=PRIVACY_VERSION))
     log_event("REGISTER", "privacy notice accepted", user_id=user.user_id)
     db.session.commit()
     return jsonify(message="Registration successful. Please log in."), 201
@@ -100,7 +109,7 @@ def login():
 
     log_event("LOGIN", user_id=user.user_id)
     db.session.commit()
-    return jsonify(token=make_token(user), user=user_to_dict(user))
+    return jsonify(token=make_token(user), user=_signed_in(user))
 
 
 @auth_bp.post("/logout")
@@ -112,7 +121,27 @@ def logout():
     return jsonify(message="Signed out.")
 
 
+@auth_bp.post("/privacy-consent")
+@login_required()
+def accept_privacy():
+    """For accounts made before the notice existed or by an administrator. Only the person can accept, for this account."""
+    data = read_json() or {}
+    if data.get("privacy_accepted") is not True:
+        return jsonify(error=ACCEPT_PRIVACY), 400
+    if data.get("privacy_version") != PRIVACY_VERSION:
+        return jsonify(error=PRIVACY_CHANGED), 409
+    user = g.user
+    if not has_consent(user.user_id):
+        db.session.add(PrivacyConsent(user_id=user.user_id, version=PRIVACY_VERSION))
+        log_event("PRIVACY_ACCEPTED", f"version={PRIVACY_VERSION}", user_id=user.user_id)
+        try:
+            db.session.commit()
+        except IntegrityError:  # accepted twice at the same moment: the first record stays
+            db.session.rollback()
+    return jsonify(user=_signed_in(user))
+
+
 @auth_bp.get("/me")
 @login_required()
 def me():
-    return jsonify(user=user_to_dict(g.user))
+    return jsonify(user=_signed_in(g.user))

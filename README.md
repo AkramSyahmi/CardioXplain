@@ -50,7 +50,9 @@ ALTER TABLE health_plans ADD COLUMN translations JSON NULL;
 ALTER TABLE health_plans MODIFY plan_text MEDIUMTEXT NOT NULL;          -- CHANGES.md #102
 ```
 
-Then run `flask --app run init-db` once: it adds the new table `security_events` (CHANGES.md #105). Everyone has to sign in again after this update.
+Then run `flask --app run init-db` once: it adds the new tables `security_events` (CHANGES.md #105) and `privacy_consents` (#109). Run it before starting the new version. Everyone has to sign in again, and general users must accept the Privacy Notice once.
+
+When the text of the Privacy Notice changes, change its date in `backend/app/models.py` and `frontend/src/pages/PrivacyPage.jsx`. Then everyone is asked again, and the older records stay.
 
 ## Before putting it on a server
 

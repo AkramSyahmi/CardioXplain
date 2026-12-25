@@ -60,10 +60,10 @@ def clean_db(app):
     """Empty every table after each test (children before parents)."""
     yield
     from app import db
-    from app.models import (HealthPlan, LlmNarrative, Prediction, PredictionInput,
+    from app.models import (HealthPlan, LlmNarrative, Prediction, PredictionInput, PrivacyConsent,
                             SecurityEvent, ShapExplanation, SystemLog, User)
     db.session.rollback()
-    for model in (SecurityEvent, SystemLog, HealthPlan, LlmNarrative, ShapExplanation,
+    for model in (PrivacyConsent, SecurityEvent, SystemLog, HealthPlan, LlmNarrative, ShapExplanation,
                   PredictionInput, Prediction, User):
         db.session.query(model).delete()
     db.session.commit()
@@ -73,12 +73,15 @@ def clean_db(app):
 def make_user(app):
     from werkzeug.security import generate_password_hash
     from app import db
-    from app.models import User
+    from app.models import PRIVACY_VERSION, PrivacyConsent, User
 
-    def _make(email, password=TEST_PASSWORD, role="general_user", status="active"):
+    def _make(email, password=TEST_PASSWORD, role="general_user", status="active", consent=True):
         user = User(full_name="Test User", email=email, role=role, status=status,
                     password_hash=generate_password_hash(password))
         db.session.add(user)
+        db.session.flush()
+        if consent:
+            db.session.add(PrivacyConsent(user_id=user.user_id, version=PRIVACY_VERSION))
         db.session.commit()
         return user
     return _make

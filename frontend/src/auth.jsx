@@ -61,6 +61,11 @@ export function AuthProvider({ children }) {
     return apiRequest("/auth/register", { method: "POST", body: form });
   }
 
+  async function acceptPrivacy(version) {
+    const data = await apiRequest("/auth/privacy-consent", { method: "POST", body: { privacy_accepted: true, privacy_version: version } });
+    setUser(data.user);
+  }
+
   function logout() {
     // The server ends this login too. Signing out here never waits for it, so it also works offline.
     apiRequest("/auth/logout", { method: "POST" }).catch(() => {});
@@ -70,7 +75,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, notice, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, notice, login, register, logout, acceptPrivacy }}>
       {children}
     </AuthContext.Provider>
   );

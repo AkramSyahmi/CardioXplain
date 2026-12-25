@@ -10,6 +10,7 @@ import LanguageMenu from "../components/LanguageMenu.jsx";
 import LoginHeart from "../components/LoginHeart.jsx";
 import logoLight from "../assets/logo-light.webp";
 import logo from "../assets/logo-full.webp";
+import { PRIVACY_VERSION } from "./PrivacyPage.jsx";
 import "./LoginPage.css";
 
 const EMPTY = { full_name: "", email: "", password: "", confirm: "", privacy: false };
@@ -120,7 +121,7 @@ export default function LoginPage() {
         navigate(homeFor(loggedIn), { replace: true });
       } else {
         const data = await register({ full_name: form.full_name, email: form.email, password: form.password,
-          privacy_accepted: form.privacy });
+          privacy_accepted: form.privacy, privacy_version: PRIVACY_VERSION });
         glide(() => {
           setTab("signin");
           setForm({ ...EMPTY, email: form.email });

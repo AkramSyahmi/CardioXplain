@@ -1,8 +1,8 @@
 """Task 2: UC-100 Register & Login."""
-from app.models import SystemLog, User
+from app.models import PRIVACY_VERSION, SystemLog, User
 
 PASSWORD_RULE = "Password must contain at least 8 characters including uppercase, lowercase, and a number."
-NEW_USER = {"privacy_accepted": True, "full_name": "Ali Ahmad", "email": "ali@mail.com", "password": "Passw0rd!"}
+NEW_USER = {"privacy_accepted": True, "privacy_version": PRIVACY_VERSION, "full_name": "Ali Ahmad", "email": "ali@mail.com", "password": "Passw0rd!"}
 
 
 def register(client, **changes):
@@ -76,7 +76,7 @@ def test_login_success_returns_token_and_user(client):
     assert response.status_code == 200
     body = response.get_json()
     assert body["user"] == {"user_id": User.query.one().user_id, "full_name": "Ali Ahmad",
-                            "email": "ali@mail.com", "role": "general_user"}
+                            "email": "ali@mail.com", "role": "general_user", "privacy_accepted": True}
     me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {body['token']}"})
     assert me.status_code == 200 and me.get_json()["user"] == body["user"]
 

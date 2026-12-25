@@ -3,7 +3,7 @@ import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { setToken } from "./api.js";
 import { setLanguage } from "./i18n.jsx";
-import { USER, mockApi, renderApp } from "./test/helpers.jsx";
+import { ADMIN, USER, mockApi, renderApp } from "./test/helpers.jsx";
 
 afterEach(() => { act(() => setLanguage("en")); localStorage.clear(); });
 
@@ -40,7 +40,7 @@ test("an account needs the privacy box, which starts empty", async () => {
   expect(api).not.toHaveBeenCalled();
   await userEvent.click(box);
   await userEvent.click(screen.getByRole("button", { name: "Create my account" }));
-  await waitFor(() => expect(JSON.parse(api.mock.calls[0][1].body).privacy_accepted).toBe(true));
+  await waitFor(() => expect(JSON.parse(api.mock.calls[0][1].body)).toMatchObject({ privacy_accepted: true, privacy_version: "2026-12-25" }));
 });
 
 test("signing out also ends the session on the server, and works when it cannot be reached", async () => {
@@ -74,4 +74,83 @@ test("an old health plan cannot load an image or link chosen by the AI", async (
   const { container } = renderApp("/plan");
   expect(await screen.findByText(/Walk daily/)).toHaveTextContent("read this");
   expect(container.querySelector('[src*="evil"], [href*="evil"]')).toBeNull();
+});
+
+describe("an account without a recorded yes", () => {
+  const OLD = { ...USER, privacy_accepted: false };
+  const consentRoutes = (reply) => ({ "GET /auth/me": [200, { user: OLD }], "GET /history": [200, { predictions: [] }],
+    "POST /auth/privacy-consent": reply, "POST /auth/logout": [200, {}] });
+  const paths = (api) => api.mock.calls.map(([url]) => url.replace("/api", ""));
+
+  test.each(["/dashboard", "/assessment", "/result/7", "/simulator", "/history", "/plan", "/navigator"])("%s shows the notice and asks the server for nothing else", async (path) => {
+    setToken("t1");
+    const api = mockApi(consentRoutes([200, { user: USER }]));
+    renderApp(path);
+    expect(await screen.findByRole("button", { name: "Accept and Continue" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Privacy Notice" })).toBeInTheDocument();
+    expect(paths(api)).toEqual(["/auth/me"]);
+  });
+
+  test("accepting needs the box, sends the version that was shown and opens the wanted page", async () => {
+    setToken("t1");
+    const api = mockApi(consentRoutes([200, { user: USER }]));
+    renderApp("/assessment");
+    const button = await screen.findByRole("button", { name: "Accept and Continue" });
+    const box = screen.getByRole("checkbox", { name: /I have read this Privacy Notice/ });
+    expect(box).not.toBeChecked();
+    await userEvent.click(button);
+    expect(paths(api)).not.toContain("/auth/privacy-consent");
+    await userEvent.click(box);
+    await userEvent.click(button);
+    expect(await screen.findByRole("heading", { level: 1, name: "New Assessment" })).toBeInTheDocument();
+    const call = api.mock.calls.find(([url]) => url === "/api/auth/privacy-consent");
+    expect(JSON.parse(call[1].body)).toEqual({ privacy_accepted: true, privacy_version: "2026-12-25" });
+    expect(document.getElementById("main")).toHaveFocus();
+  });
+
+  test("a failed save is explained in Malay and can be tried again", async () => {
+    act(() => setLanguage("ms"));
+    setToken("t1");
+    mockApi(consentRoutes([409, { error: "The Privacy Notice has changed. Please reload the page and read it again." }]));
+    renderApp("/plan");
+    await userEvent.click(await screen.findByRole("checkbox", { name: /Saya telah membaca Notis Privasi ini/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Terima dan Teruskan" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Notis Privasi telah berubah.");
+    expect(screen.getByRole("button", { name: "Terima dan Teruskan" })).toBeEnabled();
+  });
+
+  test("signing out still works", async () => {
+    setToken("t1");
+    mockApi(consentRoutes([200, { user: USER }]));
+    renderApp("/dashboard");
+    await userEvent.click(await screen.findByRole("button", { name: "Sign Out" }));
+    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+  });
+
+  test("a refusal from the server brings the notice, for example when the notice changed", async () => {
+    setToken("t1");
+    let user = USER;
+    mockApi({ "GET /auth/me": () => [200, { user }], "GET /history": [200, { predictions: [] }],
+      "POST /navigator": () => { user = OLD; return [403, { error: "Please read and accept the Privacy Notice." }]; } });
+    renderApp("/navigator");
+    await userEvent.type(await screen.findByLabelText("Your question"), "What is CVD?{Enter}");
+    expect(await screen.findByRole("button", { name: "Accept and Continue" })).toBeInTheDocument();
+  });
+});
+
+test("someone who accepted, an administrator and a visitor are not asked", async () => {
+  mockApi({ "GET /auth/me": [200, { user: USER }] });
+  setToken("t1");
+  const { unmount } = renderApp("/privacy");
+  await screen.findByRole("navigation", { name: "Main" });
+  expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  unmount();
+  mockApi({ "GET /auth/me": [200, { user: { ...ADMIN, privacy_accepted: false } }] });
+  const second = renderApp("/privacy");
+  await screen.findByRole("navigation", { name: "Main" });
+  expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  second.unmount();
+  localStorage.clear();
+  renderApp("/privacy");
+  expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
 });

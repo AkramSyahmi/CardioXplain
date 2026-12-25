@@ -158,6 +158,27 @@ class SecurityEvent(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, index=True)
 
 
+# The day the Privacy Notice last changed. A change to what it says needs a new date here and in PrivacyPage.jsx: then
+# everybody is asked again.
+PRIVACY_VERSION = "2026-12-25"
+
+
+class PrivacyConsent(db.Model):
+    """Who accepted which version of the Privacy Notice, and when (CHANGES.md #109). Rows are only added, never changed."""
+    __tablename__ = "privacy_consents"
+    __table_args__ = (db.UniqueConstraint("user_id", "version", name="uq_consent_user_version"),)
+
+    consent_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.user_id"), nullable=False)
+    version = db.Column(db.String(20), nullable=False)
+    accepted_at = db.Column(db.DateTime, nullable=False, server_default=func.now())
+
+
+def has_consent(user_id):
+    """True when this account accepted the current Privacy Notice."""
+    return PrivacyConsent.query.filter_by(user_id=user_id, version=PRIVACY_VERSION).first() is not None
+
+
 def log_event(action, description=None, user_id=None):
     """Add one activity log row (Table 3.33). The caller commits the session."""
     db.session.add(SystemLog(action=action, description=description, user_id=user_id))

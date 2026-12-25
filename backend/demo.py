@@ -17,7 +17,7 @@ from sqlalchemy.engine import make_url
 from werkzeug.security import generate_password_hash
 
 from app import create_app, db
-from app.models import Prediction, User
+from app.models import PRIVACY_VERSION, Prediction, User
 from config import Config
 
 DATABASE = "cardioxplain_demo_db"
@@ -61,6 +61,8 @@ def reset():
     for name, email, password, role, assessments in accounts():
         token = client.post("/api/auth/login", json={"email": email, "password": password}).get_json()["token"]
         headers = {"Authorization": f"Bearer {token}"}
+        if assessments:  # these invented people accept the notice like everyone else, through the API
+            client.post("/api/auth/privacy-consent", json={"privacy_accepted": True, "privacy_version": PRIVACY_VERSION}, headers=headers)
         for days_ago, answers in assessments:
             result = client.post("/api/predict", json=answers, headers=headers).get_json()
             with app.app_context():

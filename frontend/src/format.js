@@ -57,7 +57,7 @@ export function effectWord(shap) {
 }
 
 const LOG_ACTIONS = {
-  LOGIN: "Signed in", LOGIN_FAILED: "Sign-in failed", REGISTER: "Registered", PREDICT: "Risk assessment",
+  LOGIN: "Signed in", LOGIN_FAILED: "Sign-in failed", REGISTER: "Registered", PRIVACY_ACCEPTED: "Privacy Notice accepted", PREDICT: "Risk assessment",
   SIMULATE: "What-If simulation", NAVIGATOR: "Care Navigator question", HEALTH_PLAN: "Health plan created",
   CREATE_USER: "User created", CREATE_ADMIN: "Administrator created", CHANGE_ROLE: "Role changed",
   ACTIVATE_USER: "User activated", DEACTIVATE_USER: "User deactivated", RESET_PASSWORD: "Password reset",
@@ -74,6 +74,7 @@ export function logAction(code) {
 export function logDescription(text) {
   return t(text ?? "")
     .replace(/prediction_id=(\d+)/, (_, id) => t("Assessment #{id}", { id }))
+    .replace(/version=(\S+)/, (_, version) => t("Version {version}", { version }))
     .replace(/user_id=(\d+)/, (_, id) => t("User #{id}", { id }))
     .replace(/ length=(\d+)/, (_, days) => `, ${t("{days}-day plan", { days })}`)
     .replace(/ week=(\d+)/, (_, week) => `, ${t("week {week}", { week })}`)
