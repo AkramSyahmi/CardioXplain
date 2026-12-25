@@ -55,7 +55,8 @@ def _plan_dict(plan):
     calendar = _calendar_of(plan)
     if calendar:
         calendar["weeks"] = [_in_language(week, plan.translations or {}, reply_language()) for week in calendar["weeks"]]
-    return {"plan_text": plan.plan_text, "calendar": calendar,
+    # The stored text is only for old plans without a calendar. With one it would send the whole plan twice.
+    return {"plan_text": None if calendar else plan.plan_text, "calendar": calendar,
             "generated_at": plan.generated_at.isoformat(), "prediction_id": plan.prediction_id}
 
 

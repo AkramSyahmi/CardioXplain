@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
-import { apiRequest } from "./api.js";
+import { apiRequest, getToken } from "./api.js";
 import { language, useLanguage } from "./i18n.jsx";
 
 const running = new Map();
 
-/** Asks for one saved text in the current language. Two parts of the page asking for the same one share the request. */
+/**
+ * Asks for one saved text in the current language. Two parts of the page asking for the same one share the request.
+ * The login is part of the key, so another account never gets an answer that was meant for the one before.
+ */
 export function translateSaved(path, body) {
-  const key = `${language()} ${path} ${JSON.stringify(body)}`;
+  const key = `${getToken()} ${language()} ${path} ${JSON.stringify(body)}`;
   if (!running.has(key)) {
     running.set(key, apiRequest(path, { method: "POST", body }).finally(() => running.delete(key)));
   }

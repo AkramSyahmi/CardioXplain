@@ -23,7 +23,8 @@ export default function ResultPage() {
   const [failed, setFailed] = useState(""); // the language the explanation could not be translated to
 
   useEffect(() => {
-    // The form's result is shown at once. It has no date, so the saved record adds it; if that fails the page still works.
+    // The form's result is complete, so it is not loaded again. (One kept by the browser from an older version has no date.)
+    if (fromForm && passed.prediction_date) return undefined;
     let current = true;
     apiRequest(`/history/${id}`)
       .then((saved) => current && setResult(fromForm ? { ...passed, prediction_date: saved.prediction_date } : saved))

@@ -1,5 +1,6 @@
 """UC-600 View Prediction History (Table 3.22). Read-only."""
 from flask import Blueprint, g, jsonify
+from sqlalchemy.orm import joinedload
 
 from app import db
 from app.auth import login_required
@@ -56,7 +57,8 @@ def _own(prediction_id):
 @history_bp.get("")
 @login_required("general_user")
 def list_history():
-    predictions = (Prediction.query.filter_by(user_id=g.user.user_id)
+    # The SHAP rows come in the same query: _summary needs them, and one query per result was slow for long histories.
+    predictions = (Prediction.query.filter_by(user_id=g.user.user_id).options(joinedload(Prediction.shap))
                    .order_by(Prediction.prediction_date.desc(), Prediction.prediction_id.desc()).all())
     if not predictions:
         return jsonify(predictions=[], message="No prediction history found. Please complete a Risk Assessment.")

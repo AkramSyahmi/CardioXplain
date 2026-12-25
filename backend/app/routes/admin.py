@@ -2,7 +2,7 @@
 import json
 
 from flask import Blueprint, g, jsonify, request
-from sqlalchemy import func
+from sqlalchemy import case, func
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash
 
@@ -33,13 +33,14 @@ def stats():
     """Anonymous usage counts (UC-900 step 4). No personal or health data."""
     distribution = dict(db.session.query(Prediction.risk_category, func.count())
                         .group_by(Prediction.risk_category).all())
-    llm = SystemLog.query.filter_by(action="LLM_CALL")
+    # One pass over the log instead of one per count.
+    success, failed = (db.session.query(*(func.count(case((SystemLog.description.like(f"{word}%"), 1))) for word in ("success", "failed")))
+                       .filter(SystemLog.action == "LLM_CALL").one())
     return jsonify(
         total_users=User.query.count(),
-        total_assessments=Prediction.query.count(),
+        total_assessments=sum(distribution.values()),
         risk_distribution={name: distribution.get(name, 0) for name in ("Low", "Moderate", "High")},
-        llm_calls={"success": llm.filter(SystemLog.description.like("success%")).count(),
-                   "failed": llm.filter(SystemLog.description.like("failed%")).count()},
+        llm_calls={"success": success, "failed": failed},
     )
 
 
@@ -48,7 +49,8 @@ def stats():
 def logs():
     """Recent system activity (UC-900 step 5), newest first."""
     limit = min(max(request.args.get("limit", 50, type=int), 1), 200)
-    rows = SystemLog.query.order_by(SystemLog.timestamp.desc(), SystemLog.log_id.desc()).limit(limit).all()
+    # Rows are numbered as they are written, so the primary key gives the newest without sorting the whole table.
+    rows = SystemLog.query.order_by(SystemLog.log_id.desc()).limit(limit).all()
     return jsonify(logs=[{"log_id": r.log_id, "user_id": r.user_id, "action": r.action,
                           "description": r.description, "timestamp": r.timestamp.isoformat()}
                          for r in rows])

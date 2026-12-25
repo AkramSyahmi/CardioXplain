@@ -8,8 +8,8 @@ import FieldError from "../components/FieldError.jsx";
 import Icon from "../components/Icon.jsx";
 import LanguageMenu from "../components/LanguageMenu.jsx";
 import LoginHeart from "../components/LoginHeart.jsx";
-import logoLight from "../assets/logo-light.png";
-import logo from "../assets/logo-full.png";
+import logoLight from "../assets/logo-light.webp";
+import logo from "../assets/logo-full.webp";
 import "./LoginPage.css";
 
 const EMPTY = { full_name: "", email: "", password: "", confirm: "" };

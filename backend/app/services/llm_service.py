@@ -1,12 +1,14 @@
 """LLM explanations (section 3.2.8). Uses an OpenAI-compatible server set in .env (CHANGES.md #6)."""
 import json
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 
 from flask import current_app
 from openai import OpenAI
 
+from app import db
 from app.models import log_event
 from app.services.ai_safety import (BLOCKED_REPLY, CRISIS_REPLY, EMERGENCY_REPLY, UNDERWEIGHT, is_crisis, is_emergency,
                                     is_forecast, is_grounded, is_safe, reading_notes, very_high_pressure)
@@ -59,11 +61,12 @@ LABELS_MS = {
 }
 
 
-# Note: 4 worker threads, so at most 4 short LLM calls run at once. Increase if many users test together.
-_executor = ThreadPoolExecutor(max_workers=4)
+# The threads only wait for the network. With 4, the time in the queue used up the 10 s limit when about 14 people asked
+# at once (CHANGES.md #104).
+_executor = ThreadPoolExecutor(max_workers=16)
 # Calendar plans are long and slow (up to 45 s), so they get their own threads and cannot block
 # risk narratives and the navigator.
-_plan_executor = ThreadPoolExecutor(max_workers=2)
+_plan_executor = ThreadPoolExecutor(max_workers=8)
 
 
 class LLMUnavailable(Exception):
@@ -83,34 +86,46 @@ def chat(system, messages, long_reply=False, max_tokens=400):
     long_reply=True (the calendar plan) allows 8000 tokens, a 45 s deadline and uses the plan threads.
     It also turns on JSON mode: without it, long plan JSON sometimes came back with a missing brace.
     """
+    return chat_all(system, [messages], long_reply, max_tokens)[0]
+
+
+def chat_all(system, conversations, long_reply=False, max_tokens=400):
+    """chat() for several conversations at the same time, with one deadline. All must succeed."""
     config = current_app.config
     deadline = config["LLM_PLAN_TIMEOUT_SECONDS"] if long_reply else config["LLM_TIMEOUT_SECONDS"]
     max_tokens = 8000 if long_reply else max_tokens  # 400 keeps normal replies short and fast
     json_mode = {"response_format": {"type": "json_object"}} if long_reply else {}
+    # Ends the read transaction, so the database connection is free for other people while the AI writes.
+    db.session.commit()
+    end = time.monotonic() + deadline
+    futures = []
     try:
         client = OpenAI(api_key=config["LLM_API_KEY"], base_url=config["LLM_BASE_URL"],
                         timeout=deadline, max_retries=0)
-        future = (_plan_executor if long_reply else _executor).submit(
-            client.chat.completions.create,
-            model=config["LLM_MODEL"],
-            max_tokens=max_tokens,
-            messages=[{"role": "system", "content": system}, *messages],
-            **json_mode,
-        )
-        response = future.result(timeout=deadline)
-        text = (response.choices[0].message.content or "").strip()
+        for messages in conversations:
+            futures.append((_plan_executor if long_reply else _executor).submit(
+                client.chat.completions.create,
+                model=config["LLM_MODEL"],
+                max_tokens=max_tokens,
+                messages=[{"role": "system", "content": system}, *messages],
+                **json_mode,
+            ))
+        texts = [(future.result(timeout=max(end - time.monotonic(), 0)).choices[0].message.content or "").strip()
+                 for future in futures]
     except FutureTimeout as error:
-        future.cancel()  # drops it if still waiting for a free thread (a running call cannot be stopped)
+        for future in futures:
+            future.cancel()  # drops it if still waiting for a free thread (a running call cannot be stopped)
         log_event("LLM_CALL", f"failed: no reply within {deadline} s")
         raise LLMUnavailable("timeout") from error
     except Exception as error:  # any failure (network, bad reply shape) means "unavailable", never a crash
         log_event("LLM_CALL", f"failed: {type(error).__name__}")
         raise LLMUnavailable(str(error)) from error
-    if not text:
+    if not all(texts):
         log_event("LLM_CALL", "failed: empty reply")
         raise LLMUnavailable("empty reply")
-    log_event("LLM_CALL", "success")
-    return text
+    for _ in texts:
+        log_event("LLM_CALL", "success")
+    return texts
 
 
 def _percent(score):
@@ -414,6 +429,19 @@ WEEK_FORMAT = (
 )
 
 
+# Other words the AI uses now and then for the same kinds. The label only chooses the icon and the name of a task.
+SAME_TYPE = {"hydrate": "hydration", "water": "hydration", "drink": "hydration", "exercise": "workout", "food": "meal", "snack": "meal"}
+
+
+def _named_task(task):
+    """The task with one of our own labels, so a whole week is not refused for one word. An unknown label becomes "habit"."""
+    if not isinstance(task, dict) or not isinstance(task.get("type"), str):
+        return task
+    label = task["type"].strip().lower()
+    label = SAME_TYPE.get(label, label)
+    return {**task, "type": label if label in PLAN_TASK_TYPES else "habit"}
+
+
 def _valid_task(task):
     return (isinstance(task, dict) and task.get("type") in PLAN_TASK_TYPES
             and isinstance(task.get("task"), str) and task["task"].strip()
@@ -454,6 +482,9 @@ def parse_week(text, days_in_week):
         # Days come flat ({"morning": [...], ...}); older replies used a "blocks" object (same check).
         days = [{**day, "blocks": day.get("blocks") or {b: day.get(b) for b in PLAN_BLOCKS}}
                 if isinstance(day, dict) else day for day in week["days"]]
+        for day in days:
+            day["blocks"] = {b: [_named_task(task) for task in tasks] if isinstance(tasks, list) else tasks
+                             for b, tasks in day["blocks"].items()}
         valid = (isinstance(week.get("theme"), str) and isinstance(days, list) and len(days) == days_in_week
                  and all(isinstance(day, dict) and isinstance(day.get("title"), str)
                          and isinstance(day.get("blocks"), dict)
@@ -642,12 +673,21 @@ def translate_week(week, lang):
     texts = [week["theme"], *(day["title"] for day in week["days"]),
              *(text for task in tasks for text in (task["task"], *task["steps"]))]
     numbered = {str(i): text for i, text in enumerate(dict.fromkeys(texts))}  # each different sentence once
-    reply = chat(_translator(lang) + "\nThe user sends a JSON object. Reply with JSON only: the same keys, with each "
-                 "value translated.", [{"role": "user", "content": json.dumps(numbered, ensure_ascii=False)}], long_reply=True)
+    system = (_translator(lang) + "\nThe user sends a JSON object. Reply with JSON only, on one line: the same keys, with each "
+              "value translated.")
+    if len(numbered) < 40:
+        replies = [chat(system, [{"role": "user", "content": json.dumps(numbered, ensure_ascii=False)}], long_reply=True)]
+    else:  # a full week takes about 13 s, so its two halves are translated at the same time
+        pairs, half = list(numbered.items()), (len(numbered) + 1) // 2
+        replies = chat_all(system, [[{"role": "user", "content": json.dumps(dict(part), ensure_ascii=False)}]
+                                    for part in (pairs[:half], pairs[half:])], long_reply=True)
     try:
-        translated = json.loads(reply)
-        if not isinstance(translated, dict):
-            raise ValueError("not an object")
+        translated = {}
+        for reply in replies:
+            part = json.loads(reply)
+            if not isinstance(part, dict):
+                raise ValueError("not an object")
+            translated.update(part)
     except ValueError as error:
         log_event("LLM_BAD_PLAN", "plan translation had the wrong shape")
         raise LLMUnavailable("bad translation shape") from error

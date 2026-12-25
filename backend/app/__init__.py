@@ -17,6 +17,12 @@ def create_app(overrides=None):
     CORS(app, resources={r"/api/*": {"origins": app.config["FRONTEND_ORIGIN"]}})
     db.init_app(app)
 
+    @app.after_request
+    def never_stored(response):
+        # Health data: the browser must not keep a copy that the next person on the same computer could open.
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
     @app.errorhandler(404)
     def not_found(_error):
         return jsonify(error="Not found."), 404

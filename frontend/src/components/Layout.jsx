@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from "react";
 import { t } from "../i18n.jsx";
 import { Link, NavLink, useLocation, useNavigate, useNavigationType } from "react-router";
 import { homeFor, useAuth } from "../auth.jsx";
-import logo from "../assets/logo-full.png";
+import logo from "../assets/logo-full.webp";
 import { initials } from "../format.js";
 import useMedia from "../useMedia.js";
 import Icon from "./Icon.jsx";

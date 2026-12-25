@@ -1,5 +1,5 @@
 // UC-700 Use Care Navigator (Figure 3.33). The chat lives only in this page; nothing is stored.
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { rich, t } from "../i18n.jsx";
 import Markdown from "react-markdown";
 import { Link } from "react-router";
@@ -27,6 +27,11 @@ const REPLY_ELEMENTS = ["p", "strong", "em", "ul", "ol", "li", "h1", "h2", "h3",
 // A heading inside a reply becomes a bold line, so it does not mix with the page's own headings.
 const BoldLine = ({ children }) => <p className="reply-heading"><strong>{children}</strong></p>;
 const REPLY_COMPONENTS = { h1: BoldLine, h2: BoldLine, h3: BoldLine, h4: BoldLine };
+
+/** memo: an answer never changes, so typing the next question does not draw every earlier one again. */
+const Answer = memo(function Answer({ text }) {
+  return <Markdown allowedElements={REPLY_ELEMENTS} components={REPLY_COMPONENTS} unwrapDisallowed>{text}</Markdown>;
+});
 
 export default function NavigatorPage() {
   // role: "user" | "assistant" | "error" (error lines are shown but never sent back to the LLM)
@@ -159,7 +164,7 @@ export default function NavigatorPage() {
     <li key={i} className={`msg msg-${m.role}`}>
       <strong className={desktop ? "visually-hidden" : undefined}>{t(SPEAKER[m.role])}:</strong>{" "}
       {m.role === "error" ? <span role="alert">{t(m.content)}</span>
-        : m.role === "assistant" ? <Markdown allowedElements={REPLY_ELEMENTS} components={REPLY_COMPONENTS} unwrapDisallowed>{m.content}</Markdown>
+        : m.role === "assistant" ? <Answer text={m.content} />
         : m.content}
     </li>
   ));

@@ -3,7 +3,7 @@
 // Phones show no heart, so they never download the 3D viewer.
 import { useEffect } from "react";
 import { t } from "../i18n.jsx";
-import heart from "../assets/heart-3d.png";
+import heart from "../assets/heart-3d.webp";
 import useMedia from "../useMedia.js";
 
 const DESKTOP = "(min-width: 821px)";

@@ -55,6 +55,7 @@ def create_prediction():
 
     result = {
         "prediction_id": prediction.prediction_id,
+        "prediction_date": prediction.prediction_date.isoformat(),
         "risk_score": risk_score,
         "risk_percent": risk_percent(risk_score),
         "risk_category": category,
