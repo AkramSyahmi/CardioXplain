@@ -1,7 +1,7 @@
 // UC-200 Perform Risk Assessment: the input form (Figure 3.28, Table 3.35).
 import { useEffect, useState } from "react";
 import { rich, t } from "../i18n.jsx";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { apiRequest } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import FieldError from "../components/FieldError.jsx";
@@ -207,7 +207,8 @@ export default function AssessmentPage() {
             {error && <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(error)}</p>}
             <p className="help">
               {estimated.length > 0 && <span className="estimated-note">{rich("<b>Estimated inputs:</b> typical values will stand in for {names}.", { names: estimatedNames(estimated) })} </span>}
-              {t("Your result is an estimate, not a medical diagnosis.")}
+              {t("Your result is an estimate, not a medical diagnosis.")}{" "}
+              {rich("Some answers go to DeepSeek, an AI company, to write the explanation. <link>Privacy Notice</link>", {}, { link: (words) => <Link to="/privacy">{words}</Link> })}
             </p>
           </div>
           <button type="submit" disabled={busy}>{busy ? t("Analysing... (this can take up to 10 seconds)") : t("Predict Risk")}</button>

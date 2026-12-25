@@ -42,6 +42,8 @@
 .eye:hover:not(:disabled) { background: var(--panel); color: var(--ink); }
 .eye:focus-visible { outline-offset: 0; }
 .login-submit { width: 100%; min-height: var(--h-xl); margin-top: 4px; }
+.login-agree { display: flex; align-items: flex-start; gap: 10px; font-size: var(--text-md); font-weight: 500; line-height: 1.5; }
+.login-form .login-agree input { flex: none; margin: 1px 0 0; }
 .login-note { margin: 18px 0 0; font-size: var(--text-md); line-height: 1.5; }
 .quick-login { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: var(--r-md); }
 .quick-login p { margin: 0 auto 0 0; font-size: 0.85rem; font-weight: 700; color: var(--ink-2); }

@@ -1,5 +1,6 @@
 """Token login (NFR04): signed tokens sent as `Authorization: Bearer <token>` (CHANGES.md #15)."""
 import hashlib
+import secrets
 from functools import wraps
 
 from flask import current_app, g, jsonify, request
@@ -7,6 +8,7 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 
 from app import db
 from app.models import User
+from app.security import allow, event_key, is_ended, too_many
 
 
 def _serializer():
@@ -19,12 +21,14 @@ def _password_fingerprint(user):
 
 
 def make_token(user):
-    return _serializer().dumps({"user_id": user.user_id, "pw": _password_fingerprint(user)})
+    # sid: a number for this one login, so signing out ends it on the server too.
+    return _serializer().dumps({"user_id": user.user_id, "pw": _password_fingerprint(user), "sid": secrets.token_hex(8)})
 
 
-def login_required(role=None):
+def login_required(role=None, ai=False):
     """Allow the request only for a logged-in, active user (and the given role, if any).
 
+    ai=True: the request uses the AI, so it counts for the limit of this account.
     The user is loaded again on every request, so a deactivated account stops working at once.
     """
     def decorator(view):
@@ -39,12 +43,16 @@ def login_required(role=None):
 
             user = db.session.get(User, data.get("user_id"))
             if (user is None or user.status != "active"
-                    or data.get("pw") != _password_fingerprint(user)):
+                    or data.get("pw") != _password_fingerprint(user)
+                    or not data.get("sid") or is_ended(data["sid"])):
                 return jsonify(error="Please log in again."), 401
             if role and user.role != role:
                 return jsonify(error="You do not have permission to access this page."), 403
 
-            g.user = user
+            if ai and not allow((event_key("ai", user.user_id), current_app.config["AI_REQUESTS_PER_15_MINUTES"])):
+                return too_many()
+
+            g.user, g.session_id = user, data["sid"]
             return view(*args, **kwargs)
         return wrapper
     return decorator

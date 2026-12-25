@@ -148,6 +148,16 @@ class SystemLog(db.Model):
     timestamp = db.Column(db.DateTime, nullable=False, server_default=func.now())
 
 
+class SecurityEvent(db.Model):
+    """Sign-in, registration and AI attempts to count, and sessions that were signed out (app/security.py, CHANGES.md #105).
+    The key is a fingerprint: no email, address or health data."""
+    __tablename__ = "security_events"
+
+    event_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    key = db.Column(db.String(64), nullable=False, index=True)
+    created_at = db.Column(db.DateTime, nullable=False, index=True)
+
+
 def log_event(action, description=None, user_id=None):
     """Add one activity log row (Table 3.33). The caller commits the session."""
     db.session.add(SystemLog(action=action, description=description, user_id=user_id))

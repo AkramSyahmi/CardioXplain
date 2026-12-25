@@ -14,5 +14,10 @@ class Config:
     LLM_TIMEOUT_SECONDS = 10  # NFR02
     LLM_PLAN_TIMEOUT_SECONDS = 45  # a full calendar week is a long reply (CHANGES.md #25)
     TOKEN_MAX_AGE_SECONDS = 8 * 3600  # login lasts 8 hours
+    AI_REQUESTS_PER_15_MINUTES = 60  # for one account: every AI reply costs money
+    # An error message must not write a person's email, password hash or health values to the log.
+    SQLALCHEMY_ENGINE_OPTIONS = {"hide_parameters": True}
+    # How many proxies in front of the server are ours. 0: the X-Forwarded-For header is not trusted.
+    TRUSTED_PROXIES = int(os.getenv("TRUSTED_PROXIES") or 0)
     MAX_CONTENT_LENGTH = 64 * 1024  # largest request body accepted (64 KB)
     FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")

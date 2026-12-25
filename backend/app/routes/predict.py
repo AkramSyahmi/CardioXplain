@@ -16,7 +16,7 @@ SHAP_ERROR = "The explanation could not be generated. Please try the assessment 
 
 
 @predict_bp.post("")
-@login_required("general_user")
+@login_required("general_user", ai=True)
 def create_prediction():
     data, estimated = fill_unknown(read_json() or {})
     values, fields = assessment_problems(data)

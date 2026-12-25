@@ -75,7 +75,7 @@ def history_detail(prediction_id):
 
 
 @history_bp.post("/<int:prediction_id>/translate")
-@login_required("general_user")
+@login_required("general_user", ai=True)
 def translate_narrative(prediction_id):
     """The saved explanation in the user's language. Translated once, then kept beside the original."""
     p = _own(prediction_id)

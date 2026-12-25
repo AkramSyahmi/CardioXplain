@@ -34,7 +34,7 @@ def prefill():
 
 
 @simulation_bp.post("")
-@login_required("general_user")
+@login_required("general_user", ai=True)
 def simulate():
     prediction = latest_prediction(g.user.user_id)
     if prediction is None:

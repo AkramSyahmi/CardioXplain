@@ -1,8 +1,8 @@
 // UC-100 Register & Login (Figures 3.25, 3.26).
 import { useState } from "react";
-import { t } from "../i18n.jsx";
+import { rich, t } from "../i18n.jsx";
 import { flushSync } from "react-dom";
-import { Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 import { homeFor, useAuth } from "../auth.jsx";
 import FieldError from "../components/FieldError.jsx";
 import Icon from "../components/Icon.jsx";
@@ -12,7 +12,7 @@ import logoLight from "../assets/logo-light.webp";
 import logo from "../assets/logo-full.webp";
 import "./LoginPage.css";
 
-const EMPTY = { full_name: "", email: "", password: "", confirm: "" };
+const EMPTY = { full_name: "", email: "", password: "", confirm: "", privacy: false };
 
 // Dev-only one-click logins for testing. Accounts come from frontend/.env.local (never committed);
 // import.meta.env.DEV is false in "npm run build", so this list is empty and removed from the real site.
@@ -119,7 +119,8 @@ export default function LoginPage() {
         const loggedIn = await login(form.email, form.password);
         navigate(homeFor(loggedIn), { replace: true });
       } else {
-        const data = await register({ full_name: form.full_name, email: form.email, password: form.password });
+        const data = await register({ full_name: form.full_name, email: form.email, password: form.password,
+          privacy_accepted: form.privacy });
         glide(() => {
           setTab("signin");
           setForm({ ...EMPTY, email: form.email });
@@ -202,6 +203,18 @@ export default function LoginPage() {
               <PasswordField name="confirm" label={t("Confirm password")} fields={fields} value={form.confirm} onChange={change}
                 autoComplete="new-password" />
             )}
+            {registering && (
+              <div className="field">
+                <label className="login-agree">
+                  <input type="checkbox" name="privacy" checked={form.privacy} required
+                    onChange={(event) => setForm({ ...form, privacy: event.target.checked })}
+                    aria-invalid={Boolean(fields.privacy_accepted)} aria-describedby={describedBy(fields, "privacy_accepted")} />
+                  <span>{rich("I have read the <link>Privacy Notice</link> and agree that my health answers are stored and partly sent to DeepSeek, an AI company in China.", {},
+                    { link: (words) => <a href="/privacy" target="_blank" rel="noopener">{words}</a> })}</span>
+                </label>
+                <FieldError fields={fields} name="privacy_accepted" />
+              </div>
+            )}
             <button type="submit" className="login-submit" disabled={busy}>
               {busy === "register" ? t("Creating account...") : busy ? t("Signing in...") : registering ? t("Create my account") : t("Sign in")}
             </button>
@@ -218,7 +231,8 @@ export default function LoginPage() {
             </div>
           )}
           <p className="help login-note">
-            {t("CardioXplain is an educational research tool. Its risk estimates are not a medical diagnosis or a substitute for professional medical advice.")}
+            {t("CardioXplain is an educational research tool. Its risk estimates are not a medical diagnosis or a substitute for professional medical advice.")}{" "}
+            <Link to="/privacy">{t("Privacy Notice")}</Link>
           </p>
         </div>
       </section>

@@ -41,6 +41,7 @@ test("create account checks confirm password locally", async () => {
   await userEvent.type(screen.getByLabelText("Email address"), "ali@mail.com");
   await userEvent.type(screen.getByLabelText("Password"), "Passw0rd!");
   await userEvent.type(screen.getByLabelText("Confirm password"), "Different1");
+  await userEvent.click(screen.getByRole("checkbox"));
   await userEvent.click(screen.getByRole("button", { name: "Create my account" }));
   expect(screen.getByText("Passwords do not match.")).toBeInTheDocument();
   expect(api).not.toHaveBeenCalled();
@@ -60,6 +61,7 @@ test("create account shows field errors from the API, then success switches to s
   await userEvent.type(screen.getByLabelText("Email address"), "ali@mail.com");
   await userEvent.type(screen.getByLabelText("Password"), "weakpass");
   await userEvent.type(screen.getByLabelText("Confirm password"), "weakpass");
+  await userEvent.click(screen.getByRole("checkbox"));
   await userEvent.click(screen.getByRole("button", { name: "Create my account" }));
   expect(await screen.findByText(rule)).toBeInTheDocument();
   expect(screen.getByLabelText("Password")).toHaveAccessibleDescription(rule); // the error replaces the hint
@@ -175,6 +177,7 @@ test("a field error is linked to its field", async () => {
   await userEvent.type(screen.getByLabelText("Email address"), "ali@mail");
   await userEvent.type(screen.getByLabelText("Password"), "Passw0rd!");
   await userEvent.type(screen.getByLabelText("Confirm password"), "Passw0rd!");
+  await userEvent.click(screen.getByRole("checkbox"));
   await userEvent.click(screen.getByRole("button", { name: "Create my account" }));
   expect(await screen.findByText("Please enter a valid email address.")).toBeInTheDocument();
   expect(screen.getByLabelText("Email address")).toBeInvalid();

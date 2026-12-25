@@ -124,7 +124,8 @@ export default function Layout({ children }) {
           {t("Final Year Project")}, Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)<span className="footer-phone">, 2026</span>
         </p>
         <p>
-          {t("For education only. Results are not a medical diagnosis; always consult a qualified healthcare professional.")}
+          {t("For education only. Results are not a medical diagnosis; always consult a qualified healthcare professional.")}{" "}
+          <Link to="/privacy">{t("Privacy Notice")}</Link>
         </p>
         <div className="footer-legal">
           <span>CardioXplain · 2026</span>

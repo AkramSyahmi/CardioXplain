@@ -97,7 +97,7 @@ def get_plan():
 
 
 @action_plan_bp.post("")
-@login_required("general_user")
+@login_required("general_user", ai=True)
 def create_plan():
     prediction = latest_prediction(g.user.user_id)
     if prediction is None:
@@ -150,7 +150,7 @@ def create_plan():
 
 
 @action_plan_bp.post("/next-week")
-@login_required("general_user")
+@login_required("general_user", ai=True)
 def next_week():
     """Add the next week to a 30-day plan (built week by week so each LLM reply stays short)."""
     prediction = latest_prediction(g.user.user_id)
@@ -186,7 +186,7 @@ def next_week():
 
 
 @action_plan_bp.post("/translate")
-@login_required("general_user")
+@login_required("general_user", ai=True)
 def translate_plan_week():
     """One saved week in the user's language (body: {"week": n}). Translated once, then kept."""
     prediction = latest_prediction(g.user.user_id)

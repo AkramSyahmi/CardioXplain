@@ -261,7 +261,7 @@ export default function PlanPage() {
             </>
           ) : (
             // Older plans were saved as text; show them as Markdown (raw HTML is not rendered).
-            <div className="card"><Markdown>{plan.plan_text}</Markdown></div>
+            <div className="card"><Markdown disallowedElements={["img", "a"]} unwrapDisallowed>{plan.plan_text}</Markdown></div>
           )}
           {/* A plan exists: it comes first, and replacing it is a folded option underneath. */}
           <details className="card plan-create plan-new" open={generating || Boolean(failure("new"))}>

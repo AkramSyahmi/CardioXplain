@@ -35,6 +35,21 @@ ALTER TABLE health_plans ADD COLUMN translations JSON NULL;
 ALTER TABLE health_plans MODIFY plan_text MEDIUMTEXT NOT NULL;          -- CHANGES.md #102
 ```
 
+Then run `flask --app run init-db` once: it adds the new table `security_events` (CHANGES.md #105). Everyone has to sign in again after this update.
+
+## Before putting it on a server
+
+This project has only been run on a laptop. `docs/security-audit.md` lists what must be solved first. At least:
+
+- Never set `FLASK_DEBUG=1` there, and use a new random `SECRET_KEY`.
+- Use HTTPS and a production WSGI server instead of `python run.py`. Set `TRUSTED_PROXIES` when there is a proxy in front.
+- Use a separate database account, not `root`:
+
+```sql
+CREATE USER 'cardioxplain'@'localhost' IDENTIFIED BY 'a-long-random-password';
+GRANT SELECT, INSERT, UPDATE, DELETE ON cardioxplain_db.* TO 'cardioxplain'@'localhost';
+```
+
 ## Frontend setup
 
 Needs Node.js 24. Start the backend first (it serves the API on port 5000).

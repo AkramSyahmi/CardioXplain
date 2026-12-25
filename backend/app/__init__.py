@@ -1,6 +1,7 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
 from flask_sqlalchemy import SQLAlchemy
+from werkzeug.middleware.proxy_fix import ProxyFix
 from config import Config
 
 db = SQLAlchemy()
@@ -10,8 +11,13 @@ def create_app(overrides=None):
     app = Flask(__name__)
     app.config.from_object(Config)
     app.config.update(overrides or {})  # tests use this to point at the test database
-    if not app.config["SECRET_KEY"]:
-        raise RuntimeError("SECRET_KEY is not set. Copy .env.example to .env and fill it in.")
+    # Anyone who knows this key can sign in as any user, so the example value and short keys are refused.
+    key = app.config["SECRET_KEY"] or ""
+    if len(key) < 32 or key.startswith("change-me"):
+        raise RuntimeError("SECRET_KEY is missing, too short or still the example. Put a random value in .env "
+                           "(README.md shows how to make one).")
+    if app.config["TRUSTED_PROXIES"]:
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=app.config["TRUSTED_PROXIES"])
 
     # Only the React frontend may call the API from a browser (CHANGES.md #16).
     CORS(app, resources={r"/api/*": {"origins": app.config["FRONTEND_ORIGIN"]}})
@@ -21,6 +27,8 @@ def create_app(overrides=None):
     def never_stored(response):
         # Health data: the browser must not keep a copy that the next person on the same computer could open.
         response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
         return response
 
     @app.errorhandler(404)

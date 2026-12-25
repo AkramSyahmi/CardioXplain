@@ -2,7 +2,7 @@
 from app.models import SystemLog, User
 
 PASSWORD_RULE = "Password must contain at least 8 characters including uppercase, lowercase, and a number."
-NEW_USER = {"full_name": "Ali Ahmad", "email": "ali@mail.com", "password": "Passw0rd!"}
+NEW_USER = {"privacy_accepted": True, "full_name": "Ali Ahmad", "email": "ali@mail.com", "password": "Passw0rd!"}
 
 
 def register(client, **changes):
@@ -48,13 +48,13 @@ def test_register_rejects_empty_name(client):
 def test_register_rejects_missing_body(client):
     response = client.post("/api/auth/register", data="not json", content_type="text/plain")
     assert response.status_code == 400
-    assert set(response.get_json()["fields"]) == {"full_name", "email", "password"}
+    assert set(response.get_json()["fields"]) == {"full_name", "email", "password", "privacy_accepted"}
 
 
 def test_register_rejects_wrong_types(client):
     response = client.post("/api/auth/register", json={"full_name": 123, "email": ["x"], "password": None})
     assert response.status_code == 400
-    assert set(response.get_json()["fields"]) == {"full_name", "email", "password"}
+    assert set(response.get_json()["fields"]) == {"full_name", "email", "password", "privacy_accepted"}
 
 
 def test_register_duplicate_email_is_409(client):

@@ -10,6 +10,7 @@ import LoginPage from "./pages/LoginPage.jsx";
 import NavigatorPage from "./pages/NavigatorPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import PlanPage from "./pages/PlanPage.jsx";
+import PrivacyPage from "./pages/PrivacyPage.jsx";
 import ResultPage from "./pages/ResultPage.jsx";
 import SimulatorPage from "./pages/SimulatorPage.jsx";
 
@@ -40,6 +41,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
       {USER_PAGES.map(([path, Page]) => (
         <Route key={path} path={path} element={<ProtectedRoute role="general_user"><Page /></ProtectedRoute>} />
       ))}

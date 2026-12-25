@@ -62,6 +62,8 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
+    // The server ends this login too. Signing out here never waits for it, so it also works offline.
+    apiRequest("/auth/logout", { method: "POST" }).catch(() => {});
     clearToken();
     setUser(null);
     setNotice(null);

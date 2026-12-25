@@ -61,9 +61,9 @@ def clean_db(app):
     yield
     from app import db
     from app.models import (HealthPlan, LlmNarrative, Prediction, PredictionInput,
-                            ShapExplanation, SystemLog, User)
+                            SecurityEvent, ShapExplanation, SystemLog, User)
     db.session.rollback()
-    for model in (SystemLog, HealthPlan, LlmNarrative, ShapExplanation,
+    for model in (SecurityEvent, SystemLog, HealthPlan, LlmNarrative, ShapExplanation,
                   PredictionInput, Prediction, User):
         db.session.query(model).delete()
     db.session.commit()
