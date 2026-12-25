@@ -31,7 +31,7 @@ Date: 2026-12-25. This updates Tables 3.13, 3.14 and 3.15 of the EV1 report. "Ch
 | NFR02 | Performance | Explanation within 10 seconds, or the ready-made text. **Add:** a plan week within 45 seconds, or a clear message | Results with a real AI explanation took 1.3 to 1.6 s. A new plan took about 16 s | Met on this laptop |
 | NFR03 | Usability | A general user finishes an assessment within 5 minutes without help | Needs UAT | **Not tested** |
 | NFR04 | Security | Signed tokens and roles. **Add:** scrypt password hashes, attempt limits, sessions ended at sign-out, consent check on the server | `security-audit.md`, 31 security and 14 consent tests | Met in tests. Not an independent penetration test |
-| NFR05 | Reliability | No crash during testing, and errors shown as messages. **Add:** the score still works when the AI is down | 390 backend and 218 frontend tests | Met in tests |
+| NFR05 | Reliability | No crash during testing, and errors shown as messages. **Add:** the score still works when the AI is down | 390 backend and 219 frontend tests | Met in tests |
 | NFR06 | Scalability | New modules can be added with small changes | Separate route and service files | Design argument, not measured |
 | NFR07 | Maintainability | Model, SHAP, AI, server and website are separate and documented | Folder structure, tests, this documentation | Met by design |
 | NFR08 | Compatibility | Chrome, Firefox and Edge on desktop | Tested only in Chromium-based browsers | **Partly tested.** Firefox was not tested. Test it, or remove it from the text |

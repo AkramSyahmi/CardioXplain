@@ -9,7 +9,7 @@ Run again for this document on 2026-12-25, code at `170734c`:
 | Suite | Result | Evidence |
 |---|---|---|
 | Backend (pytest) | **390 passed, 0 failed** (94 s) | `backend/tests/results.txt` |
-| Frontend (Vitest) | **218 passed, 0 failed**, 24 files | `npm test` |
+| Frontend (Vitest) | **219 passed, 0 failed**, 24 files | `npm test` |
 | Production build | Works, 582 KB of JavaScript (179 KB compressed) | `npm run build` |
 | Lint | No errors, some warnings about live reload | `npm run lint` |
 | npm audit | 0 known vulnerabilities | `npm audit` |

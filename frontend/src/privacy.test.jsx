@@ -98,6 +98,7 @@ describe("an account without a recorded yes", () => {
     const button = await screen.findByRole("button", { name: "Accept and Continue" });
     const box = screen.getByRole("checkbox", { name: /I have read this Privacy Notice/ });
     expect(box).not.toBeChecked();
+    expect(button).toBeDisabled();
     await userEvent.click(button);
     expect(paths(api)).not.toContain("/auth/privacy-consent");
     await userEvent.click(box);
@@ -117,6 +118,17 @@ describe("an account without a recorded yes", () => {
     await userEvent.click(screen.getByRole("button", { name: "Terima dan Teruskan" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Notis Privasi telah berubah.");
     expect(screen.getByRole("button", { name: "Terima dan Teruskan" })).toBeEnabled();
+  });
+
+  test("declining signs out without recording a yes", async () => {
+    setToken("t1");
+    const api = mockApi(consentRoutes([200, { user: USER }]));
+    renderApp("/privacy");
+    await userEvent.click(await screen.findByRole("button", { name: "Decline and Sign Out" }));
+    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+    expect(localStorage.getItem("cardioxplain_token")).toBeNull();
+    expect(paths(api)).toContain("/auth/logout");
+    expect(paths(api)).not.toContain("/auth/privacy-consent");
   });
 
   test("signing out still works", async () => {

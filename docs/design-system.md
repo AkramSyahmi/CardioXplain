@@ -135,6 +135,11 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - Order: four `StatTile`s, `<RiskTrend tall>` across the page, then the table. Phones and tablets show the table only.
 - The average is rounded down, like every other risk percent (`averagePercent` in `format.js`).
 
+### Privacy Notice
+
+- `pages/PrivacyPage.css`. The only page with a centred title and an icon above it: it is for reading, not for working.
+- 840px wide. The sections share one card with dividers. The agreement is a separate card.
+
 ### Assessment Result
 
 - Desktop order: score beside "In plain words", four number tiles, SHAP chart, action cards. `ResultView` builds the page in that order, so the Tab key follows the screen. Phones keep their own order.

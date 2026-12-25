@@ -210,8 +210,9 @@ Data of another person gives 404 or an empty list.
 
 1. A person who registers accepts the notice in the form.
 2. Accounts made by an administrator, older accounts, and everyone after a new version see the notice in place of the user pages.
-3. After "Accept and Continue", the server saves the version and the time. An old version is refused (409). Accepting twice keeps the first record.
-4. Until then the server refuses all seven requests that take health information or use the AI.
+3. "Accept and Continue" works only after the box is ticked. "Decline and Sign Out" ends the session and records nothing.
+4. After accepting, the server saves the version and the time. An old version is refused (409). Accepting twice keeps the first record.
+5. Until then the server refuses all seven requests that take health information or use the AI.
 
 Administrators are not asked, because they cannot enter health information or use the AI. There is no button to withdraw consent.
 

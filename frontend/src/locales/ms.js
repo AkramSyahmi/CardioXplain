@@ -687,6 +687,7 @@ export default {
   "Your agreement": "Persetujuan anda",
   "I have read this Privacy Notice and agree that my health answers are stored and partly sent to DeepSeek, an AI company in China.": "Saya telah membaca Notis Privasi ini dan bersetuju jawapan kesihatan saya disimpan dan sebahagiannya dihantar kepada DeepSeek, sebuah syarikat AI di China.",
   "Accept and Continue": "Terima dan Teruskan",
+  "Decline and Sign Out": "Tolak dan Log Keluar",
   "If you do not agree, you can sign out. Until you accept, you cannot enter health information or use the AI features.": "Jika anda tidak bersetuju, anda boleh log keluar. Selagi anda belum menerimanya, anda tidak boleh memasukkan maklumat kesihatan atau menggunakan ciri AI.",
   "Please read this notice and accept it at the end to continue.": "Sila baca notis ini dan terima di bahagian akhir untuk meneruskan.",
   "The Privacy Notice has changed. Please reload the page and read it again.": "Notis Privasi telah berubah. Sila muat semula halaman dan baca sekali lagi.",
