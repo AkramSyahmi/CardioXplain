@@ -1,5 +1,7 @@
 # Final desktop QA (Phase 11)
 
+> This is the record of 23 December. Debug mode, the login limit and the privacy page were solved later: see `security-audit.md`. The current demonstration steps are in `demo-guide.md`.
+
 Date: 2026-12-23. Desktop only. Workflows were run with made-up data on a separate temporary database, so no saved user data changed.
 
 **Status: ready for academic demonstration with documented limitations. Not ready for real healthcare use.**

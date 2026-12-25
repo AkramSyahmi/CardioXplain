@@ -7,16 +7,31 @@ Final Year Project (PSM), Bachelor of Computer Science (Software Engineering), U
 
 ## Backend setup
 
+Needs Python 3.14 and MySQL 8. Create an empty database once, in MySQL Workbench:
+
+```sql
+CREATE DATABASE cardioxplain_db CHARACTER SET utf8mb4;
+```
+
 ```bash
 cd backend
 py -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env   # then fill in your values
+copy .env.example .env          # then fill in your values
+flask --app run init-db         # creates the tables
+flask --app run create-admin    # the first administrator (nobody can register as one)
 python run.py
 ```
 
 Open http://localhost:5000 — it should show "CardioXplain backend is running".
+
+Tests: `pip install -r requirements-dev.txt`, then `python -m pytest`. They use their own database.
+While changing code, put `FLASK_DEBUG=1` in `.env` so the server restarts by itself.
+
+## Demonstration
+
+`python demo.py reset`, then `python demo.py` instead of `python run.py`. It uses made-up people in a separate database. Steps, accounts and troubleshooting: `docs/demo-guide.md`.
 
 ## Upgrading an existing database
 
@@ -68,6 +83,8 @@ Quick login while testing: copy `frontend/.env.local.example` to `frontend/.env.
 Download `cardio_train.csv` from
 https://www.kaggle.com/datasets/sulianova/cardiovascular-disease-dataset
 and place it in `backend/ml/data/`.
+
+To check the saved model against its saved results without training: `python ml\check_model.py`.
 
 Optional, only to re-measure the smoking effect (CHANGES.md #29): place the Framingham Heart Study
 teaching data as `backend/ml/data/framingham.csv` (Kaggle copy, licence not stated, so it is not

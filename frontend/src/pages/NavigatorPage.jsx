@@ -8,6 +8,7 @@ import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import { formatDate } from "../format.js";
 import useMedia from "../useMedia.js";
+import usePageTitle from "../usePageTitle.js";
 import { scrollBehavior } from "../motion.js";
 import "./NavigatorPage.css";
 
@@ -40,6 +41,7 @@ export default function NavigatorPage() {
   const [busy, setBusy] = useState(false);
   const [latest, setLatest] = useState(); // undefined: not known, null: no assessment yet
   const desktop = useMedia("(min-width: 1101px)");
+  usePageTitle(t("Care Navigator")); // the desktop page has no PageHeader
   const chat = useRef(0); // goes up with every new conversation, so a late answer to the old one is dropped
   const head = useRef(null);
   const log = useRef(null);

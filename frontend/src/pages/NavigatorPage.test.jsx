@@ -126,6 +126,14 @@ test("a heading in a reply is shown as bold text, and links and HTML are not", a
 });
 
 describe("desktop", () => {
+  test("the browser tab names the page", async () => {
+    setToken("t1");
+    mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, { predictions: [] }] });
+    renderApp("/navigator");
+    await screen.findByRole("heading", { level: 1, name: "Care Navigator" });
+    expect(document.title).toBe("Care Navigator | CardioXplain");
+  });
+
   beforeEach(() => {
     vi.stubGlobal("matchMedia", (query) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} }));
     vi.stubGlobal("scrollBy", () => {});
