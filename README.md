@@ -84,6 +84,7 @@ Quick login while testing: copy `frontend/.env.local.example` to `frontend/.env.
 
 - `docs/technical-reference.md`: architecture, ERD, data dictionary, workflows and API
 - `docs/requirements.md`: functional and non-functional requirements with status
+- `docs/uat-online.md`: temporary address for online user testing
 - `docs/evaluation-summary.md`: tests, model metrics, audits, limitations and deployment blockers
 - `docs/report-update-list.md`: what must change in the FYP report
 - `CHANGES.md`: every change from the proposal

@@ -8,7 +8,7 @@ Run again for this document on 2026-12-25, code at `170734c`:
 
 | Suite | Result | Evidence |
 |---|---|---|
-| Backend (pytest) | **390 passed, 0 failed** (94 s) | `backend/tests/results.txt` |
+| Backend (pytest) | **401 passed, 0 failed** (81 s) | `backend/tests/results.txt` |
 | Frontend (Vitest) | **219 passed, 0 failed**, 24 files | `npm test` |
 | Production build | Works, 582 KB of JavaScript (179 KB compressed) | `npm run build` |
 | Lint | No errors, some warnings about live reload | `npm run lint` |
@@ -25,7 +25,8 @@ Run again for this document on 2026-12-25, code at `170734c`:
 | Health plan (`test_action_plan`, `test_plan_reliability`) | 28 |
 | Administration (`test_admin_users`, `test_admin_monitor`) | 20 |
 | Audits and performance (`test_audit`, `test_performance`, `test_review_phase5`) | 25 |
-| **Total** | **390** |
+| Online UAT server and daily AI limit (`test_uat`) | 11 |
+| **Total** | **401** |
 
 248 of 248 API checks also passed on a running server. That run was before the consent change (#109) and was not repeated. The consent change has its own 14 backend tests.
 
@@ -123,7 +124,7 @@ The constraints cost very little accuracy. They stop results that make no sense,
 
 ## 5. Deployment blockers
 
-The system is ready for a demonstration and for supervised UAT on this laptop. It is **not ready for the public**:
+The system is ready for a demonstration and for UAT on this laptop. Invited testers can also use a temporary address (`uat-online.md`). It is **not ready for the public**:
 
 1. No HTTPS and no production server.
 2. The database is used as `root`.

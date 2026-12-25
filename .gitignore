@@ -5,6 +5,7 @@ __pycache__/
 
 # Secrets
 .env
+.env.uat
 
 # Dataset (download from Kaggle, see README)
 backend/ml/data/

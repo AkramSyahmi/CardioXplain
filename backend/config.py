@@ -15,6 +15,7 @@ class Config:
     LLM_PLAN_TIMEOUT_SECONDS = 45  # a full calendar week is a long reply (CHANGES.md #25)
     TOKEN_MAX_AGE_SECONDS = 8 * 3600  # login lasts 8 hours
     AI_REQUESTS_PER_15_MINUTES = 60  # for one account: every AI reply costs money
+    AI_CALLS_PER_DAY = 0  # for all accounts together in 24 hours. 0: no limit (uat.py sets one)
     # An error message must not write a person's email, password hash or health values to the log.
     SQLALCHEMY_ENGINE_OPTIONS = {"hide_parameters": True}
     # How many proxies in front of the server are ours. 0: the X-Forwarded-For header is not trusted.

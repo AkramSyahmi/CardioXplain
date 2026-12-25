@@ -7,9 +7,10 @@ from concurrent.futures import TimeoutError as FutureTimeout
 
 from flask import current_app
 from openai import OpenAI
+from sqlalchemy import func, text
 
 from app import db
-from app.models import log_event
+from app.models import SystemLog, log_event
 from app.services.ai_safety import (BLOCKED_REPLY, CRISIS_REPLY, EMERGENCY_REPLY, UNDERWEIGHT, is_crisis, is_emergency,
                                     is_forecast, is_grounded, is_safe, reading_notes, very_high_pressure)
 from ml.features import VALID_RANGES, risk_percent
@@ -95,6 +96,11 @@ def chat_all(system, conversations, long_reply=False, max_tokens=400, deadline=N
     deadline = deadline or (config["LLM_PLAN_TIMEOUT_SECONDS"] if long_reply else config["LLM_TIMEOUT_SECONDS"])
     max_tokens = 8000 if long_reply else max_tokens  # 400 keeps normal replies short and fast
     json_mode = {"response_format": {"type": "json_object"}} if long_reply else {}
+    if config["AI_CALLS_PER_DAY"]:
+        used = SystemLog.query.filter(SystemLog.action == "LLM_CALL",
+                                      SystemLog.timestamp > func.now() - text("INTERVAL 1 DAY")).count()
+        if used + len(conversations) > config["AI_CALLS_PER_DAY"]:
+            raise LLMUnavailable("daily limit")
     # Ends the read transaction, so the database connection is free for other people while the AI writes.
     db.session.commit()
     end = time.monotonic() + deadline
