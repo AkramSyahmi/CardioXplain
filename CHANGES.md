@@ -114,10 +114,11 @@ Used to update Chapter 3 and explain changes in Chapter 4.
 | 107 | 2026-12-25 | Demonstration check (`docs/demo-readiness.md`) and a guide with accounts, steps and troubleshooting (`docs/demo-guide.md`). The Care Navigator tab has its page name, the keyboard ring on the 3D heart is visible, and the README explains the database and first administrator. | Found by going through every workflow and by following the README from a clean copy. The model did not change. | Ch4 calibration table and limitations |
 | 108 | 2026-12-25 | Final check of everything (`docs/release-readiness.md`). Removed one unused image (`heart-beating.png`) and its credit line, and renewed `backend/tests/results.txt`. | Last regression before UAT. No other code change was needed. | Ch4 test results |
 | 109 | 2026-12-25 | Every general user must accept the current Privacy Notice before entering health information or using the AI, also older accounts and accounts made by an administrator. The server refuses the requests until then. New table `privacy_consents` with the version and the time. | These accounts had no recorded agreement. Existing records were not changed, and nobody was marked as accepted. | ERD and data dictionary (new table), UC-100, Ch3 security, Ch4 test results |
+| 110 | 2026-12-25 | Documentation updated to match the code: `docs/technical-reference.md` (ERD, data dictionary, workflows, endpoints), `docs/requirements.md`, `docs/evaluation-summary.md` and `docs/report-update-list.md`. `backend/tests/results.txt` renewed (390 passed). No application code changed. | The EV1 report describes an older version of the system. | All of Ch3, Ch4 test results |
 
 ## Report fixes to do
 
-Changes needed in the report only (no code change).
+Changes needed in the report only (no code change). **Use `docs/report-update-list.md` first.** It was compared with the EV1 PDF on 2026-12-25. The list below is older, and some of its items are already in the report.
 
 - [ ] Use case diagram (Figure 3.10): add "View Personalised Health Action Plan" (UC-1000), which is missing.
 - [ ] Use case diagram (Figure 3.10): remove the Administrator actor (evaluator feedback); describe admin functions separately.

@@ -80,6 +80,14 @@ npm test         # run the frontend tests
 
 Quick login while testing: copy `frontend/.env.local.example` to `frontend/.env.local` and fill in test accounts. The login page then shows one-click buttons during `npm run dev` only; they are removed from `npm run build`, and `.env.local` is never committed.
 
+## Documentation
+
+- `docs/technical-reference.md`: architecture, ERD, data dictionary, workflows and API
+- `docs/requirements.md`: functional and non-functional requirements with status
+- `docs/evaluation-summary.md`: tests, model metrics, audits, limitations and deployment blockers
+- `docs/report-update-list.md`: what must change in the FYP report
+- `CHANGES.md`: every change from the proposal
+
 ## Dataset
 
 Download `cardio_train.csv` from

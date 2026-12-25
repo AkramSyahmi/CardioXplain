@@ -43,6 +43,8 @@ This is not a bug in the login code. One sign-in, a double click and the Enter k
 
 ## Known limits, not changed
 
+> Later on 2026-12-25 the first three were fixed (CHANGES #105), and a blocked answer now has its own message (#103).
+
 - `run.py` has debug mode on. Turn it off before anyone else can reach the computer.
 - There is no limit on wrong passwords, and no privacy page saying that health inputs go to DeepSeek.
 - Signing out forgets the login in the browser. The server would still accept a copied login for up to 8 hours.

@@ -128,4 +128,6 @@ Not verified:
 
 ## Reports of each phase
 
+Final numbers in one place: `evaluation-summary.md`.
+
 `functional-audit.md`, `ai-audit.md`, `performance-audit.md`, `security-audit.md`, `demo-readiness.md`.
