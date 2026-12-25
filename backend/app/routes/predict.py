@@ -34,7 +34,7 @@ def create_prediction():
         shap_items = None
     top = (shap_items or [])[:3]
     lang = reply_language()
-    narrative, source = risk_narrative(risk_score, category, top, estimated, values, lang)
+    narrative, source = risk_narrative(risk_score, category, shap_items or [], estimated, values, lang)
 
     prediction = Prediction(user_id=g.user.user_id, risk_score=risk_score, risk_category=category,
                             estimated_fields=estimated)

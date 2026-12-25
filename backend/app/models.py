@@ -153,6 +153,14 @@ def log_event(action, description=None, user_id=None):
     db.session.add(SystemLog(action=action, description=description, user_id=user_id))
 
 
+def from_older_model(prediction):
+    """True for a smoker's result saved before the smoking effect was added (CHANGES.md #29). Its saved score is kept, but
+    the current model gives another one for the same answers."""
+    smoke = next((item for item in (prediction.shap.all_shap_values if prediction.shap else [])
+                  if item["feature"] == "smoke"), None)
+    return bool(smoke and smoke["value"] and not smoke.get("adjusted"))
+
+
 def latest_prediction(user_id):
     """The user's most recent risk assessment, or None."""
     return (Prediction.query.filter_by(user_id=user_id)

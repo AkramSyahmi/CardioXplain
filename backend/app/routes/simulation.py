@@ -3,7 +3,7 @@ from flask import Blueprint, current_app, g, jsonify
 
 from app import db
 from app.auth import login_required
-from app.models import latest_prediction, log_event
+from app.models import from_older_model, latest_prediction, log_event
 from app.routes.predict import SHAP_ERROR
 from app.services.llm_service import DISCLAIMER, simulation_narrative
 from app.services.ml_service import predict_probability
@@ -68,11 +68,13 @@ def simulate():
                for name in CHANGEABLE if values[name] != original_inputs[name]}
     points = round((simulated_score - original_score) * 100, 1)
     lang = reply_language()
-    narrative, source = simulation_narrative(original, simulated, changed, points, lang)
+    narrative, source = simulation_narrative(original, simulated, changed, points, lang, prediction.estimated_fields or [])
 
     # Nothing is stored except the log (UC-500 post-condition).
     log_event("SIMULATE", f"prediction_id={prediction.prediction_id}", user_id=g.user.user_id)
     db.session.commit()
     return jsonify(original=original, simulated=simulated,
                    change_percent_points=points,
+                   # Set when the saved score was made before the smoking change, so the page can tell the two apart.
+                   saved_percent=risk_percent(prediction.risk_score) if from_older_model(prediction) else None,
                    narrative={"text": narrative, "source": source, "language": lang}, disclaimer=DISCLAIMER)

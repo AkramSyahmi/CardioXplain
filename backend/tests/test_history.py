@@ -19,7 +19,7 @@ def test_history_lists_newest_first(client, user_headers, fake_llm, valid_input)
     second = assess(client, user_headers, {**valid_input, "ap_hi": 170})
     items = client.get("/api/history", headers=user_headers).get_json()["predictions"]
     assert [i["prediction_id"] for i in items] == [second["prediction_id"], first["prediction_id"]]
-    assert set(items[0]) == {"prediction_id", "prediction_date", "risk_score", "risk_percent", "risk_category"}
+    assert set(items[0]) == {"prediction_id", "prediction_date", "risk_score", "risk_percent", "risk_category", "older_model"}
     assert items[0]["risk_category"] == second["risk_category"]
 
 

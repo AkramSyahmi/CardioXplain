@@ -26,7 +26,7 @@ function typicalValues(estimated) {
 const TRAINED_AGES = [30, 65];
 
 /** What limits this result, next to the score it limits. */
-function Limits({ estimated, age }) {
+function Limits({ estimated, age, older }) {
   return (
     <>
       {estimated.length > 0 && (
@@ -35,6 +35,12 @@ function Limits({ estimated, age }) {
           <span>
             {rich("<strong>Estimated result.</strong> Typical values stood in for what you did not know: {values}. Your real risk may be higher or lower. Get these checked at a clinic or pharmacy, then do a new assessment.", { values: typicalValues(estimated) })}
           </span>
+        </p>
+      )}
+      {older && (
+        <p role="note" className="estimate">
+          <Icon name="alert" />
+          <span>{rich("<strong>Saved with an earlier model.</strong> The effect of smoking was added later. This score is kept as it was. The same answers would now give a different score.")}</span>
         </p>
       )}
       {(age < TRAINED_AGES[0] || age > TRAINED_AGES[1]) && (
@@ -195,7 +201,7 @@ export default function ResultView({ result, translation }) {
       <p className="risk-meaning">
         {t("How likely the model thinks cardiovascular disease is present now, not a forecast for future years. Low, Moderate and High are this project's groups, not clinical ones.")}
       </p>
-      <Limits estimated={estimated} age={result.inputs.age} />
+      <Limits estimated={estimated} age={result.inputs.age} older={result.older_model} />
     </section>
   );
   const inputs = (

@@ -3,7 +3,7 @@ from flask import Blueprint, g, jsonify
 
 from app import db
 from app.auth import login_required
-from app.models import Prediction
+from app.models import Prediction, from_older_model
 from app.services.llm_service import DISCLAIMER, LLMUnavailable, fallback_narrative, is_forecast, translate_text
 from app.validation import reply_language
 from ml.features import risk_percent
@@ -14,7 +14,7 @@ history_bp = Blueprint("history", __name__)
 def _summary(p):
     return {"prediction_id": p.prediction_id, "prediction_date": p.prediction_date.isoformat(),
             "risk_score": p.risk_score, "risk_percent": risk_percent(p.risk_score),
-            "risk_category": p.risk_category}
+            "risk_category": p.risk_category, "older_model": from_older_model(p)}
 
 
 def _texts(narrative):
@@ -82,7 +82,7 @@ def translate_narrative(prediction_id):
     lang, texts = reply_language(), _texts(p.narrative)
     if lang not in texts:
         try:
-            p.narrative.texts = {**texts, lang: translate_text(p.narrative.narrative_text, lang)}
+            p.narrative.texts = {**texts, lang: translate_text(p.narrative.narrative_text, lang, p.risk_category)}
         except LLMUnavailable:
             db.session.commit()  # keep the LLM_CALL log
             return jsonify(error="The translation is currently unavailable. Please try again later."), 503

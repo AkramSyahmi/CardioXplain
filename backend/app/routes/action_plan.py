@@ -20,11 +20,12 @@ from app import db
 from app.auth import login_required
 from app.models import HealthPlan, latest_prediction, log_event
 from app.routes.simulation import CHANGEABLE, NO_ASSESSMENT
-from app.services.llm_service import DISCLAIMER, LLMUnavailable, health_week, translate_week
+from app.services.llm_service import DISCLAIMER, LLMUnavailable, UnsafeReply, health_week, translate_week
 from app.validation import amount_record_conflict, assessment_problems, read_json, reply_language
 
 action_plan_bp = Blueprint("action_plan", __name__)
 
+UNSAFE = "The new plan did not pass our safety check, so it was not saved. Please try again."
 UNAVAILABLE = "Health Action Plan is currently unavailable. Please try again later."
 NO_PLAN = "No health action plan yet."
 LENGTHS = (7, 30)
@@ -64,9 +65,11 @@ def _add_week(prediction, calendar):
     days_in_week = min(7, calendar["length"] - done)
     week_number = len(calendar["weeks"]) + 1
     top = (prediction.shap.all_shap_values if prediction.shap else [])[:3]
+    values = prediction.inputs
     week = health_week(prediction.risk_category, prediction.risk_score, top, calendar["lifestyle"],
                        week_number, math.ceil(calendar["length"] / 7), days_in_week,
-                       [w["theme"] for w in calendar["weeks"]], reply_language(), prediction.estimated_fields or [])
+                       [w["theme"] for w in calendar["weeks"]], reply_language(), prediction.estimated_fields or [], values.age,
+                       None if {"ap_hi", "ap_lo"} & set(prediction.estimated_fields or []) else (values.ap_hi, values.ap_lo))
     start = date.fromisoformat(calendar["start_date"])
     for offset, day in enumerate(week["days"]):
         number = done + offset + 1
@@ -75,9 +78,9 @@ def _add_week(prediction, calendar):
                               "language": reply_language()})
 
 
-def _unavailable(prediction):
+def _unavailable(prediction, error):
     db.session.commit()  # keep the LLM_CALL log
-    return jsonify(error=UNAVAILABLE, risk_score=prediction.risk_score,
+    return jsonify(error=UNSAFE if isinstance(error, UnsafeReply) else UNAVAILABLE, risk_score=prediction.risk_score,
                    risk_category=prediction.risk_category), 503
 
 
@@ -117,8 +120,8 @@ def create_plan():
                 "lifestyle": {name: values[name] for name in LIFESTYLE_KEYS}, "weeks": []}
     try:
         _add_week(prediction, calendar)
-    except LLMUnavailable:
-        return _unavailable(prediction)
+    except LLMUnavailable as error:
+        return _unavailable(prediction, error)
     text = json.dumps(calendar)
 
     # One plan per prediction (ERD): generating again replaces the old plan.
@@ -164,8 +167,8 @@ def next_week():
     original_text = plan.plan_text
     try:
         _add_week(prediction, calendar)
-    except LLMUnavailable:
-        return _unavailable(prediction)
+    except LLMUnavailable as error:
+        return _unavailable(prediction, error)
     # Another tab may have replaced or extended the plan during the LLM wait: read it again with a
     # row lock and only save if it is unchanged, so neither request's work is silently overwritten.
     plan = (HealthPlan.query.filter_by(plan_id=plan.plan_id)

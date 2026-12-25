@@ -394,6 +394,7 @@ export default function SimulatorPage() {
             </ul></>}
             <p className="help">
               {t("Both estimates use the current model. This shows how it reacts to different values, not what would happen in real life.")}
+              {simulation.saved_percent != null && ` ${t("Your saved result was {saved}%. It was made before the effect of smoking was added, so it is calculated again here.", { saved: simulation.saved_percent })}`}
               {looksOff && ` ${t("The two percentages are rounded down; the difference uses the exact estimates.")}`}
             </p>
           </div>

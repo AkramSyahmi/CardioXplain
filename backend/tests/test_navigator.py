@@ -68,7 +68,9 @@ def test_navigator_llm_failure_message(client, user_headers, fake_llm):
 def test_navigator_unsafe_reply_is_blocked(client, user_headers, fake_llm):
     fake_llm.reply = "You have heart disease. Take 75 mg aspirin."
     response = ask(client, user_headers, {"message": QUESTION})
-    assert response.status_code == 503 and response.get_json()["error"] == UNAVAILABLE
+    # Not "currently unavailable": asking the same again would not help (CHANGES.md #103).
+    assert response.status_code == 200 and "safety check" in response.get_json()["reply"]
+    assert "aspirin" not in response.get_json()["reply"]
 
 
 def test_navigator_does_not_store_messages(client, user_headers, fake_llm):

@@ -79,6 +79,9 @@ export default function HistoryPage() {
           </div>
           <section className="card history-list" aria-labelledby="history-heading">
             <h2 id="history-heading" className="card-title">{t("Assessment history")}</h2>
+            {history.predictions.some((p) => p.older_model) && (
+              <p className="help">{t("Some results were saved before the effect of smoking was added to the model. Their scores are kept as they were, so do not compare them directly with newer ones.")}</p>
+            )}
             <HistoryTable predictions={showAll ? history.predictions : history.predictions.slice(0, PREVIEW)} />
             {!showAll && history.predictions.length > PREVIEW && (
               <button type="button" className="btn btn-light show-more" onClick={() => setShowAll(true)}>
