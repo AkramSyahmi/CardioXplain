@@ -100,6 +100,5 @@ the result in `backend/ml/output/framingham_smoking.json`.
 - Smoking effect: estimated from the Framingham Heart Study teaching dataset (National Heart, Lung, and Blood Institute; Kaggle copy, licence not stated). The data is not redistributed; only two coefficients are used.
 
 - 3D heart image: Microsoft Fluent Emoji (MIT License), https://github.com/microsoft/fluentui-emoji
-- Animated heart on the login page (phones): Microsoft Fluent Emoji Animated (MIT License), https://github.com/microsoft/fluentui-emoji-animated (re-timed to about 65 beats a minute)
 - 3D anatomical heart on the login page (desktop): "Heart - animated anatomical 3d model" by assetfactory, Sketchfab Standard licence, https://sketchfab.com/3d-models/heart-animated-anatomical-3d-model-dedbab26bd27413eaf55148caaccc9f7 (textures resized, packed as one .glb). Shown with Google model-viewer (Apache-2.0).
 - Font: Manrope (SIL Open Font License), installed with `@fontsource-variable/manrope`.
