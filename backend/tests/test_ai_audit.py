@@ -147,7 +147,7 @@ def test_an_older_result_is_kept_and_marked(client, user_headers, fake_llm, vali
     assert saved["older_model"] is True and saved["risk_percent"] == 75
     assert client.get("/api/history", headers=user_headers).get_json()["predictions"][0]["older_model"] is True
     result = simulate(client, user_headers, {"weight": 75})
-    assert result["saved_percent"] == 75 and result["original"]["risk_percent"] == new["risk_percent"]
+    assert int(result["saved_percent"]) == 75 and result["original"]["risk_percent"] == new["risk_percent"]
     assert client.get(url, headers=user_headers).get_json()["risk_percent"] == 75  # the record did not change
 
 

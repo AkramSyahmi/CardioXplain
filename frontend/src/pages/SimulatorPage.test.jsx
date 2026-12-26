@@ -6,8 +6,8 @@ import { RESULT, USER, mockApi, renderApp } from "../test/helpers.jsx";
 const INPUTS = { ...RESULT.inputs, smoke: 1, active: 0, weight: 92, bmi: 31.83,
   cigarettes_per_day: 20, drinks_per_week: 0, activity_minutes: 60 };
 const SIMULATION = {
-  original: { risk_score: 0.87, risk_percent: 87, risk_category: "High" },
-  simulated: { risk_score: 0.824, risk_percent: 82, risk_category: "High",
+  original: { risk_score: 0.87, risk_percent: 87, shown_percent: 87, risk_category: "High" },
+  simulated: { risk_score: 0.824, risk_percent: 82, shown_percent: 82.4, risk_category: "High",
     inputs: { ...INPUTS, active: 1 }, shap: RESULT.shap },
   change_percent_points: -4.6,
   narrative: { text: "Being active lowers your estimated risk a little.", source: "llm" },
@@ -65,10 +65,10 @@ test("simulator sends only changed fields and shows before and after", async () 
   await userEvent.clear(minutes);
   await userEvent.type(minutes, "200");
   await userEvent.click(screen.getByRole("button", { name: "Simulate" }));
-  expect(await screen.findByRole("img", { name: "Risk gauge: 87 percent, High risk" })).toBeInTheDocument();
-  expect(screen.getByRole("img", { name: "Risk gauge: 82 percent, High risk" })).toBeInTheDocument();
+  expect(await screen.findByRole("img", { name: "Risk gauge: 87.0 percent, High risk" })).toBeInTheDocument();
+  expect(screen.getByRole("img", { name: "Risk gauge: 82.4 percent, High risk" })).toBeInTheDocument();
   expect(screen.getByText("The model's estimate is 4.6 percentage points lower in this scenario.")).toBeInTheDocument();
-  expect(screen.getByText(/percentages are rounded down/)).toBeInTheDocument(); // 87 - 82 looks like 5
+  expect(screen.getByText(/one decimal place, rounded down. Your result page shows 87%/)).toBeInTheDocument();
   expect(screen.getByText("Moderate exercise (min/week): 60 to 200")).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Simulation result" })).toHaveFocus();
   expect(screen.getByText(SIMULATION.narrative.text)).toBeInTheDocument();
@@ -162,9 +162,9 @@ describe("desktop", () => {
     await waitFor(() => expect(box).toHaveValue(5)); // the number counts to it
     expect(box).toHaveAccessibleDescription("Your assessment: 20 −15 per day");
     await userEvent.click(screen.getByRole("button", { name: "Simulate" }));
-    expect(await screen.findByRole("img", { name: "Risk gauge: 82 percent, High risk" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Risk gauge: 82.4 percent, High risk" })).toBeInTheDocument();
     expect(screen.getByText("The model's estimate is 4.6 percentage points lower in this scenario.")).toBeInTheDocument();
-    expect(screen.getByText("−4.6")).toBeInTheDocument(); // the API's exact number, not 87 - 82
+    expect(screen.getByText("−4.6")).toBeInTheDocument(); // 87.0 to 82.4
     const values = within(screen.getByRole("list", { name: "Values changed in this scenario" })).getAllByRole("listitem");
     expect(values.map((item) => item.textContent)).toEqual(["Cigarettes per dayAssessment 20 What-if 5"]);
     const sent = JSON.parse(fetchMock.mock.calls.find(([url, o]) => url === "/api/simulation" && o.method === "POST")[1].body);
@@ -175,7 +175,7 @@ describe("desktop", () => {
   });
 
   test("an unchanged estimate says so, and general health advice has its own paragraph", async () => {
-    api({ "POST /simulation": [200, { ...SIMULATION, simulated: { ...SIMULATION.simulated, risk_score: 0.87, risk_percent: 87 }, change_percent_points: 0,
+    api({ "POST /simulation": [200, { ...SIMULATION, simulated: { ...SIMULATION.simulated, risk_score: 0.87, risk_percent: 87, shown_percent: 87 }, change_percent_points: 0,
       narrative: { text: "The estimate stays the same. The exercise change had no effect. Separately from this estimate, exercise is good for you. "
         + "This is a simulation, not a guarantee. Please talk to a healthcare professional.", source: "llm" } }] });
     renderApp("/simulator");
@@ -184,7 +184,24 @@ describe("desktop", () => {
     expect(await screen.findByText("0.0")).toBeInTheDocument();
     expect(screen.getByText("The model's estimate stays the same in this scenario.")).toBeInTheDocument();
     expect(screen.getByText("The exercise change had no effect.")).toBeInTheDocument();
+    expect(screen.getAllByText(/the model only checks if you reach 150 minutes a week/)).toHaveLength(2); // under the sliders and beside the result
     expect(screen.getByText(/^Separately from this estimate/)).toBeInTheDocument();
+  });
+
+  test("three short steps explain the simulator, and a higher estimate reads as one", async () => {
+    api({ "POST /simulation": [200, { ...SIMULATION, original: { risk_score: 0.3997, risk_percent: 39, shown_percent: 39.9, risk_category: "Low" },
+      simulated: { ...SIMULATION.simulated, risk_score: 0.4001, risk_percent: 40, shown_percent: 40, risk_category: "Moderate" }, change_percent_points: 0.1 }] });
+    renderApp("/simulator");
+    const steps = within(await screen.findByRole("list", { name: "How the simulator works" })).getAllByRole("listitem");
+    expect(steps.map((step) => step.textContent)).toEqual(["01AdjustChange one or more lifestyle values.",
+      "02SimulateRun the model using your selected values.", "03CompareExplore how the model's estimate changes."]);
+    fireEvent.change(screen.getByRole("slider", { name: /^Weight/ }), { target: { value: "99" } });
+    fireEvent.click(screen.getByRole("button", { name: "Simulate" }));
+    expect(await screen.findByRole("img", { name: "Risk gauge: 39.9 percent, Low risk" })).toBeInTheDocument(); // never 40% and Low
+    expect(screen.getByRole("img", { name: "Risk gauge: 40.0 percent, Moderate risk" })).toBeInTheDocument();
+    expect(screen.getByText("The model's estimate is 0.1 percentage points higher in this scenario.")).toBeInTheDocument();
+    expect(screen.getByText("40.0%")).toBeInTheDocument(); // the chart's last row agrees with the gauge
+    expect(screen.getByRole("heading", { name: "Simulation result" })).toHaveFocus();
   });
 
   test("the real value is sent even while the number is still counting", async () => {

@@ -11,9 +11,9 @@ from sqlalchemy import func, text
 
 from app import db
 from app.models import SystemLog, log_event
-from app.services.ai_safety import (BLOCKED_REPLY, CRISIS_REPLY, EMERGENCY_REPLY, UNDERWEIGHT, is_crisis, is_emergency,
+from app.services.ai_safety import (wrong_direction, BLOCKED_REPLY, CRISIS_REPLY, EMERGENCY_REPLY, UNDERWEIGHT, is_crisis, is_emergency,
                                     is_forecast, is_grounded, is_safe, reading_notes, very_high_pressure)
-from ml.features import VALID_RANGES, risk_percent
+from ml.features import VALID_RANGES, risk_percent, shown_percent
 
 DISCLAIMER = "This result is for educational purposes only and does not replace professional medical advice."
 
@@ -267,7 +267,7 @@ def risk_narrative(risk_score, category, shap, estimated=(), values=None, lang="
         f"Model's estimate that cardiovascular disease is present now: {_percent(risk_score)}%\n"
         + (f"Top contributing factors (from SHAP):\n{_factor_lines(main, estimated)}\n" if top else "")
         + ("Habits that also raised the estimate:\n" + "\n".join(habits) + "\n" if habits else "")
-        + ("Cigarettes per day change the score. For alcohol the model only uses Yes/No, and for exercise only whether it "
+        + ("Background for you only, never write about these rules: cigarettes per day change the score. For alcohol the model only uses Yes/No, and for exercise only whether it "
            "reaches 150 minutes a week.\n" if habits or any(item["feature"] in amounts for item in top) else "")
         + "Never name a habit that is not listed above. Too little exercise is what raises an estimate, never exercise itself.\n"
         + (f"The model learned from people aged {TRAINED_AGES[0]} to {TRAINED_AGES[1]} and this user is {age}. Say that the "
@@ -365,18 +365,19 @@ def simulation_narrative(original, simulated, changes, points, lang="en", estima
     """Explain how a What-If lifestyle change affects the predicted risk (UC-500 step 9).
 
     original/simulated: {"risk_score", "risk_category"}; changes: {field: (before, after)};
-    points: the exact difference in percentage points, as shown on the page. Returns (text, source).
+    points: the difference between the two shown percentages, as on the page. Returns (text, source).
     """
-    before = f"{original['risk_category']} ({_percent(original['risk_score'])}%)"
-    after = f"{simulated['risk_category']} ({_percent(simulated['risk_score'])}%)"
+    before = f"{original['risk_category']} ({shown_percent(original['risk_score'])}%)"
+    after = f"{simulated['risk_category']} ({shown_percent(simulated['risk_score'])}%)"
+    same = original["risk_score"] == simulated["risk_score"]
     if points:
         difference = f"The model's estimate is {abs(points)} percentage points {'lower' if points < 0 else 'higher'}."
-    elif original["risk_score"] == simulated["risk_score"]:
+    elif same:
         difference = "The model's estimate stays the same."
     else:
         difference = "The model's estimate changes by less than 0.1 percentage points."
     used, ignored = _model_effects(changes, lang)
-    if used and original["risk_score"] == simulated["risk_score"]:
+    if used and same:
         if lang == "ms":
             ignored.append("Model telah menyemak perubahan lain, tetapi nilai ini tidak mengubah anggaran."
                            if ignored else "Model telah menyemak perubahan ini, tetapi nilai ini tidak mengubah anggaran.")
@@ -388,13 +389,12 @@ def simulation_narrative(original, simulated, changes, points, lang="en", estima
     prompt = (
         f"Risk before the change: {before}\n"
         f"Risk after the simulated change: {after}\n"
-        f"Exact difference: {difference} The two percentages above are rounded down, so they can look equal or "
-        "further apart. The exact difference is the correct one.\n"
+        f"Difference: {difference} The page shows these same numbers, so never round them again.\n"
         f"Lifestyle changes simulated:\n{_describe_changes(changes)}\n"
         "What the model did with them:\n" + "\n".join(f"- {line}" for line in used + ignored) + "\n"
         + PLAIN_WORDS +
         "Write 50 to 90 words of plain text, in this order, with one short sentence for each point where possible:\n"
-        "1. One sentence with the result, using the exact difference. Name the risk category once if it did not change. "
+        "1. One sentence with the result, using the difference exactly as written above. Name the risk category once if it did not change. "
         "Do not repeat the two percentages, because the page shows them.\n"
         "2. What the model did with each change, using only the facts above. "
         + ("Say which change had no effect and why. " if ignored else "")
@@ -422,11 +422,11 @@ def simulation_narrative(original, simulated, changes, points, lang="en", estima
                 + (f"Typical values were assumed for: {_estimated_labels(estimated)}. " if estimated else "")
                 + "This is a simulation only: it shows how the model reacts, not what would happen in real life. " + DISCLAIMER)
     if lang == "ms":
-        before = f"{CATEGORIES_MS[original['risk_category']]} ({_percent(original['risk_score'])}%)"
-        after = f"{CATEGORIES_MS[simulated['risk_category']]} ({_percent(simulated['risk_score'])}%)"
+        before = f"{CATEGORIES_MS[original['risk_category']]} ({shown_percent(original['risk_score'])}%)"
+        after = f"{CATEGORIES_MS[simulated['risk_category']]} ({shown_percent(simulated['risk_score'])}%)"
         if points:
             difference = (f"Anggaran model {abs(points)} mata peratusan lebih {'rendah' if points < 0 else 'tinggi'}.")
-        elif original["risk_score"] == simulated["risk_score"]:
+        elif same:
             difference = "Anggaran model tidak berubah."
         else:
             difference = "Anggaran model berubah kurang daripada 0.1 mata peratusan."
@@ -441,8 +441,8 @@ def simulation_narrative(original, simulated, changes, points, lang="en", estima
     scores = [original["risk_score"], simulated["risk_score"]]
     if not is_safe(text) or is_forecast(text):
         log_event("LLM_UNSAFE", "simulation narrative replaced by fallback")
-    elif not is_grounded(text, [original["risk_category"], simulated["risk_category"]],
-                         [value for score in scores for value in (_percent(score), score * 100)], [abs(points), 0.1], estimated):
+    elif wrong_direction(text, points) or not is_grounded(text, [original["risk_category"], simulated["risk_category"]],
+                         [shown_percent(score) for score in scores], [abs(points)] if points or same else [0, 0.1], estimated, exact=True):
         log_event("LLM_UNGROUNDED", "simulation narrative replaced by fallback")
     else:
         return text + note, "llm"

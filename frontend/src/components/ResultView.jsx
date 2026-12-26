@@ -167,7 +167,7 @@ export default function ResultView({ result, translation }) {
   );
   const factors = (
     <section className="card factors" aria-labelledby="shap-heading">
-      <h2 id="shap-heading" className="card-title"><span className="title-icon"><Icon name="list" /></span>{t("What moved your risk")}</h2>
+      <h2 id="shap-heading" className="card-title"><span className="title-icon"><Icon name="list" /></span>{t("What influenced your estimate?")}</h2>
       {result.shap ? (
         <FactorExplanation shap={result.shap} riskScore={result.risk_score} riskPercent={result.risk_percent} estimated={estimated} />
       ) : (

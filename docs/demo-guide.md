@@ -42,7 +42,7 @@ Quick login needs `frontend/.env.local` (see README). Without it, use `user@demo
 4. **New Assessment.** Enter: age 48, male, 172 cm, 82 kg, blood pressure 138/88, cholesterol *Above normal*, glucose *Normal*, 10 cigarettes a day, 0 drinks, 30 minutes of exercise. The result is **75%, High**.
 5. **Result.** Show the main factors. Then open "Explore detailed AI explanation" and show the SHAP chart: it starts at the baseline, and the effects add up to the score. Then read the explanation in plain words.
 6. **My History.** Three results, newest first. Open an old one.
-7. **What-If Simulator.** Set 76 kg, 0 cigarettes, 150 minutes. The estimate falls to **68%, Moderate**. Say that this shows how the model reacts, not what would happen in real life.
+7. **What-If Simulator.** Set 76 kg, 0 cigarettes, 150 minutes. The estimate falls to about **68%, Moderate** (this page shows one decimal). Say that this shows how the model reacts, not what would happen in real life.
 8. **Care Navigator.** Ask "Which factors affected my result?", then "Do I have heart disease?" to show that it does not diagnose.
 9. **Bahasa Melayu.** Change the language in the sidebar.
 10. **Administrator.** Sign out, then quick login as Test admin. Show Model Performance, then User Management. Your own Deactivate is not available. To show the privacy safeguard, create a general user here and sign in with it: the Privacy Notice comes first.

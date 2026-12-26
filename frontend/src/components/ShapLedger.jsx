@@ -38,7 +38,7 @@ function axisTicks({ lo, hi }) {
 }
 
 // simulated: the values are a What-If scenario, not the user's own result.
-// riskPercent: the backend's whole percent (rounded down), so the total always matches the gauge.
+// riskPercent: the backend's percent (rounded down), so the total always matches the gauge.
 export default function ShapLedger({ shap, riskScore, riskPercent = percent(riskScore), estimated = [], simulated = false }) {
   const sorted = [...shap].sort((a, b) => Math.abs(b.shap) - Math.abs(a.shap));
   const { baseline, scale, rows } = ledgerRows(sorted, riskScore);

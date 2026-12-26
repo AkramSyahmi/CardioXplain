@@ -51,8 +51,7 @@ def test_simulation_returns_before_and_after(client, user_headers, assessed, fak
     assert body["simulated"]["inputs"]["active"] == 1
     assert body["simulated"]["inputs"]["bmi"] == 27.68
     assert len(body["simulated"]["shap"]) == 12
-    expected_change = round((body["simulated"]["risk_score"] - original.risk_score) * 100, 1)
-    assert body["change_percent_points"] == expected_change
+    assert body["change_percent_points"] == round(body["simulated"]["shown_percent"] - body["original"]["shown_percent"], 1)
     assert body["narrative"]["source"] == "llm" and body["disclaimer"]
 
 
@@ -146,7 +145,7 @@ def test_a_used_change_without_a_difference_is_explained(app, fake_llm):
     assert "made no difference to the estimate" in fake_llm.calls[-1]["messages"][-1]["content"]
 
 
-def test_explanation_gets_the_exact_difference(client, user_headers, assessed_amounts, fake_llm):
+def test_explanation_gets_the_shown_difference(client, user_headers, assessed_amounts, fake_llm):
     body = simulate(client, user_headers, {"cigarettes_per_day": 0}).get_json()
     prompt = fake_llm.calls[-1]["messages"][-1]["content"]
     assert f"{abs(body['change_percent_points'])} percentage points lower" in prompt
@@ -159,3 +158,45 @@ def test_a_tiny_difference_is_not_called_the_same(app, fake_llm):
         text, _ = simulation_narrative({"risk_score": 0.7001, "risk_category": "High"},
                                        {"risk_score": 0.6999, "risk_category": "Moderate"}, {"weight": (82, 81.9)}, 0.0)
     assert "less than 0.1 percentage points" in text and "stays the same" not in text
+
+
+@pytest.mark.parametrize("before, after, shown, points, groups", [
+    (0.9561, 0.9193, (95.6, 91.9), -3.7, ("High", "High")),
+    (0.0590, 0.2051, (5.9, 20.5), 14.6, ("Low", "Low")),
+    (0.4899, 0.4899, (48.9, 48.9), 0.0, ("Moderate", "Moderate")),
+    (0.4123, 0.4126, (41.2, 41.2), 0.0, ("Moderate", "Moderate")),  # smaller than the page can show
+    (0.3997, 0.4001, (39.9, 40.0), 0.1, ("Low", "Moderate")),
+    (0.7000, 0.6999, (70.0, 69.9), -0.1, ("High", "Moderate")),
+    (0.0009, 0.0002, (0.0, 0.0), 0.0, ("Low", "Low")),
+    (0.9995, 1.0, (99.9, 100.0), 0.1, ("High", "High")),
+])
+def test_the_shown_numbers_add_up_and_fit_the_category(client, user_headers, assessed, fake_llm, monkeypatch, before, after, shown, points, groups):
+    scores = iter([after, before])  # the route scores the what-if values first
+    monkeypatch.setattr("app.routes.simulation.predict_probability", lambda values: next(scores))
+    fake_llm.fail = True
+    body = simulate(client, user_headers, {"weight": 80}).get_json()
+    assert (body["original"]["shown_percent"], body["simulated"]["shown_percent"]) == shown
+    assert (body["original"]["risk_category"], body["simulated"]["risk_category"]) == groups
+    assert (body["original"]["risk_score"], body["simulated"]["risk_score"]) == (before, after)  # full precision kept
+    assert body["change_percent_points"] == points and str(body["change_percent_points"]) != "-0.0"
+    text = body["narrative"]["text"]
+    assert f"({shown[0]}%)" in text and f"({shown[1]}%)" in text
+    assert ("stays the same" in text) == (before == after)
+    assert ("less than 0.1" in text) == (points == 0 and before != after)
+
+
+@pytest.mark.parametrize("text, source", [
+    ("The estimate is 3.7 percentage points lower.", "llm"),
+    ("The estimate falls from 95.6% to 91.9%, which is 3.7 percentage points lower.", "llm"),
+    ("Anggaran turun 3.7 mata peratusan.", "llm"),
+    ("The estimate is 4 percentage points lower.", "fallback"),  # the page says 3.7
+    ("The estimate falls from 96% to 92%.", "fallback"),
+    ("The estimate is 3.7 percentage points higher.", "fallback"),  # wrong way
+    ("Anggaran naik 3.7 mata peratusan.", "fallback"),
+])
+def test_the_simulation_text_must_match_the_page(app, fake_llm, text, source):
+    from app.services.llm_service import simulation_narrative
+    fake_llm.reply = text
+    with app.test_request_context():
+        assert simulation_narrative({"risk_score": 0.9561, "risk_category": "High"}, {"risk_score": 0.9193, "risk_category": "High"},
+                                    {"weight": (90, 80)}, -3.7)[1] == source

@@ -63,7 +63,7 @@ test("Back never shows the result or the What-If values of the account that sign
 });
 
 test("phones also say when an estimate changed by less than 0.1 points", async () => {
-  const score = (risk_score) => ({ risk_score, risk_percent: 41, risk_category: "Moderate" });
+  const score = (risk_score) => ({ risk_score, risk_percent: 41, shown_percent: 41.2, risk_category: "Moderate" });
   mockApi({ "GET /auth/me": [200, { user: USER }],
     "GET /simulation": [200, { inputs: { ...RESULT.inputs, cigarettes_per_day: 0, drinks_per_week: 0, activity_minutes: 150 } }],
     "POST /simulation": [200, { original: score(0.4123), simulated: { ...score(0.4126), shap: RESULT.shap }, change_percent_points: 0,

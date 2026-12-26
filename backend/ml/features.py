@@ -48,3 +48,8 @@ def risk_percent(score):
     """Whole percent shown to users, rounded down so it never crosses a category threshold
     (0.3951 is 39% Low, not 40%). Rounding to 6 places first removes float noise (0.29 * 100)."""
     return math.floor(round(score * 100, 6))
+
+
+def shown_percent(score):
+    """The same with one decimal, for comparing two scores in the simulator. Also rounded down: 0.3997 is 39.9% Low."""
+    return math.floor(round(score * 1000, 5)) / 10

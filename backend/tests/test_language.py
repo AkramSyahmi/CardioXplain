@@ -80,7 +80,7 @@ def test_malay_ready_made_texts(client, user_headers, fake_llm, valid_input):
     assert text.startswith("Anggaran risiko kardiovaskular anda ialah") and DISCLAIMER_MS in text and "nilai lazim" in text
     before, after = {"risk_score": .72, "risk_category": "High"}, {"risk_score": .69, "risk_category": "Moderate"}
     text, _ = simulation_narrative(before, after, {"drinks_per_week": (2, 4)}, -3.0, "ms")
-    assert "Sederhana (69%)" in text and "3.0 mata peratusan lebih rendah" in text and "Perubahan alkohol" in text
+    assert "Sederhana (69.0%)" in text and "3.0 mata peratusan lebih rendah" in text and "Perubahan alkohol" in text
 
 
 def test_navigator_language(fake_llm):

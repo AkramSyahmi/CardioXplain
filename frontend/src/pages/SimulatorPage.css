@@ -35,6 +35,13 @@
   .sim-controls .card-head { margin-bottom: 20px; }
   .sim-controls .card-head .help { margin: 0; }
 
+  /* Three short steps above the form: plain text on the page, no card */
+  .sim-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 40px; margin: 0 0 28px; padding: 0 4px; list-style: none; }
+  .sim-steps li { display: flex; align-items: baseline; gap: 12px; }
+  .sim-steps span { color: var(--blue); font-size: var(--text-md); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sim-steps p { margin: 0; color: var(--ink-2); font-size: var(--text-md); text-wrap: pretty; }
+  .sim-steps b { display: block; color: var(--ink); font-size: 1.05rem; letter-spacing: -0.01em; }
+
   /* Fixed values: one row of six facts */
   .sim-fixed { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: 16px 24px; margin: 0; }
   .sim-fixed dt { color: var(--ink-2); font-size: var(--text-md); font-weight: 500; }
@@ -65,10 +72,11 @@
   .sim-wide .compare { gap: 20px 32px; padding-block: 36px; }
   .sim-wide .compare-side { justify-items: stretch; gap: 8px; }
   .sim-wide .compare-caption { margin: 0; text-align: center; font-size: 1.2rem; letter-spacing: -0.02em; }
-  .sim-wide .compare .gauge-scale { color: var(--on-dark-2); opacity: 1; }
+  .sim-wide .compare .gauge-read { font-size: 5.75rem; } /* room for one decimal inside the arc */
+  .sim-wide .compare .gauge-scale { color: var(--on-dark-2); opacity: 1; text-align: center; text-wrap: balance; }
   .sim-wide .compare-arrow { background: rgba(255, 255, 255, 0.12); }
   .sim-wide > h2 { scroll-margin-top: 24px; } /* the page scrolls to it after a simulation */
-  /* The exact difference */
+  /* The difference */
   .risk-diff { grid-column: 1 / -1; justify-self: center; display: flex; align-items: center; gap: 16px; margin: 4px 0 0; }
   .risk-diff strong { font-size: 4.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
   .risk-diff > span:not(.visually-hidden) { display: grid; gap: 2px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }

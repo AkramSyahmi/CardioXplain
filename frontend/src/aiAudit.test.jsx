@@ -22,7 +22,7 @@ test("My History says when some scores are from an earlier model", async () => {
 });
 
 test("the simulator names the saved score when it calculates it again", async () => {
-  const score = { risk_score: 0.8086, risk_percent: 80, risk_category: "High" };
+  const score = { risk_score: 0.8086, risk_percent: 80, shown_percent: 80.8, risk_category: "High" };
   mockApi({ ...ME, "GET /simulation": [200, { inputs: { ...RESULT.inputs, cigarettes_per_day: 0, drinks_per_week: 0, activity_minutes: 150 } }],
     "POST /simulation": [200, { original: score, simulated: { ...score, shap: RESULT.shap }, saved_percent: 77, change_percent_points: 0,
       narrative: { text: "Text.", source: "llm", language: "en" }, disclaimer: "D." }] });
@@ -31,5 +31,5 @@ test("the simulator names the saved score when it calculates it again", async ()
   await userEvent.clear(weight);
   await userEvent.type(weight, "81");
   await userEvent.click(screen.getByRole("button", { name: "Simulate" }));
-  expect(await screen.findByText(/Your saved result was 77%/)).toBeInTheDocument();
+  expect(await screen.findByText(/Your saved result was 77.0%/)).toBeInTheDocument();
 });

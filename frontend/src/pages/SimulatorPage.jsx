@@ -42,6 +42,12 @@ const SLIDERS = {
   weight: { label: "Weight", unit: "kg", min: 20, max: 300, easy: 160 },
 };
 
+const STEPS = [
+  ["Adjust", "Change one or more lifestyle values."],
+  ["Simulate", "Run the model using your selected values."],
+  ["Compare", "Explore how the model's estimate changes."],
+];
+
 const MODEL_NOTE = "For exercise, the model only checks if you reach 150 minutes a week (WHO guideline). For alcohol, it only "
   + "checks if you drink or not. Smaller changes to these two do not move the estimate.";
 
@@ -60,12 +66,12 @@ function changeSentence(points, same = true) {
   if (points === 0) {
     return same ? t("The model's estimate stays the same in this scenario.") : t("The model's estimate changes by less than 0.1 percentage points in this scenario.");
   }
-  const values = { points: Math.abs(points) };
+  const values = { points: Math.abs(points).toFixed(1) };
   return points < 0 ? t("The model's estimate is {points} percentage points lower in this scenario.", values)
     : t("The model's estimate is {points} percentage points higher in this scenario.", values);
 }
 
-/** Desktop: the API's exact difference as a large number. It counts on the same sweep as the gauge and ends on that value. */
+/** Desktop: the API's difference as a large number. It counts on the same sweep as the gauge and ends on that value. */
 function Difference({ points, same }) {
   const number = useRef(null);
   const done = useMovingNumber(number, 0, 100) / 100;
@@ -204,9 +210,9 @@ export default function SimulatorPage() {
 
   const points = simulation?.change_percent_points;
   const outdated = simulation && JSON.stringify(changesFrom(form, inputs)) !== JSON.stringify(sentChanges);
-  // The two big percentages are rounded down, so their difference may not match the exact one.
-  const looksOff = simulation
-    && Math.abs(simulation.simulated.risk_percent - simulation.original.risk_percent - points) >= 0.05;
+  const same = simulation?.original.risk_score === simulation?.simulated.risk_score;
+  // These two often leave the estimate as it was, so the reason is said beside the result.
+  const unused = same && ["activity_minutes", "drinks_per_week"].some((name) => name in sentChanges);
   // "I don't know" values from the assessment (CHANGES.md #23) stay marked as estimated here too.
   const mark = (...names) => (names.some((name) => estimated.includes(name)) ? ` (${t("estimated")})` : "");
 
@@ -223,14 +229,14 @@ export default function SimulatorPage() {
 
   const factors = simulation && (
     <section className="card" aria-labelledby="after-heading">
-      <h3 id="after-heading">{t("Factors in the simulated estimate")}</h3>
+      <h3 id="after-heading">{t("What influenced the simulated estimate?")}</h3>
       {simulation.simulated.shap ? (
         <>
           <p className="help">
             {t("This explains the simulated estimate, not the difference between the two. One change can also move the effect of other factors.")}
           </p>
           <FactorExplanation shap={simulation.simulated.shap} riskScore={simulation.simulated.risk_score}
-            riskPercent={simulation.simulated.risk_percent} estimated={estimated} simulated />
+            riskPercent={simulation.simulated.shown_percent.toFixed(1)} estimated={estimated} simulated />
         </>
       ) : <p role="alert">{t(simulation.simulated.shap_error)}</p>}
     </section>
@@ -277,6 +283,13 @@ export default function SimulatorPage() {
       {loadError && <p role="alert" className="form-error"><Icon name="alert" size={18} />{t(loadError)}</p>}
       {!form && !noAssessment && !loadError && <Skeleton cards={2} lines={4} />}
 
+      {form && desktop && (
+        <ol className="sim-steps" aria-label={t("How the simulator works")}>
+          {STEPS.map(([name, about], i) => (
+            <li key={name}><span aria-hidden="true">{`0${i + 1}`}</span><p><b>{t(name)}</b>{t(about)}</p></li>
+          ))}
+        </ol>
+      )}
       {form && desktop && (
         <form className="sim-wide sim-controls" onSubmit={simulate} aria-busy={busy} noValidate>
           <section className="card" aria-labelledby="fixed-heading">
@@ -378,25 +391,26 @@ export default function SimulatorPage() {
           <div className={desktop ? "card card-dark compare" : "card compare"} key={run}>
             <div className="compare-side">
               <h3 className="compare-caption">{t("Your assessment")}</h3>
-              <RiskGauge percent={simulation.original.risk_percent} category={simulation.original.risk_category} size="small" {...(desktop && { size: "large", detailed: true, from: simulation.original.risk_percent })} />
+              <RiskGauge places={1} percent={simulation.original.shown_percent} category={simulation.original.risk_category} size="small" {...(desktop && { size: "large", detailed: true, from: simulation.original.shown_percent })} />
             </div>
             <span className="compare-arrow" aria-hidden="true"><Icon name="right" size={28} /></span>
             <div className="compare-side">
               <h3 className="compare-caption">{t("What-if scenario")}</h3>
-              <RiskGauge percent={simulation.simulated.risk_percent} category={simulation.simulated.risk_category} size="small"
-                {...(desktop && { size: "large", detailed: true, from: simulation.original.risk_percent })} />
+              <RiskGauge places={1} percent={simulation.simulated.shown_percent} category={simulation.simulated.risk_category} size="small"
+                {...(desktop && { size: "large", detailed: true, from: simulation.original.shown_percent })} />
             </div>
-            {desktop ? <><Difference points={points} same={simulation.original.risk_score === simulation.simulated.risk_score} /><ChangedValues inputs={inputs} changes={sentChanges} /></> : <>
-            <p className={`delta ${points < 0 ? "delta-down" : points > 0 ? "delta-up" : ""}`}>{changeSentence(points, simulation.original.risk_score === simulation.simulated.risk_score)}</p>
+            {desktop ? <><Difference points={points} same={same} /><ChangedValues inputs={inputs} changes={sentChanges} /></> : <>
+            <p className={`delta ${points < 0 ? "delta-down" : points > 0 ? "delta-up" : ""}`}>{changeSentence(points, same)}</p>
             <ul className="fixed-values" aria-label={t("Values changed in this scenario")}>
               {Object.entries(sentChanges).map(([name, value]) => (
                 <li key={name}>{t(LABELS[name])}: {t("{first} to {last}", { first: displayValue(name, inputs[name]), last: displayValue(name, value) })}</li>
               ))}
             </ul></>}
+            {unused && <p className="help">{t(MODEL_NOTE)}</p>}
             <p className="help">
               {t("Both estimates use the current model. This shows how it reacts to different values, not what would happen in real life.")}
-              {simulation.saved_percent != null && ` ${t("Your saved result was {saved}%. It was made before the effect of smoking was added, so it is calculated again here.", { saved: simulation.saved_percent })}`}
-              {looksOff && ` ${t("The two percentages are rounded down; the difference uses the exact estimates.")}`}
+              {simulation.saved_percent != null && ` ${t("Your saved result was {saved}%. It was made before the effect of smoking was added, so it is calculated again here.", { saved: simulation.saved_percent.toFixed(1) })}`}
+              {simulation.saved_percent == null && ` ${t("Shown to one decimal place, rounded down. Your result page shows {percent}%.", { percent: simulation.original.risk_percent })}`}
             </p>
           </div>
 

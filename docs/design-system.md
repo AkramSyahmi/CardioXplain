@@ -157,7 +157,8 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - The slider glides when a value is typed or reset. While it is dragged the handle follows the pointer exactly, and it settles on its step when let go.
 - Numbers count for 0.2s. The form holds the real value from the start, so a number in between is never sent.
 - The page never works out a risk itself. The gauge moves between two scores the API returned.
-- The large difference is the API's `change_percent_points`, never the two rounded percentages subtracted. It counts on the same `gauge-sweep` as the gauge, so both arrive together.
+- Both gauges use `places={1}` and the API's `shown_percent`. The large difference is the API's `change_percent_points`, which is the difference of those two shown numbers.
+- `.sim-steps`: three short steps as plain text above the form, with small blue numbers. No card. It counts on the same `gauge-sweep` as the gauge, so both arrive together.
 - The what-if category shows only when its number is almost there. With reduced motion everything is shown at once and the page jumps to the result.
 - Phones keep the plain number boxes.
 

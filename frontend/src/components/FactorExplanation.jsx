@@ -17,6 +17,13 @@ export function mainFactors(shap) {
   return { up: biggest("up"), down: biggest("down") };
 }
 
+/** Measurements that belong together but push this estimate in opposite directions, which looks odd without a word about it. */
+function opposites(shap) {
+  const of = (name) => shap.find((item) => item.feature === name);
+  return [["weight", "bmi"], ["ap_hi", "ap_lo"]].map((pair) => pair.map(of))
+    .filter(([a, b]) => a && b && [effectTone(a.shap), effectTone(b.shap)].sort().join() === "down,up");
+}
+
 /** Table of every factor's SHAP contribution. */
 function ShapTable({ shap, estimated }) {
   return (
@@ -80,9 +87,9 @@ export default function FactorExplanation({ shap, riskScore, riskPercent, estima
   return (
     <>
       <div className="main-factors">
-        <Side tone="up" title={t("Raise the estimate most")} none={t("No factor raises this estimate by 0.1 points or more.")}
+        <Side tone="up" title={simulated ? t("Factors that raised the simulated estimate") : t("Factors that raised your estimate")} none={t("No factor raises this estimate by 0.1 points or more.")}
           items={up} scale={scale} estimated={estimated} />
-        <Side tone="down" title={t("Lower the estimate most")} none={t("No factor lowers this estimate by 0.1 points or more.")}
+        <Side tone="down" title={simulated ? t("Factors that lowered the simulated estimate") : t("Factors that lowered your estimate")} none={t("No factor lowers this estimate by 0.1 points or more.")}
           items={down} scale={scale} estimated={estimated} />
       </div>
       <p className="main-note">
@@ -97,10 +104,15 @@ export default function FactorExplanation({ shap, riskScore, riskPercent, estima
       )}
       <details className="explore-ai">
         <summary>
-          <span><b>{t("Explore detailed AI explanation")}</b><small>{t("SHAP chart with all {n} factors, the starting point and the exact numbers", { n: shap.length })}</small></span>
+          <span><b>{t("Explore the detailed AI explanation")}</b><small>{t("SHAP chart with all {n} factors, the starting point and the exact numbers", { n: shap.length })}</small></span>
           <Icon name="right" size={22} />
         </summary>
         <ShapLedger shap={shap} riskScore={riskScore} riskPercent={riskPercent} estimated={estimated} simulated={simulated} />
+        {opposites(shap).map(([a, b]) => (
+          <p className="main-note" key={a.feature}>
+            {t("{first} and {second} push in opposite directions here. The model uses them as two separate values, so this describes only this estimate. It does not mean that either one causes or prevents heart disease.", { first: t(a.label), second: t(b.label) })}
+          </p>
+        ))}
         <details className="exact">
           <summary>{t("Show exact numbers")}</summary>
           <ShapTable shap={shap} estimated={estimated} />

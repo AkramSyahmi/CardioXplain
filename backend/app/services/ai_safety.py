@@ -123,16 +123,27 @@ _NAMES = {"ap_hi": r"blood pressure|systolic|tekanan darah|sistolik", "ap_lo": r
           "cholesterol": r"cholesterol|kolesterol", "gluc": r"glucose|glukosa"}
 
 
-def is_grounded(text, categories, percents, points, estimated=()):
+_LOWER = re.compile(r"\b(?:lower\w*|decreas\w*|f[ae]ll\w*|drop\w*|reduc\w*|turun|menurun\w*|berkurang\w*|(?:lebih|kurang)\s+rendah)\b", _I)
+_HIGHER = re.compile(r"\b(?:higher|increas\w*|rises?|rose|raised?|naik|menaik\w*|meningkat\w*|lebih\s+tinggi)\b", _I)
+
+
+def wrong_direction(text, points):
+    """Does the sentence with the difference say "higher" when the estimate went down, or the other way round?"""
+    right, wrong = (_LOWER, _HIGHER) if points < 0 else (_HIGHER, _LOWER)
+    sentences = (_before(text, m.start(), _SENTENCE_END) + _rest_of_sentence(text, m.end()) for m in _POINTS.finditer(text))
+    return bool(points) and any(wrong.search(sentence) and not right.search(sentence) for sentence in sentences)
+
+
+def is_grounded(text, categories, percents, points, estimated=(), exact=False):
     """Do the category, the percentages and the points in an explanation match the model's own?
 
-    Whole numbers may be rounded either way. Also: an assumed value that is named must be called assumed somewhere.
+    Whole numbers may be rounded either way, unless exact: then the numbers must be the shown ones. Also: an assumed value that is named must be called assumed somewhere.
     """
     def number(m):
         return float(m.group(1).replace(",", "."))
-    if any(all(abs(number(m) - p) >= 1 for p in percents) for m in _PERCENT.finditer(text)):
+    if any(all(abs(number(m) - p) >= (0.05 if exact else 1) for p in percents) for m in _PERCENT.finditer(text)):
         return False
-    if any(all(abs(number(m) - p) > 0.51 for p in points) for m in _POINTS.finditer(text)):
+    if any(all(abs(number(m) - p) > (0.05 if exact else 0.51) for p in points) for m in _POINTS.finditer(text)):
         return False
     allowed = {category.lower() for category in categories}
     for m in _LEVEL_CLAIM.finditer(text):

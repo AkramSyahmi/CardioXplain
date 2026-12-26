@@ -25,9 +25,9 @@ test("result view shows score, factors and narrative", async () => {
   expect(screen.getByText(RESULT.narrative.text)).toBeInTheDocument();
   expect(screen.getByText(RESULT.disclaimer)).toBeInTheDocument();
   expect(screen.getByText(/present now, not a forecast/)).toBeInTheDocument();
-  expect(within(screen.getByRole("list", { name: "Raise the estimate most" })).getAllByRole("listitem")[0]).toHaveTextContent("Systolic blood pressure140 mmHg+15.2 pts");
-  expect(screen.getByRole("list", { name: "Lower the estimate most" })).toHaveTextContent("Physical activityYes−3.1 pts");
-  expect(screen.getByText("Explore detailed AI explanation").closest("details")).not.toHaveAttribute("open");
+  expect(within(screen.getByRole("list", { name: "Factors that raised your estimate" })).getAllByRole("listitem")[0]).toHaveTextContent("Systolic blood pressure140 mmHg+15.2 pts");
+  expect(screen.getByRole("list", { name: "Factors that lowered your estimate" })).toHaveTextContent("Physical activityYes−3.1 pts");
+  expect(screen.getByText("Explore the detailed AI explanation").closest("details")).not.toHaveAttribute("open");
   expect(screen.queryByText(/Less reliable at your age/)).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Open What-If Simulator" })).toHaveAttribute("href", "/simulator");
 });
@@ -101,7 +101,7 @@ test("desktop: the score comes first, then its meaning, the numbers, the chart a
   renderApp("/result/7");
   await screen.findByRole("img", { name: /^Risk gauge: 41 percent/ });
   const names = within(screen.getByRole("main")).getAllByRole("region").map((part) => part.getAttribute("aria-label") ?? document.getElementById(part.getAttribute("aria-labelledby")).textContent);
-  expect(names).toEqual(["Risk score", "In plain words", "Your inputs", "What moved your risk", "Try healthier habits in the What-If Simulator", "More to explore"]);
+  expect(names).toEqual(["Risk score", "In plain words", "Your inputs", "What influenced your estimate?", "Try healthier habits in the What-If Simulator", "More to explore"]);
   expect(screen.getByText("Estimated result.")).toBeInTheDocument();
   expect(within(screen.getByRole("region", { name: "In plain words" })).getByRole("note")).toHaveTextContent("Estimated, not measured: blood pressure 120/80 mmHg.");
   expect(screen.getByText("Less reliable at your age.")).toBeInTheDocument();

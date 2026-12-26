@@ -8,8 +8,8 @@ Run again for this document on 2026-12-25, code at `170734c`:
 
 | Suite | Result | Evidence |
 |---|---|---|
-| Backend (pytest) | **431 passed, 0 failed** (97 s) | `backend/tests/results.txt` |
-| Frontend (Vitest) | **227 passed, 0 failed**, 25 files | `npm test` |
+| Backend (pytest) | **447 passed, 0 failed** (99 s) | `backend/tests/results.txt` |
+| Frontend (Vitest) | **230 passed, 0 failed**, 25 files | `npm test` |
 | Production build | Works, 582 KB of JavaScript (179 KB compressed) | `npm run build` |
 | Lint | No errors, some warnings about live reload | `npm run lint` |
 | npm audit | 0 known vulnerabilities | `npm audit` |
@@ -17,16 +17,16 @@ Run again for this document on 2026-12-25, code at `170734c`:
 | Backend test area | Tests |
 |---|---|
 | Sign-in, security, consent (`test_auth`, `test_auth_helpers`, `test_security`, `test_hardening`, `test_privacy_consent`) | 83 |
-| Prediction, unknown values, amounts, smoking, percentage (`test_predict`, `test_unknown_values`, `test_lifestyle_amounts`, `test_smoking_adjustment`, `test_risk_percent`) | 35 |
+| Prediction, unknown values, amounts, smoking, percentage (`test_predict`, `test_unknown_values`, `test_lifestyle_amounts`, `test_smoking_adjustment`, `test_risk_percent`) | 36 |
 | Services and AI safety (`test_services`, `test_ai_audit`, `test_risk_meaning`) | 147 |
-| What-If (`test_simulation`) | 20 |
+| What-If (`test_simulation`) | 35 |
 | History and language (`test_history`, `test_language`) | 24 |
 | Care Navigator (`test_navigator`) | 13 |
 | Health plan (`test_action_plan`, `test_plan_reliability`, `test_plan_safety`) | 53 |
 | Administration (`test_admin_users`, `test_admin_monitor`) | 20 |
 | Audits and performance (`test_audit`, `test_performance`, `test_review_phase5`) | 25 |
 | Online UAT server and daily AI limit (`test_uat`) | 11 |
-| **Total** | **431** |
+| **Total** | **447** |
 
 248 of 248 API checks also passed on a running server. That run was before the consent change (#109) and was not repeated. The consent change has its own 14 backend tests.
 

@@ -82,7 +82,7 @@ Credit the 3D heart on the login page as written in the README credits.
 | Table 3.18, UC-200 | 116 | Precondition: notice accepted. Give the ranges (age 18 to 100, height 120 to 250 cm). A1: the ready-made text is also used when the numbers or category in the AI text are wrong | A |
 | Table 3.19, UC-300 | 119 | When SHAP fails, the score is still shown. The page shows the main factors first, and the full chart opens on request | B |
 | Table 3.20, UC-400 E1 | 122 | A ready-made text is shown, not "currently unavailable" | A |
-| Table 3.21, UC-500 | 125 | Both estimates use the current model. Nothing is saved. The values are not used for a health plan | B |
+| Table 3.21, UC-500 | 125 | Both estimates use the current model and show one decimal. Nothing is saved. The values are not used for a health plan | B |
 | Table 3.22, UC-600 | 128 | An old explanation can be translated and is then saved | B |
 | Table 3.23, UC-700 | 130 | Add emergency and crisis answers and the blocked reply | A |
 | Table 3.24, UC-800 | 132 | The actions are now in a row menu. An administrator also cannot demote their own account | B |

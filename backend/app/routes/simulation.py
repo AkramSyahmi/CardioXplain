@@ -9,7 +9,7 @@ from app.services.llm_service import DISCLAIMER, possible_focus, simulation_narr
 from app.services.ml_service import predict_probability
 from app.services.shap_service import explain
 from app.validation import amount_record_conflict, assessment_problems, read_json, reply_language
-from ml.features import risk_category, risk_percent
+from ml.features import risk_category, risk_percent, shown_percent
 
 simulation_bp = Blueprint("simulation", __name__)
 
@@ -31,7 +31,7 @@ def focus_for(prediction, names):
 
 
 def _score(risk_score):
-    return {"risk_score": risk_score, "risk_percent": risk_percent(risk_score),
+    return {"risk_score": risk_score, "risk_percent": risk_percent(risk_score), "shown_percent": shown_percent(risk_score),
             "risk_category": risk_category(risk_score)}
 
 
@@ -78,7 +78,8 @@ def simulate():
         simulated["shap"], simulated["shap_error"] = None, SHAP_ERROR
     changed = {name: (original_inputs[name], values[name])
                for name in CHANGEABLE if values[name] != original_inputs[name]}
-    points = round((simulated_score - original_score) * 100, 1)
+    # The difference of the two shown numbers, so 95.6% and 91.9% always read as 3.7 (CHANGES.md #116).
+    points = round(simulated["shown_percent"] - original["shown_percent"], 1)
     lang = reply_language()
     narrative, source = simulation_narrative(original, simulated, changed, points, lang, prediction.estimated_fields or [])
 
@@ -93,5 +94,5 @@ def simulate():
                    # Healthier habits only, without the values: what the user may choose as a focus for a health plan.
                    plan_focus=focus_for(prediction, tried),
                    # Set when the saved score was made before the smoking change, so the page can tell the two apart.
-                   saved_percent=risk_percent(prediction.risk_score) if from_older_model(prediction) else None,
+                   saved_percent=shown_percent(prediction.risk_score) if from_older_model(prediction) else None,
                    narrative={"text": narrative, "source": source, "language": lang}, disclaimer=DISCLAIMER)

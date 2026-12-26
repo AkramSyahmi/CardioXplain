@@ -25,8 +25,8 @@ function tickColour(t) {
   return "rgb(229,72,77)";
 }
 
-/** A printed whole number that follows an element's gauge-sweep animation (0 to 1), so everything on that sweep agrees. */
-export function useMovingNumber(svg, from, percent) {
+/** A printed number that follows an element's gauge-sweep animation (0 to 1), so everything on that sweep agrees. */
+export function useMovingNumber(svg, from, percent, places = 0) {
   const [shown, setShown] = useState(from ?? percent);
   useLayoutEffect(() => {
     if (from === undefined) return undefined;
@@ -36,19 +36,20 @@ export function useMovingNumber(svg, from, percent) {
       const sweep = parseFloat(getComputedStyle(svg.current).getPropertyValue("--sweep"));
       if (Number.isNaN(sweep) || performance.now() - started > 2500) return setShown(percent);
       frame = requestAnimationFrame(step);
-      return setShown(Math.round(sweep * 100));
+      return setShown(Number((sweep * 100).toFixed(places)));
     };
     step();
     return () => cancelAnimationFrame(frame);
-  }, [svg, from, percent]);
+  }, [svg, from, percent, places]);
   return from === undefined ? percent : shown;
 }
 
 /** from: with detailed, the marker and the number start at this percent instead of 0. Both ends come from the backend.
-    detailed: the desktop result page. Marks where Moderate and High start and shows the score as a white bar on the arc. */
-export default function RiskGauge({ percent, category, size = "large", detailed = false, from }) {
+    detailed: the desktop result page. Marks where Moderate and High start and shows the score as a white bar on the arc.
+    places: decimals to print. The simulator uses 1, so its two scores and their difference add up. */
+export default function RiskGauge({ percent, category, size = "large", detailed = false, from, places = 0 }) {
   const svg = useRef(null);
-  const shown = useMovingNumber(svg, from, percent);
+  const shown = useMovingNumber(svg, from, percent, places);
   const value = percent / 100;
   const cx = 200, cy = detailed ? 226 : 210, inner = 150, outer = 190;
   const at = (radius, t) => [cx + radius * Math.cos(Math.PI * (1 - t)), cy - radius * Math.sin(Math.PI * (1 - t))];
@@ -82,7 +83,7 @@ export default function RiskGauge({ percent, category, size = "large", detailed 
   return (
     <figure className={`gauge gauge-${size}${detailed ? " gauge-detailed" : ""}`}>
       <div className="gauge-dial">
-        <svg ref={svg} style={detailed ? { "--score": place, "--from": (from ?? 0) / 100 } : undefined} viewBox={detailed ? "0 0 400 260" : "0 0 400 230"} role="img" aria-label={t("Risk gauge: {percent} percent, {category} risk", { percent, category: t(category) })}>
+        <svg ref={svg} style={detailed ? { "--score": place, "--from": (from ?? 0) / 100 } : undefined} viewBox={detailed ? "0 0 400 260" : "0 0 400 230"} role="img" aria-label={t("Risk gauge: {percent} percent, {category} risk", { percent: percent.toFixed(places), category: t(category) })}>
           {ticks}
           {detailed && [0, 40, 70, 100].map((mark) => {
             const [x, y] = mark % 100 ? at(outer + 23, mark / 100) : [at((inner + outer) / 2, mark / 100)[0], cy + 26];
@@ -96,11 +97,11 @@ export default function RiskGauge({ percent, category, size = "large", detailed 
           ) : <circle cx={cx + (inner - 26) * Math.cos(needle)} cy={cy - (inner - 26) * Math.sin(needle)} r="7"
             fill="currentColor" />}
         </svg>
-        <p className="gauge-read" aria-hidden="true">{shown}<span className="unit">%</span></p>
+        <p className="gauge-read" aria-hidden="true">{shown.toFixed(places)}<span className="unit">%</span></p>
       </div>
       <figcaption>
         <span className={`chip ${categoryClass(category)}`}>{t("{category} risk", { category: t(category) })}</span>
-        <span className="gauge-scale" aria-hidden="true">{t("Low 0–39% · Moderate 40–69% · High 70%+")}</span>
+        <span className="gauge-scale" aria-hidden="true">{places ? t("Low under 40% · Moderate from 40% · High from 70%") : t("Low 0–39% · Moderate 40–69% · High 70%+")}</span>
       </figcaption>
     </figure>
   );

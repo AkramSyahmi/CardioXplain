@@ -242,10 +242,11 @@ The estimate means "cardiovascular disease is present now, according to the mode
 
 1. The user can change only cigarettes, drinks, exercise and weight. Age, height, blood pressure, cholesterol and glucose stay fixed.
 2. The original and the changed values are both calculated with the current model. An older saved score is shown separately when it is different.
-3. The page shows both estimates, the exact difference, SHAP for the changed values and an AI explanation.
+3. The page shows both estimates, their difference, SHAP for the changed values and an AI explanation.
 4. The explanation says which changes the model cannot see, for example from 10 to 5 drinks, because both are "Yes".
 5. The simulation is not saved. Only the event is logged.
-6. A health plan never uses the values that were tried. The reply lists the healthier habits among them that fit the assessment (`plan_focus`), and the user may tick them on the plan page.
+6. Both scores are shown with one decimal, rounded down (`shown_percent`). The difference is taken from those two shown numbers, and the AI text must match them. The full scores are also in the answer (`risk_score`).
+7. A health plan never uses the values that were tried. The reply lists the healthier habits among them that fit the assessment (`plan_focus`), and the user may tick them on the plan page.
 
 It shows how the model reacts, not what would happen in real life.
 
