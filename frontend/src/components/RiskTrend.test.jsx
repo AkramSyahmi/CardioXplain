@@ -26,6 +26,22 @@ test("the latest result is compared with the first one, and 'below highest' is n
   expect(screen.getByRole("status")).not.toHaveClass("trend-down");
 });
 
+test("one plain sentence says how the latest result compares with the first", () => {
+  const show = (...percents) => render(<RiskTrend predictions={percents.map((risk_percent, i) => (
+    { prediction_id: 9 - i, prediction_date: `2026-06-0${9 - i}T08:00:00`, risk_percent, risk_category: "Moderate" }))} />);
+  const lower = show(50, 80, 60);
+  expect(screen.getByText("Your latest estimate is 50%. That is 10 percentage points lower than your first.")).toBeInTheDocument();
+  lower.unmount();
+  const higher = show(61, 60);
+  expect(screen.getByText("Your latest estimate is 61%. That is 1 percentage point higher than your first.")).toBeInTheDocument();
+  higher.unmount();
+  const same = show(60, 60);
+  expect(screen.getByText("Your latest estimate is 60%, the same as your first.")).toBeInTheDocument();
+  same.unmount();
+  show(60);
+  expect(screen.queryByText(/Your latest estimate/)).not.toBeInTheDocument();
+});
+
 test("pointing at the chart shows that assessment's result and time", () => {
   render(<RiskTrend predictions={[
     { prediction_id: 2, prediction_date: "2026-06-12T08:48:00", risk_percent: 66, risk_category: "Moderate" },

@@ -107,7 +107,7 @@
   main:has(.dash) :is(.edu-note, .recent-summary, .today-empty p) { font-weight: 500; }
 
   .dash { isolation: isolate; gap: 0; }
-  .dash:not(:has(.stat-main)) { margin-top: 28px; } /* loading or error: only the quick actions show */
+  .dash:not(:has(.stat-main)) { margin-top: 28px; } /* loading, error or a new user */
   .dash:has(.stat-main) {
     grid-template-columns: repeat(2, calc((100% - var(--card-gap)) * 7 / 24)) minmax(0, 1fr);
     grid-template-rows: auto var(--card-gap) auto auto 1fr; /* the last one is empty: it takes the extra height of a long plan, so the trend card keeps its size */
@@ -124,7 +124,6 @@
   .dash:not(:has(.drivers)) .stat-main { grid-column-end: -1; }
   .stat-main .stat-label { font-size: 1.2rem; letter-spacing: -0.02em; }
   .stat-main .stat-value { font-size: clamp(8rem, 10vw, 10rem); letter-spacing: -0.06em; line-height: 0.9; gap: 12px 24px; }
-  .stat-main:not(:has(.risk-scale)) .stat-value { font-size: 4rem; } /* no result yet: only a dash */
   .stat-main .stat-value .unit { font-size: 0.4em; }
   .stat-main .stat-value .chip { font-size: 1.15rem; line-height: 1.4; }
   .stat-main .compare-pill { padding: 0; border: 0; line-height: 1.4; }
@@ -155,11 +154,6 @@
   .stat-main ~ .stat:last-child { grid-column: 2; margin: 0 var(--card-pad) 0 0; }
   .stat-main ~ .stat .stat-label { color: var(--ink-2); font-weight: 500; }
   .stat-main ~ .stat :is(.stat-value, .stat-text) { font-size: 1.75rem; letter-spacing: -0.03em; line-height: 1.2; }
-
-  /* No assessment yet: the two facts have the whole row. */
-  .dash:not(:has(.trend))::before { grid-column-end: -1; }
-  .dash:not(:has(.trend)) .stat-main ~ .stat { border-top: 0; padding-top: var(--card-pad); }
-  .dash:not(:has(.trend)) .stat-main ~ .stat:last-child { grid-column-end: -1; }
 
   /* Row 2, right: today's plan, at least as tall as the trend card, taller when its tasks need it. */
   .dash > .today { grid-area: 3 / 3 / 6 / 4; margin-left: var(--card-gap); }

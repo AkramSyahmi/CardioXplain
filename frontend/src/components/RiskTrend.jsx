@@ -58,6 +58,17 @@ function Compare({ percents }) {
   );
 }
 
+/** The chart in one sentence, for people who do not read charts. */
+function trendSentence(percents) {
+  const [first, latest] = [percents[0], percents.at(-1)];
+  const values = { latest, n: Math.abs(latest - first) };
+  if (latest === first) return t("Your latest estimate is {latest}%, the same as your first.", values);
+  if (values.n === 1) return latest < first ? t("Your latest estimate is {latest}%. That is {n} percentage point lower than your first.", values)
+    : t("Your latest estimate is {latest}%. That is {n} percentage point higher than your first.", values);
+  return latest < first ? t("Your latest estimate is {latest}%. That is {n} percentage points lower than your first.", values)
+    : t("Your latest estimate is {latest}%. That is {n} percentage points higher than your first.", values);
+}
+
 /** note: one more line under a chart with two or more results.
     tall: more height, for a chart as wide as the page (My History).
     Desktop draws a smooth line, threshold lines and a legend, and the whole history always fits its card.
@@ -139,6 +150,7 @@ export default function RiskTrend({ predictions, note, tall = false }) {
         <h2 id="trend-heading">{t("Your risk over time")}</h2>
         {points.length > 1 && <Compare percents={percents} />}
       </div>
+      {points.length > 1 && <p className="trend-sentence">{trendSentence(percents)}</p>}
       {desktop && (
         <ul className="trend-legend" aria-label={t("Risk categories")}>
           {LEGEND.map(([key, name, range]) => <li key={key}><i className={`legend-${key}`} />{t(name)} <span>{range}</span></li>)}

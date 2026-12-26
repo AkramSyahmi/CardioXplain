@@ -70,7 +70,7 @@
 /* Desktop. Everything is under .result-wide, so phones keep their look. The simulator (.sim-wide) shares the chart. */
 @media (min-width: 1101px) {
   .result-wide { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr); gap: var(--card-gap); }
-  .result-wide > :is(.result-inputs, .factors, .dash-actions) { grid-column: 1 / -1; }
+  .result-wide > :is(.result-inputs, .factors, .next-step, .dash-actions) { grid-column: 1 / -1; }
   .result-wide .title-icon { display: none; } /* card titles have no icon, as on the dashboard */
 
   /* Score */
@@ -118,7 +118,8 @@
   /* Chart: hairline tracks, one solid colour each way, faint lines at the axis numbers, one dashed baseline */
   .result-wide .main-pushes { grid-template-columns: auto auto 1fr; gap: 4px 40px; margin-bottom: 20px; padding: 0; background: none; font-size: 1.05rem; }
   :is(.result-wide, .sim-wide) .ledger { --cols: 28px minmax(200px, 260px) minmax(0, 1fr) 92px; }
-  :is(.result-wide, .sim-wide) .ledger-intro { max-width: 90ch; margin-bottom: 24px; font-weight: 500; }
+  :is(.result-wide, .sim-wide) .ledger-guide { font-weight: 500; }
+  :is(.result-wide, .sim-wide) .ledger-guide ul { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px 32px; }
   :is(.result-wide, .sim-wide) .ledger-row { column-gap: 16px; }
   :is(.result-wide, .sim-wide) .ledger-icon { --round: 28px; background: none; color: var(--ink-2); }
   :is(.result-wide, .sim-wide) .ledger-name small { margin-top: 2px; font-size: var(--text-sm); color: var(--ink-2); }
@@ -143,6 +144,10 @@
   :is(.result-wide, .sim-wide) .ledger-axis { column-gap: 16px; }
   :is(.result-wide, .sim-wide) .ledger-note { max-width: 90ch; }
   .result-wide .dash-actions { margin-top: 28px; }
+  .result-wide .dash-actions h2 { font-size: var(--h2); } /* quieter than the next step above it */
+  .result-wide .dash-actions .actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .result-wide .dash-actions .action { min-height: 0; flex-direction: row; align-items: center; gap: 16px; }
+  .result-wide .dash-actions .action small { margin-top: 2px; }
 }
 @media (min-width: 1101px) and (max-width: 1439px) {
   .result-wide :is(.story, .story h3) { font-size: 1rem; }

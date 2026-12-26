@@ -1,5 +1,6 @@
 // SHAP waterfall (UC-300): it starts at the model's baseline, each factor pushes up or down, and the pushes
 // add up to the user's estimate. SHAP values are in probability terms, so they sum exactly (in percentage points).
+import { useId, useState } from "react";
 import { effectText, effectTone, effectWord, valueWithUnit } from "../format.js";
 import { t } from "../i18n.jsx";
 import Icon from "./Icon.jsx";
@@ -9,6 +10,8 @@ const ICONS = {
   ap_hi: "pulse", ap_lo: "pulse", cholesterol: "drop", age: "clock", active: "run", bmi: "body",
   weight: "weight", height: "ruler", gluc: "tube", smoke: "smoke", alco: "wine", gender: "user",
 };
+
+const SHOWN = 5; // the biggest factors; the others share one row until "Show All"
 
 const round2 = (x) => Math.round(x * 100) / 100;
 const percent = (x) => Math.round(x * 100);
@@ -28,6 +31,14 @@ export function ledgerRows(shap, riskScore) {
   return { baseline, rows, scale: { lo, hi } };
 }
 
+/** The biggest factors first, then one row for the others. Its push is their sum, so the chart still adds up. */
+function joinSmall(shap, estimated) {
+  const sorted = [...shap].sort((a, b) => Math.abs(b.shap) - Math.abs(a.shap));
+  const rest = sorted.slice(SHOWN);
+  return [...sorted.slice(0, SHOWN), { feature: "rest", rest, shap: rest.reduce((sum, item) => sum + item.shap, 0),
+    estimated: rest.some((item) => estimated.includes(item.feature)) }];
+}
+
 /** Axis labels on round numbers: every 5, 10 or 20 points, so they never touch on a wide scale. */
 function axisTicks({ lo, hi }) {
   const step = hi - lo > 0.45 ? 0.2 : hi - lo > 0.25 ? 0.1 : 0.05;
@@ -39,31 +50,41 @@ function axisTicks({ lo, hi }) {
 // simulated: the values are a What-If scenario, not the user's own result.
 // riskPercent: the backend's whole percent (rounded down), so the total always matches the gauge.
 export default function ShapLedger({ shap, riskScore, riskPercent = percent(riskScore), estimated = [], simulated = false }) {
-  const { baseline, rows, scale } = ledgerRows(shap, riskScore);
+  const [all, setAll] = useState(false);
+  const long = shap.length > SHOWN + 1; // one factor is never hidden behind a row of its own
+  const { baseline, scale } = ledgerRows(shap, riskScore); // from every factor, so the scale stays put when the list opens
+  const { rows } = ledgerRows(long && !all ? joinSmall(shap, estimated) : shap, riskScore);
   const pos = (x) => ((x - scale.lo) / (scale.hi - scale.lo)) * 100;
   const axis = axisTicks(scale);
   const grid = { "--grid-from": `${pos(axis[0])}%`, "--grid-step": `${pos(axis[1]) - pos(axis[0])}%` };
   const start = <span className="ledger-avg" style={{ left: `${pos(baseline)}%` }} />;
+  const guide = useId();
   const smokingAdjusted = shap.some((item) => item.adjusted);
 
   return (
     <div className="ledger" style={grid}>
-      <p className="ledger-intro">
-        {t("The chart starts at the model baseline ({base}%), the average estimate for a sample of its training data, not the public. Each factor then moves it up or down in percentage points (pts), to {end}.", {
-          base: percent(baseline), end: simulated ? t("the simulated {percent}%", { percent: riskPercent }) : t("your {percent}%", { percent: riskPercent }) })}
-      </p>
+      <div className="ledger-guide">
+        <p id={guide}>{t("How to read this chart")}</p>
+        <ul aria-labelledby={guide}>
+          <li><i className="avg" /><span>{t("Start at the dashed line ({base}%). It is the model's average for a sample of its training data, not the public.", { base: percent(baseline) })}</span></li>
+          <li><i className="up" /><span>{t("Orange raises the estimate.")}</span></li>
+          <li><i className="down" /><span>{t("Green lowers the estimate.")}</span></li>
+        </ul>
+        <p>{t("A longer bar has a bigger effect, in percentage points (pts). The last row is the final estimate.")}</p>
+      </div>
       <ol className="ledger-rows">
         {rows.map((row) => {
           const word = effectWord(row.shap);
           const tone = effectTone(row.shap);
           return (
-            <li key={row.feature} className={estimated.includes(row.feature) ? "ledger-row ledger-estimated" : "ledger-row"}>
+            <li key={row.feature} className={row.estimated || estimated.includes(row.feature) ? "ledger-row ledger-estimated" : "ledger-row"}>
               <span className="ledger-icon"><Icon name={ICONS[row.feature] ?? "dots"} /></span>
               <span className="ledger-name">
-                {t(row.label)}
+                {row.rest ? t("{n} smaller factors", { n: row.rest.length }) : t(row.label)}
                 <small>
-                  {valueWithUnit(row.feature, row.value)}
+                  {row.rest ? t("Added together") : valueWithUnit(row.feature, row.value)}
                   {estimated.includes(row.feature) && <span className="est"> ({t("estimated")})</span>}
+                  {row.estimated && <span className="est"> ({t("includes estimated values")})</span>}
                 </small>
               </span>
               <span className="ledger-bar" aria-hidden="true">
@@ -96,11 +117,11 @@ export default function ShapLedger({ shap, riskScore, riskPercent = percent(risk
           {axis.map((x) => <span key={x} style={{ left: `${pos(x)}%` }}>{percent(x)}%</span>)}
         </span>
       </div>
-      <p className="ledger-legend" aria-hidden="true">
-        <span><i className="up" />{t("Raises the estimate")}</span>
-        <span><i className="down" />{t("Lowers the estimate")}</span>
-        <span><i className="avg" />{t("Model baseline")} ({percent(baseline)}%)</span>
-      </p>
+      {long && (
+        <button type="button" className="btn-light ledger-more" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? t("Show Fewer Factors") : t("Show All {n} Factors", { n: shap.length })}
+        </button>
+      )}
       {smokingAdjusted && (
         <p className="ledger-note">
           {t("Smoking includes an extra effect measured in the Framingham Heart Study, because the main training data could not measure smoking well. Research shows smoking raises heart disease risk, more with each cigarette.")}

@@ -142,7 +142,7 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 
 ### Assessment Result
 
-- Desktop order: score beside "In plain words", four number tiles, SHAP chart, action cards. `ResultView` builds the page in that order, so the Tab key follows the screen. Phones keep their own order.
+- Desktop order: score beside "In plain words", four number tiles, SHAP chart, next step, three smaller action cards. `ResultView` builds the page in that order, so the Tab key follows the screen. Phones keep their own order.
 - Desktop styles are under `.result-wide` in `ResultView.css`. The simulator's chart and gauges do not use them.
 - `<RiskGauge detailed>` marks 40 and 70 outside the arc and shows the score as a white bar. One CSS number, `--sweep`, moves the bar and lights the segments together.
 - `groupNarrative` in `format.js` groups the saved explanation by sentence and keeps every word. A short text, or one with its own headings or lists, is shown as it is.
@@ -217,6 +217,7 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 
 ## Messages and empty pages
 
+- After a result, a simulation and a finished plan, `NextStep` gives one thing to do, with the only blue button in that area. A new user gets `FirstSteps` on the dashboard instead of empty cards.
 - Something failed: `<p role="alert" className="form-error">` with the `alert` icon. Never offer New Assessment for a server error; only a 404 means there is no assessment.
 - Nothing to show yet: `<div className="empty">` with one sentence and one button. On desktop it is a white card.
 - `PageHeader` also sets the browser tab title.

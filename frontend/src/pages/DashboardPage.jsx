@@ -24,6 +24,27 @@ const QUICK_ACTIONS = [
   ["/navigator", "Care Navigator", "chat", "lavender", "Ask about your heart health"],
 ];
 
+const FIRST_STEPS = [
+  ["Assess", "Answer a few questions about your health and habits."],
+  ["Understand", "See your estimate and what raises or lowers it."],
+  ["Explore", "Try healthier habits and make a daily plan."],
+];
+
+/** For a new user, in place of the empty cards. It is gone after the first result. */
+function FirstSteps() {
+  return (
+    <section className="card first-steps" aria-labelledby="first-heading">
+      <h2 id="first-heading">{t("Three steps to understand your heart risk")}</h2>
+      <ol>
+        {FIRST_STEPS.map(([name, about], i) => (
+          <li key={name}><span className="step-num" aria-hidden="true">{i + 1}</span><h3>{t(name)}</h3><p>{t(about)}</p></li>
+        ))}
+      </ol>
+      <Link className="btn btn-primary" to="/assessment">{t("Start My First Assessment")}</Link>
+    </section>
+  );
+}
+
 /** Line under the recent table. */
 function RecentSummary({ percents }) {
   if (percents.length === 1) return <p className="recent-summary">{t("1 assessment so far")}</p>;
@@ -40,28 +61,23 @@ function RecentSummary({ percents }) {
 function LatestRisk({ latest, previous, estimated }) {
   return (
     <li className="stat stat-main">
-      <span className="visually-hidden">{t("Latest risk score")}: {latest ? `${latest.risk_percent}%` : "-"}</span>
-      <span className="visually-hidden">{t("Risk category")}: {latest ? t(latest.risk_category) : "-"}</span>
+      <span className="visually-hidden">{t("Latest risk score")}: {latest.risk_percent}%</span>
+      <span className="visually-hidden">{t("Risk category")}: {t(latest.risk_category)}</span>
       <span className="stat-label" aria-hidden="true">{t("Latest risk score")}</span>
       <span className="stat-value" aria-hidden="true">
-        <span>{latest ? <>{latest.risk_percent}<span className="unit">%</span></> : "-"}</span>
-        {latest && <span className={`chip ${categoryClass(latest.risk_category)}`}>{t("{category} risk", { category: t(latest.risk_category) })}</span>}
+        <span>{latest.risk_percent}<span className="unit">%</span></span>
+        <span className={`chip ${categoryClass(latest.risk_category)}`}>{t("{category} risk", { category: t(latest.risk_category) })}</span>
         {previous && (
           <span className="compare-pill">{pointsVersus(latest.risk_percent - previous.risk_percent, "previous")}</span>
         )}
       </span>
-      {!latest && <span className="stat-note">{t("No result yet. Do an assessment to see your risk score.")}</span>}
-      {latest && (
-        <span className="risk-scale" aria-hidden="true">
-          <i className="scale-low" /><i className="scale-mod" /><i className="scale-high" />
-          <b style={{ left: `${latest.risk_percent}%` }} />
-        </span>
-      )}
-      {latest && (
-        <span className="stat-note scale-labels">
-          <span><b>{t("Low")}</b> <i>0–39%</i></span> <span><b>{t("Moderate")}</b> <i>40–69%</i></span> <span><b>{t("High")}</b> <i>70%+</i></span>
-        </span>
-      )}
+      <span className="risk-scale" aria-hidden="true">
+        <i className="scale-low" /><i className="scale-mod" /><i className="scale-high" />
+        <b style={{ left: `${latest.risk_percent}%` }} />
+      </span>
+      <span className="stat-note scale-labels">
+        <span><b>{t("Low")}</b> <i>0–39%</i></span> <span><b>{t("Moderate")}</b> <i>40–69%</i></span> <span><b>{t("High")}</b> <i>70%+</i></span>
+      </span>
       {estimated.length > 0 && (
         <span className="stat-note stat-estimated">
           <Icon name="alert" size={18} />
@@ -86,6 +102,7 @@ export default function DashboardPage() {
   const [latest, previous] = predictions; // newest first
   const oldest = predictions.at(-1);
   const latestId = latest?.prediction_id;
+  const isNew = history && !latest;
 
   useEffect(() => {
     if (!latestId) return;
@@ -95,10 +112,13 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader icon="home" title={t("Dashboard")}
-        lead={t("Welcome back, {name}! Here's your heart health at a glance.", { name: user.full_name.split(" ")[0] })}>
-        <Link className="btn btn-primary" to="/assessment">
-          <span className="go go-light"><Icon name="plus" /></span>{t("New Assessment")}
-        </Link>
+        lead={isNew ? t("Welcome, {name}! Start here.", { name: user.full_name.split(" ")[0] })
+          : t("Welcome back, {name}! Here's your heart health at a glance.", { name: user.full_name.split(" ")[0] })}>
+        {!isNew && (
+          <Link className="btn btn-primary" to="/assessment">
+            <span className="go go-light"><Icon name="plus" /></span>{t("New Assessment")}
+          </Link>
+        )}
       </PageHeader>
 
       <p className="edu-note" role="note">
@@ -112,38 +132,39 @@ export default function DashboardPage() {
       {/* Desktop reads top to bottom: the score and why, the trend beside today's plan, recent results, then what to do next.
           Phones show the same parts one under another (DashboardPage.css). */}
       <div className="dash">
-        {history && (
+        {isNew && <FirstSteps />}
+        {latest && (
           <ul className="stats" aria-label={t("Summary")}>
             <LatestRisk latest={latest} previous={previous} estimated={detail.result?.estimated_fields ?? []} />
             <StatTile label={t("Total assessments")} value={predictions.length}
               note={previous ? t("{first} to {last}", { first: formatDate(oldest.prediction_date), last: formatDate(latest.prediction_date) })
-                : latest ? t("Do another later to see your trend") : t("None yet")} />
-            <StatTile label={t("Last assessment")} value={latest ? formatDate(latest.prediction_date) : "-"}
+                : t("Do another later to see your trend")} />
+            <StatTile label={t("Last assessment")} value={formatDate(latest.prediction_date)}
               note={previous ? t("{time} after previous", { time: timeBetween(previous.prediction_date, latest.prediction_date) })
-                : latest ? t("Your first assessment") : t("None yet")}>
-              <span className="stat-text">{latest ? formatDate(latest.prediction_date) : "-"}</span>
+                : t("Your first assessment")}>
+              <span className="stat-text">{formatDate(latest.prediction_date)}</span>
             </StatTile>
           </ul>
         )}
         {latest && <RiskDrivers predictionId={latestId} result={detail.result} failed={detail.failed} />}
         {latest && <RiskTrend predictions={predictions} />}
         {latest && <TodayPlan />}
-        {history && (
+        {latest && (
           <section className="card recent" aria-labelledby="recent-heading">
             <div className="card-head">
               <h2 id="recent-heading">{t("Recent assessments")}</h2>
-              {latest && <Link to="/history">{t("View All")}</Link>}
+              <Link to="/history">{t("View All")}</Link>
             </div>
-            {!latest && <p>{t(history.message)}</p>}
-            {!latest && <Link className="btn btn-primary" to="/assessment">{t("New Assessment")}</Link>}
-            {latest && <HistoryTable predictions={predictions.slice(0, 5)} />}
-            {latest && <RecentSummary percents={predictions.map((p) => p.risk_percent)} />}
+            <HistoryTable predictions={predictions.slice(0, 5)} />
+            <RecentSummary percents={predictions.map((p) => p.risk_percent)} />
           </section>
         )}
-        <section className="dash-actions" aria-labelledby="actions-heading">
-          <h2 id="actions-heading">{t("Quick actions")}<span className="dash-tagline"><b>.</b> {t("Choose what to do next.")}</span></h2>
-          <ActionCards items={QUICK_ACTIONS} />
-        </section>
+        {!isNew && (
+          <section className="dash-actions" aria-labelledby="actions-heading">
+            <h2 id="actions-heading">{t("Quick actions")}<span className="dash-tagline"><b>.</b> {t("Choose what to do next.")}</span></h2>
+            <ActionCards items={QUICK_ACTIONS} />
+          </section>
+        )}
       </div>
     </>
   );

@@ -15,6 +15,7 @@ test("shows stats from history", async () => {
   mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, HISTORY] });
   renderApp("/dashboard");
   expect(await screen.findByText(/Welcome back, Ali!/)).toBeInTheDocument();
+  expect(screen.queryByText("Start My First Assessment")).not.toBeInTheDocument();
   const stats = await screen.findByRole("list", { name: "Summary" });
   expect(within(stats).getByText(/Total assessments: 2/)).toBeInTheDocument();
   expect(within(stats).getByText(/Latest risk score: 66%/)).toBeInTheDocument();
@@ -43,15 +44,20 @@ test("shows only the latest 5 assessments", async () => {
   expect(screen.getByText(/Total assessments: 7/)).toBeInTheDocument();
 });
 
-test("shows empty history message", async () => {
+test("a new user sees three steps and one button instead of empty cards", async () => {
   mockApi({
     "GET /auth/me": [200, { user: USER }],
     "GET /history": [200, { predictions: [], message: "No prediction history found. Please complete a Risk Assessment." }],
   });
   renderApp("/dashboard");
-  expect(await screen.findByText("No prediction history found. Please complete a Risk Assessment.")).toBeInTheDocument();
+  const start = await screen.findByRole("region", { name: "Three steps to understand your heart risk" });
+  expect(within(start).getAllByRole("listitem").map((step) => step.querySelector("h3").textContent)).toEqual(["Assess", "Understand", "Explore"]);
+  expect(within(screen.getByRole("main")).getAllByRole("link", { name: /Assessment/ })).toHaveLength(1);
+  expect(within(start).getByRole("link", { name: "Start My First Assessment" })).toHaveAttribute("href", "/assessment");
+  expect(screen.getByText(/^Welcome, Ali!/)).toBeInTheDocument();
   expect(screen.queryByRole("table")).not.toBeInTheDocument();
-  expect(screen.getByText(/^No result yet/)).toBeInTheDocument();
+  expect(screen.queryByRole("list", { name: "Summary" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: /^Quick actions/ })).not.toBeInTheDocument();
   expect(screen.queryByText(/risk$/, { selector: ".chip" })).not.toBeInTheDocument(); // no made-up category
 });
 

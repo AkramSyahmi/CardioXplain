@@ -6,6 +6,7 @@ import { Link, useLocation } from "react-router";
 import { apiRequest } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
+import NextStep from "../components/NextStep.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import PlanCalendar, { NextWeek } from "../components/PlanCalendar.jsx";
 import { formatDateTime } from "../format.js";
@@ -262,6 +263,12 @@ export default function PlanPage() {
           ) : (
             // Older plans were saved as text; show them as Markdown (raw HTML is not rendered).
             <div className="card"><Markdown disallowedElements={["img", "a"]} unwrapDisallowed>{plan.plan_text}</Markdown></div>
+          )}
+          {calendar && !nextWeek && (
+            <NextStep title={t("Check again when you finish your plan")}
+              about={t("Tick your tasks each day. After the last day, do a new assessment and compare it with this one.")}>
+              <Link className="btn btn-primary" to="/assessment">{t("New Assessment")}</Link>
+            </NextStep>
           )}
           {/* A plan exists: it comes first, and replacing it is a folded option underneath. */}
           <details className="card plan-create plan-new" open={generating || Boolean(failure("new"))}>

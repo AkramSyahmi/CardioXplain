@@ -1,3 +1,4 @@
+.trend-sentence { margin: 0 0 14px; font-weight: 600; }
 .trend-frame { display: flex; }
 .trend-yaxis { flex: none; }
 .trend-box { flex: 1; min-width: 0; overflow-x: auto; }

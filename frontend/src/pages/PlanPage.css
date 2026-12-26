@@ -1,5 +1,6 @@
 .plan-create { margin-bottom: var(--card-gap); position: relative; overflow: hidden; }
 .plan-create-body > .chip { margin-bottom: 12px; }
+.plan > .next-step { margin-bottom: var(--card-gap); }
 .plan-new { margin: 20px 0 0; padding-top: 12px; padding-bottom: 12px; }
 .plan-new summary { cursor: pointer; min-height: var(--h-md); display: flex; align-items: center; font-weight: 700; color: var(--blue); }
 .plan-new[open] summary { margin-bottom: 12px; }

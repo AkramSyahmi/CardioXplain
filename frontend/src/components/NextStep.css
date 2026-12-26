@@ -1,0 +1,9 @@
+.next-step { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; background: var(--blue-soft); }
+.next-step > div { flex: 1 1 320px; }
+.next-step .next-label { margin: 0 0 4px; color: var(--blue-dark); font-size: var(--text-md); font-weight: 700; }
+.next-step h2 { margin: 0 0 4px; font-size: 1.4rem; }
+.next-step h2 + p { margin: 0; max-width: 64ch; }
+.next-step > :is(.btn, button) { min-height: var(--h-xl); padding: 0 24px; }
+@media (max-width: 560px) {
+  .next-step > :is(.btn, button) { width: 100%; justify-content: center; text-align: center; }
+}

@@ -28,7 +28,7 @@ test("result view shows score, factors and narrative", async () => {
   expect(screen.getByText(/^Biggest push up/)).toHaveTextContent("Systolic blood pressure (140 mmHg), +15.2 pts");
   expect(screen.getByText(/^Biggest push down/)).toHaveTextContent("Physical activity (Yes), −3.1 pts");
   expect(screen.queryByText(/Less reliable at your age/)).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /^What-If Lifestyle Simulator/ })).toHaveAttribute("href", "/simulator");
+  expect(screen.getByRole("link", { name: "Open What-If Simulator" })).toHaveAttribute("href", "/simulator");
 });
 
 test("result view shows shap_error when shap is null", async () => {
@@ -100,11 +100,11 @@ test("desktop: the score comes first, then its meaning, the numbers, the chart a
   renderApp("/result/7");
   await screen.findByRole("img", { name: /^Risk gauge: 41 percent/ });
   const names = within(screen.getByRole("main")).getAllByRole("region").map((part) => part.getAttribute("aria-label") ?? document.getElementById(part.getAttribute("aria-labelledby")).textContent);
-  expect(names).toEqual(["Risk score", "In plain words", "Your inputs", "What moved your risk", "Explore your results. Choose what to do next."]);
+  expect(names).toEqual(["Risk score", "In plain words", "Your inputs", "What moved your risk", "Try healthier habits in the What-If Simulator", "More to explore"]);
   expect(screen.getByText("Estimated result.")).toBeInTheDocument();
   expect(within(screen.getByRole("region", { name: "In plain words" })).getByRole("note")).toHaveTextContent("Estimated, not measured: blood pressure 120/80 mmHg.");
   expect(screen.getByText("Less reliable at your age.")).toBeInTheDocument();
   expect(screen.getByText(RESULT.disclaimer)).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /^What-If Lifestyle Simulator/ })).toHaveAttribute("href", "/simulator");
+  expect(screen.getByRole("link", { name: "Open What-If Simulator" })).toHaveAttribute("href", "/simulator");
   vi.unstubAllGlobals();
 });

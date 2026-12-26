@@ -8,6 +8,7 @@ import { translateSaved } from "../usePlanTranslation.js";
 import FieldError from "../components/FieldError.jsx";
 import Markdown from "react-markdown";
 import Icon from "../components/Icon.jsx";
+import NextStep from "../components/NextStep.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import { described, displayValue, formatDate, groupNarrative } from "../format.js";
 import { ShapTable } from "../components/ResultView.jsx";
@@ -255,10 +256,14 @@ export default function SimulatorPage() {
       ) : <div className="lead"><Prose>{narrative.text}</Prose></div>}
       {/* The ready-made text already ends with it. */}
       {!narrative.text.includes(t(simulation.disclaimer)) && <p className="disclaimer"><em>{t(simulation.disclaimer)}</em></p>}
-      <button type="button" className="plan-button" onClick={() => navigate("/plan", { state: { lifestyle: sentChanges, user_id: user.user_id } })}>
+    </section>
+  );
+  const next = simulation && (
+    <NextStep title={t("Turn these changes into daily tasks")} about={t("The Health Action Plan uses the values you tried here.")}>
+      <button type="button" onClick={() => navigate("/plan", { state: { lifestyle: sentChanges, user_id: user.user_id } })}>
         {t("Create a health plan with these values")}
       </button>
-    </section>
+    </NextStep>
   );
 
   return (
@@ -400,7 +405,7 @@ export default function SimulatorPage() {
           </div>
 
           <div className="sim-explain">
-            {desktop ? <>{meaning}{factors}</> : <>{factors}{meaning}</>}
+            {desktop ? <>{meaning}{next}{factors}</> : <>{factors}{meaning}{next}</>}
           </div>
 
         </section>

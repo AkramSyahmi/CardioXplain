@@ -8,6 +8,7 @@ import useGrowingBars from "../useGrowingBars.js";
 import useMedia from "../useMedia.js";
 import ActionCards from "./ActionCards.jsx";
 import Icon from "./Icon.jsx";
+import NextStep from "./NextStep.jsx";
 import RiskGauge from "./RiskGauge.jsx";
 import ShapLedger from "./ShapLedger.jsx";
 import TranslationNote from "./TranslationNote.jsx";
@@ -155,7 +156,6 @@ function InputTiles({ inputs, estimated }) {
 }
 
 const EXPLORE = [
-  ["/simulator", "What-If Lifestyle Simulator", "gauge", "sage", "See how lifestyle changes move the estimate"],
   ["/plan", "View Health Action Plan", "calendar", "butter", "Daily tasks based on your result"],
   ["/navigator", "Ask the Care Navigator", "chat", "lavender", "Questions about heart health"],
   ["/history", "View All History", "list", "sky", "Every assessment you have done"],
@@ -242,6 +242,13 @@ export default function ResultView({ result, translation }) {
     </section>
   );
 
+  const next = (
+    <NextStep title={t("Try healthier habits in the What-If Simulator")}
+      about={t("Change your smoking, exercise or weight and see how the estimate moves.")}>
+      <Link className="btn btn-primary" to="/simulator">{t("Open What-If Simulator")}</Link>
+    </NextStep>
+  );
+
   // Desktop: the score beside what it means, the user's numbers, the chart, then the next steps. The page is built in
   // that order, so the Tab key follows what is on the screen.
   if (desktop) {
@@ -251,8 +258,9 @@ export default function ResultView({ result, translation }) {
         {story}
         {inputs}
         {factors}
+        {next}
         <section className="dash-actions" aria-labelledby="explore-heading">
-          <h2 id="explore-heading">{t("Explore your results")}<span className="dash-tagline"><b>.</b> {t("Choose what to do next.")}</span></h2>
+          <h2 id="explore-heading">{t("More to explore")}</h2>
           <ActionCards items={EXPLORE} />
         </section>
       </div>
@@ -263,19 +271,19 @@ export default function ResultView({ result, translation }) {
       <div className="result-col">
         {risk}
         {inputs}
-        <section aria-labelledby="explore-heading">
-          <h2 id="explore-heading" className="visually-hidden">{t("Explore your results")}</h2>
-          <ul className="explore">
-            {/* Only the main next step (the simulator) gets the blue arrow. */}
-            {EXPLORE.map(([to, label, , , about], i) => (
-              <li key={to}><Link className="btn btn-light" to={to}><span>{t(label)} <small>{t(about)}</small></span>{i === 0 && <span className="go"><Icon name="arrow" /></span>}</Link></li>
-            ))}
-          </ul>
-        </section>
       </div>
       <div className="result-col">
         {factors}
         {story}
+        {next}
+        <section aria-labelledby="explore-heading">
+          <h2 id="explore-heading" className="visually-hidden">{t("More to explore")}</h2>
+          <ul className="explore">
+            {EXPLORE.map(([to, label, , , about]) => (
+              <li key={to}><Link className="btn btn-light" to={to}><span>{t(label)} <small>{t(about)}</small></span></Link></li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   );
