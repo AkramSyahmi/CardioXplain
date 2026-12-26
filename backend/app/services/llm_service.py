@@ -353,6 +353,19 @@ def _model_effects(changes, lang="en"):
     return used, ignored
 
 
+def unchanged_reasons(changes, lang="en"):
+    """Why the estimate stayed the same, only about the values that were changed. Where the model did use a value, the
+    reason inside the model is not known, so the text says no more than that."""
+    used, ignored = _model_effects(changes, lang)
+    if not used:
+        return ignored
+    if lang == "ms":
+        return ignored + ["Model telah menyemak perubahan lain, tetapi nilai ini tidak mengubah anggaran."
+                          if ignored else "Model telah menyemak perubahan ini, tetapi nilai ini tidak mengubah anggaran."]
+    return ignored + ["The model did check the other changes, but for these values they made no difference to the estimate."
+                      if ignored else "The model did check this, but for these values it made no difference to the estimate."]
+
+
 def _surprising(changes, points):
     """True when only better habits made the estimate higher, or only worse ones made it lower. Weight does not count:
     whether a lower weight is better depends on the person."""
@@ -377,13 +390,8 @@ def simulation_narrative(original, simulated, changes, points, lang="en", estima
     else:
         difference = "The model's estimate changes by less than 0.1 percentage points."
     used, ignored = _model_effects(changes, lang)
-    if used and same:
-        if lang == "ms":
-            ignored.append("Model telah menyemak perubahan lain, tetapi nilai ini tidak mengubah anggaran."
-                           if ignored else "Model telah menyemak perubahan ini, tetapi nilai ini tidak mengubah anggaran.")
-        else:
-            ignored.append("The model did check the other changes, but for these values they made no difference to the estimate."
-                           if ignored else "The model did check this, but for these values it made no difference to the estimate.")
+    if same:
+        ignored = unchanged_reasons(changes, lang)
     system = ("You are a health assistant that explains what a risk model did in a what-if simulation, "
               "for a general audience. " + RISK_MEANING + SAFETY_RULES + LANGUAGE_RULES[lang])
     prompt = (

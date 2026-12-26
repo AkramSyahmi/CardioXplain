@@ -244,7 +244,7 @@ The estimate means "cardiovascular disease is present now, according to the mode
 2. The original and the changed values are both calculated with the current model. An older saved score is shown separately when it is different.
 3. The page shows both estimates, their difference, SHAP for the changed values and an AI explanation.
 4. The explanation says which changes the model cannot see, for example from 10 to 5 drinks, because both are "Yes".
-5. The simulation is not saved. Only the event is logged.
+5. The simulation is not saved. Only the event is logged. When the score stays the same, `narrative.unchanged_reasons` gives the reason for each changed value, from fixed sentences and not from the AI.
 6. Both scores are shown with one decimal, rounded down (`shown_percent`). The difference is taken from those two shown numbers, and the AI text must match them. The full scores are also in the answer (`risk_score`).
 7. A health plan never uses the values that were tried. The reply lists the healthier habits among them that fit the assessment (`plan_focus`), and the user may tick them on the plan page.
 
@@ -275,6 +275,8 @@ Name, email, account number and password are never sent. Emails, MyKad numbers a
 A question about suicide gets a fixed answer with help lines and is not sent to the AI. Emergency symptoms always get the 999 message.
 
 **Health Action Plan:** 7 days, or 30 days built one week at a time. Every day has morning, afternoon and evening tasks. The server adds the dates. A focus is only a preference: the safety rules come after it in the prompt, and it is left out when it does not fit the assessment (`possible_focus` in `llm_service.py`). A plan that an older version made from simulated values has `from_simulation` and a note on the page. There is one plan per prediction, and the ticks are kept in the browser only.
+
+**One plan per result:** `GET /action-plan` returns the plan of the latest result only. After a new assessment the old plan stays in `health_plans`, but no page or endpoint shows it. The ticks stay in the browser. `planStatus` in `PlanCalendar.jsx` works out the state from the dates and ticks: active, waiting (next week not generated), upcoming, ended or text (an old plan without days). The dashboard, the plan page and the warning on New Assessment all use it.
 
 **Care Navigator:** the conversation is not saved by CardioXplain.
 

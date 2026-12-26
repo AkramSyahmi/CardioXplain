@@ -3,6 +3,8 @@
 .today .card-head h2 { margin: 0; }
 .today-empty { display: grid; gap: 14px; justify-items: start; color: var(--ink-2); }
 .today-empty p { margin: 0; max-width: 46ch; }
+.today-empty b { color: var(--ink); }
+.today-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .today-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .today-tasks .folded { display: none; } /* the desktop dashboard animates this: styles/desktop-spacing.css */
 .today-tasks label { display: grid; grid-template-columns: 20px 30px minmax(0, 1fr); gap: 10px; align-items: center;

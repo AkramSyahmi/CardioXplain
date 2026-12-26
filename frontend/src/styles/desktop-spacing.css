@@ -55,9 +55,9 @@
   .page > main :is(button, .btn) { transition: background-color var(--glide), border-color var(--glide), transform var(--glide); }
   .page > main :is(a, button):active:not(:disabled) { transform: scale(0.98); }
   .page > main .btn-light { border-color: transparent; }
-  .page > main .card:not(.card-dark) :is(.btn-light, .history-table a, .card-head > a, .today-link, .today-more) { border-color: transparent; background: var(--panel); transition: background-color var(--glide), transform var(--glide); }
+  .page > main .card:not(.card-dark) :is(.btn-light, .history-table a, .card-head > a, .today-more) { border-color: transparent; background: var(--panel); transition: background-color var(--glide), transform var(--glide); }
   .page > main .btn-light:hover:not(:disabled),
-  .page > main .card:not(.card-dark) :is(.btn-light, .history-table a, .card-head > a, .today-link, .today-more):hover:not(:disabled) { border-color: transparent; background: var(--panel-hover); color: var(--ink); }
+  .page > main .card:not(.card-dark) :is(.btn-light, .history-table a, .card-head > a, .today-more):hover:not(:disabled) { border-color: transparent; background: var(--panel-hover); color: var(--ink); }
 
   /* Tables in cards: thin dividers, and the first and last columns line up with the card title. */
   .page > main .card th { border-bottom-width: 1px; }
@@ -162,6 +162,7 @@
   .dash .today-tasks li:not(.folded) ~ li:not(.folded) { border-top-color: var(--line); } /* no line above the first task shown */
   .dash .today-tasks label { --tick-size: 24px; grid-template-columns: 24px 30px minmax(0, 1fr); column-gap: 8px; padding: 14px 0; border-radius: 0; background: none; box-shadow: none; } /* the icon carries the time of day */
   .dash .today-foot > :is(a, button) { padding: 0 10px; } /* one row at 1280px */
+  .dash .today-foot > .btn { padding: 0 16px; }
 
   /* Show All / Show Fewer: each extra task opens to its own height while it fades in and slides down 8px. The card and
      everything below follow. These are transitions, so a second click turns back from wherever the tasks are.
@@ -171,15 +172,22 @@
   .dash .today-tasks .folded { grid-template-rows: 0fr; border-top-width: 0; visibility: hidden; }
   .dash .today-tasks .folded label { padding-block: 0; opacity: 0; transform: translateY(-8px); }
 
-  /* No tasks to show today (no plan, or it has ended): a short card would leave a big blank, so the trend takes the
+  /* One or two results: a narrow summary instead of the trend, so today's plan gets the wider card. Same height. */
+  .dash:has(.early) { grid-template-columns: calc((100% - var(--card-gap)) * 5 / 12) calc((100% - var(--card-gap)) * 2 / 12) minmax(0, 1fr); }
+  .dash:has(.early)::before { content: none; }
+  .dash > .early { grid-area: 3 / 1 / 4 / 2; }
+  .dash:has(.early) > .today { grid-area: 3 / 2 / 4 / 4; }
+  .dash:has(.early) > :is(.early, .today) .card-head { min-height: 48px; } /* both titles on one line, whatever is beside them */
+
+  /* With the trend, no tasks to show today (no plan, or it has ended): a short card would leave a big blank, so the trend takes the
      whole row and the plan becomes one line under it. */
   .dash:has(.trend):not(:has(.today :is(.today-tasks, .skeleton)))::before,
   .dash:not(:has(.today :is(.today-tasks, .skeleton))) > .trend { grid-column-end: -1; }
   .dash:not(:has(.today :is(.today-tasks, .skeleton))) .stat-main ~ .stat:last-child { grid-column-end: -1; }
-  .dash > .today:not(:has(.today-tasks, .skeleton)) { grid-area: 5 / 1 / 6 / -1; margin: var(--card-gap) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 24px; }
-  .dash .today-empty { display: contents; }
-  .dash .today-empty p { max-width: none; color: var(--ink-2); }
-  .dash .today-empty .btn { grid-area: 1 / 2 / 3 / 3; }
+  .dash:has(.trend) > .today:not(:has(.today-tasks, .skeleton)) { grid-area: 5 / 1 / 6 / -1; margin: var(--card-gap) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 24px; }
+  .dash:has(.trend) .today-empty { display: contents; }
+  .dash:has(.trend) .today-empty p { max-width: none; }
+  .dash:has(.trend) .today-empty > :is(.btn, .today-buttons) { grid-area: 1 / 2 / 3 / 3; }
 
   /* Row 3: recent results. */
   .dash:has(.stat-main) > .recent { grid-area: 6 / 1 / 7 / -1; margin-top: var(--card-gap); }

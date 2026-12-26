@@ -7,7 +7,7 @@ function isoDate(date) {
   const pad = (n) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
-const todayIso = () => isoDate(new Date());
+export const todayIso = () => isoDate(new Date());
 import useCounted from "../useCounted.js";
 import useMedia from "../useMedia.js";
 import Icon from "./Icon.jsx";
@@ -40,6 +40,27 @@ export function saveTicks(key, ticks) {
 }
 
 const taskIds = (day) => BLOCKS.flatMap(([block]) => day.blocks[block].map((_, i) => `${day.day}-${block}-${i}`));
+
+/**
+ * Where a plan stands today, whatever number of assessments there are:
+ * "active" (has tasks today), "waiting" (a 30-day plan is still running, but its next week is not generated yet),
+ * "upcoming" (starts later), "ended" (its scheduled days are over, ticked or not) or "text" (an old plan without days).
+ * finished: every task of the whole plan is ticked in this browser.
+ */
+export function planStatus(plan) {
+  const days = plan.calendar?.weeks.flatMap((week) => week.days) ?? [];
+  if (!days.length) return { state: "text" };
+  const today = todayIso();
+  const written = days.at(-1);
+  const [year, month, date] = written.date.split("-").map(Number);
+  const last = isoDate(new Date(year, month - 1, date + plan.calendar.length - written.day)); // also counts weeks still to come
+  const state = last < today ? "ended" : days.some((day) => day.date === today) ? "active" : written.date < today ? "waiting" : "upcoming";
+  const ticks = loadTicks(ticksKey(plan));
+  const ids = days.flatMap(taskIds);
+  const done = ids.filter((id) => ticks.has(id)).length;
+  return { state, first: days[0].date, last, week: plan.calendar.weeks.length, done, total: ids.length,
+    finished: done === ids.length && days.length === plan.calendar.length };
+}
 
 // Steps with a safety reminder ("stop if you feel dizzy", "ask your doctor") start open, never folded away.
 const SAFETY = /dizz|breathless|chest|unwell|doctor|healthcare|pening|pusing|sesak|dada|tidak sihat|doktor|profesional kesihatan|klinik/i;
@@ -140,11 +161,6 @@ export default function PlanCalendar({ plan, fresh }) {
 
   return (
     <>
-      {allDays.at(-1)?.date < today && (
-        <p className="plan-past">
-          {t("The days in this plan have passed (last day: {date}). You can still read and tick them.", { date: formatDay(allDays.at(-1).date) })}
-        </p>
-      )}
       {!saved && <p role="alert">{t("Your browser is blocking storage, so your ticks will be lost when you leave this page.")}</p>}
       {weeks.map((week) => {
         const open = isOpen(week);

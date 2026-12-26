@@ -10,7 +10,7 @@ import PageHeader from "../components/PageHeader.jsx";
 import Icon from "../components/Icon.jsx";
 import { categoryClass } from "../components/RiskGauge.jsx";
 import RiskDrivers from "../components/RiskDrivers.jsx";
-import RiskTrend from "../components/RiskTrend.jsx";
+import RiskTrend, { trendSentence } from "../components/RiskTrend.jsx";
 import StatTile from "../components/StatTile.jsx";
 import TodayPlan from "../components/TodayPlan.jsx";
 import { averagePercent, estimatedNames, formatDate, pointsVersus, timeBetween } from "../format.js";
@@ -27,14 +27,19 @@ const QUICK_ACTIONS = [
 const FIRST_STEPS = [
   ["Assess", "Answer a few questions about your health and habits."],
   ["Understand", "See your estimate and what raises or lowers it."],
-  ["Explore", "Try healthier habits and make a daily plan."],
+  ["Explore", "Test healthier habits in the What-If Simulator, then follow a daily Health Action Plan."],
 ];
+
+const OLDER_MODEL = "Some results were saved before the effect of smoking was added to the model. Their scores are kept as they were, so do not compare them directly with newer ones.";
 
 /** For a new user, in place of the empty cards. It is gone after the first result. */
 function FirstSteps() {
   return (
     <section className="card first-steps" aria-labelledby="first-heading">
-      <h2 id="first-heading">{t("Three steps to understand your heart risk")}</h2>
+      <div>
+        <h2 id="first-heading">{t("Three steps to understand your heart risk")}</h2>
+        <p>{t("CardioXplain estimates your heart risk, explains the reasons and helps you plan healthier days. It all starts from one assessment.")}</p>
+      </div>
       <ol>
         {FIRST_STEPS.map(([name, about], i) => (
           <li key={name}><span className="step-num" aria-hidden="true">{i + 1}</span><h3>{t(name)}</h3><p>{t(about)}</p></li>
@@ -45,9 +50,46 @@ function FirstSteps() {
   );
 }
 
+/** One or two results are too few for a chart, a table or totals: one card says what there is and what comes next. */
+function EarlyResults({ predictions }) {
+  const both = predictions.length === 2;
+  const [first, latest] = [predictions.at(-1), predictions[0]];
+  return (
+    <section className="card early" aria-labelledby="early-heading">
+      <div className="card-head">
+        <h2 id="early-heading">{both ? t("First and latest") : t("Your starting point")}</h2>
+        <Link to="/history">{t("My History")}</Link>
+      </div>
+      {both ? (
+        <>
+          <ul className="early-pair">
+            {[["First", first], ["Latest", latest]].map(([name, p]) => (
+              <li key={p.prediction_id}>
+                <span className="early-label">{t(name)}<br />{formatDate(p.prediction_date)}</span>
+                <span className="early-value">{p.risk_percent}%</span>
+                <span className={`chip ${categoryClass(p.risk_category)}`}>{t(p.risk_category)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="early-change">{trendSentence([first.risk_percent, latest.risk_percent])}</p>
+          <div className="early-foot help">
+            <p>{t("Two results cannot show a trend, and an estimate can also change because your answers were different. The chart starts with your third assessment.")}</p>
+            {predictions.some((p) => p.older_model) && <p>{t(OLDER_MODEL)}</p>}
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="early-label">{t("First assessment")}</p>
+          <p className="early-value">{formatDate(first.prediction_date)}</p>
+          <p className="early-foot help">{t("After your next assessment, your first and latest results are compared here. A chart starts with the third.")}</p>
+        </>
+      )}
+    </section>
+  );
+}
+
 /** Line under the recent table. */
 function RecentSummary({ percents }) {
-  if (percents.length === 1) return <p className="recent-summary">{t("1 assessment so far")}</p>;
   return (
     <p className="recent-summary">
       <span>{t("Showing {shown} of {total}", { shown: Math.min(5, percents.length), total: percents.length })}</span>
@@ -101,6 +143,7 @@ export default function DashboardPage() {
   const predictions = history?.predictions ?? [];
   const [latest, previous] = predictions; // newest first
   const oldest = predictions.at(-1);
+  const many = predictions.length > 2; // enough for a chart, totals and a table
   const latestId = latest?.prediction_id;
   const isNew = history && !latest;
 
@@ -115,8 +158,9 @@ export default function DashboardPage() {
         lead={isNew ? t("Welcome, {name}! Start here.", { name: user.full_name.split(" ")[0] })
           : t("Welcome back, {name}! Here's your heart health at a glance.", { name: user.full_name.split(" ")[0] })}>
         {!isNew && (
-          <Link className="btn btn-primary" to="/assessment">
-            <span className="go go-light"><Icon name="plus" /></span>{t("New Assessment")}
+          // Quiet on purpose: the main action is the one in Today's plan.
+          <Link className="btn btn-light" to="/assessment">
+            <span className="go"><Icon name="plus" /></span>{t("New Assessment")}
           </Link>
         )}
       </PageHeader>
@@ -135,21 +179,24 @@ export default function DashboardPage() {
         {isNew && <FirstSteps />}
         {latest && (
           <ul className="stats" aria-label={t("Summary")}>
-            <LatestRisk latest={latest} previous={previous} estimated={detail.result?.estimated_fields ?? []} />
-            <StatTile label={t("Total assessments")} value={predictions.length}
-              note={previous ? t("{first} to {last}", { first: formatDate(oldest.prediction_date), last: formatDate(latest.prediction_date) })
-                : t("Do another later to see your trend")} />
-            <StatTile label={t("Last assessment")} value={formatDate(latest.prediction_date)}
-              note={previous ? t("{time} after previous", { time: timeBetween(previous.prediction_date, latest.prediction_date) })
-                : t("Your first assessment")}>
-              <span className="stat-text">{formatDate(latest.prediction_date)}</span>
-            </StatTile>
+            <LatestRisk latest={latest} previous={many ? previous : null} estimated={detail.result?.estimated_fields ?? []} />
+            {many && (
+              <>
+                <StatTile label={t("Total assessments")} value={predictions.length}
+                  note={t("{first} to {last}", { first: formatDate(oldest.prediction_date), last: formatDate(latest.prediction_date) })} />
+                <StatTile label={t("Last assessment")} value={formatDate(latest.prediction_date)}
+                  note={t("{time} after previous", { time: timeBetween(previous.prediction_date, latest.prediction_date) })}>
+                  <span className="stat-text">{formatDate(latest.prediction_date)}</span>
+                </StatTile>
+              </>
+            )}
           </ul>
         )}
         {latest && <RiskDrivers predictionId={latestId} result={detail.result} failed={detail.failed} />}
-        {latest && <RiskTrend predictions={predictions} />}
+        {latest && !many && <EarlyResults predictions={predictions} />}
+        {many && <RiskTrend predictions={predictions} note={predictions.some((p) => p.older_model) && t(OLDER_MODEL)} />}
         {latest && <TodayPlan />}
-        {latest && (
+        {many && (
           <section className="card recent" aria-labelledby="recent-heading">
             <div className="card-head">
               <h2 id="recent-heading">{t("Recent assessments")}</h2>

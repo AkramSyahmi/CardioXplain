@@ -211,8 +211,6 @@ export default function SimulatorPage() {
   const points = simulation?.change_percent_points;
   const outdated = simulation && JSON.stringify(changesFrom(form, inputs)) !== JSON.stringify(sentChanges);
   const same = simulation?.original.risk_score === simulation?.simulated.risk_score;
-  // These two often leave the estimate as it was, so the reason is said beside the result.
-  const unused = same && ["activity_minutes", "drinks_per_week"].some((name) => name in sentChanges);
   // "I don't know" values from the assessment (CHANGES.md #23) stay marked as estimated here too.
   const mark = (...names) => (names.some((name) => estimated.includes(name)) ? ` (${t("estimated")})` : "");
 
@@ -406,7 +404,8 @@ export default function SimulatorPage() {
                 <li key={name}>{t(LABELS[name])}: {t("{first} to {last}", { first: displayValue(name, inputs[name]), last: displayValue(name, value) })}</li>
               ))}
             </ul></>}
-            {unused && <p className="help">{t(MODEL_NOTE)}</p>}
+            {/* From the API, in the language of the reply: why these changes left the estimate as it was. */}
+            {narrative.unchanged_reasons?.length > 0 && <p className="help">{narrative.unchanged_reasons.join(" ")}</p>}
             <p className="help">
               {t("Both estimates use the current model. This shows how it reacts to different values, not what would happen in real life.")}
               {simulation.saved_percent != null && ` ${t("Your saved result was {saved}%. It was made before the effect of smoking was added, so it is calculated again here.", { saved: simulation.saved_percent.toFixed(1) })}`}

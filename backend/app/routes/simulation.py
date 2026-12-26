@@ -5,7 +5,7 @@ from app import db
 from app.auth import login_required
 from app.models import from_older_model, latest_prediction, log_event
 from app.routes.predict import SHAP_ERROR
-from app.services.llm_service import DISCLAIMER, possible_focus, simulation_narrative
+from app.services.llm_service import DISCLAIMER, possible_focus, simulation_narrative, unchanged_reasons
 from app.services.ml_service import predict_probability
 from app.services.shap_service import explain
 from app.validation import amount_record_conflict, assessment_problems, read_json, reply_language
@@ -95,4 +95,7 @@ def simulate():
                    plan_focus=focus_for(prediction, tried),
                    # Set when the saved score was made before the smoking change, so the page can tell the two apart.
                    saved_percent=shown_percent(prediction.risk_score) if from_older_model(prediction) else None,
-                   narrative={"text": narrative, "source": source, "language": lang}, disclaimer=DISCLAIMER)
+                   # unchanged_reasons: said beside an unchanged estimate, only about the changed values (CHANGES.md #117).
+                   narrative={"text": narrative, "source": source, "language": lang,
+                              "unchanged_reasons": unchanged_reasons(changed, lang) if original_score == simulated_score else []},
+                   disclaimer=DISCLAIMER)

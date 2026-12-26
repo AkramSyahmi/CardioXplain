@@ -97,7 +97,7 @@ th { background: var(--panel); font-size: var(--text-md); color: var(--ink-2); f
 tr:last-child td { border-bottom: 0; }
 .history-table td { vertical-align: middle; } /* the category chip is taller than the text */
 /* Links inside cards look like small outlined buttons, the quiet version of .btn-light. */
-.history-table a, .card-head > a, .drivers-link, .today-link, .today-more, .how summary {
+.history-table a, .card-head > a, .drivers-link, .today-more, .how summary {
   display: inline-flex;
   align-items: center;
   min-height: var(--h-sm);
@@ -112,7 +112,7 @@ tr:last-child td { border-bottom: 0; }
   white-space: nowrap;
   transition: background-color 0.15s, border-color 0.15s;
 }
-.history-table a:hover, .card-head > a:hover, .drivers-link:hover, .today-link:hover, .today-more:hover:not(:disabled), .how summary:hover {
+.history-table a:hover, .card-head > a:hover, .drivers-link:hover:hover, .today-more:hover:not(:disabled), .how summary:hover {
   background: var(--blue-soft);
   border-color: var(--blue);
   color: var(--ink);

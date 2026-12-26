@@ -177,14 +177,17 @@ describe("desktop", () => {
   test("an unchanged estimate says so, and general health advice has its own paragraph", async () => {
     api({ "POST /simulation": [200, { ...SIMULATION, simulated: { ...SIMULATION.simulated, risk_score: 0.87, risk_percent: 87, shown_percent: 87 }, change_percent_points: 0,
       narrative: { text: "The estimate stays the same. The exercise change had no effect. Separately from this estimate, exercise is good for you. "
-        + "This is a simulation, not a guarantee. Please talk to a healthcare professional.", source: "llm" } }] });
+        + "This is a simulation, not a guarantee. Please talk to a healthcare professional.", source: "llm",
+        unchanged_reasons: ["The exercise change made no difference, because both amounts are below 150 minutes."] } }] });
     renderApp("/simulator");
     fireEvent.change(await screen.findByRole("slider", { name: /^Moderate exercise/ }), { target: { value: "100" } });
     fireEvent.click(screen.getByRole("button", { name: "Simulate" }));
     expect(await screen.findByText("0.0")).toBeInTheDocument();
     expect(screen.getByText("The model's estimate stays the same in this scenario.")).toBeInTheDocument();
     expect(screen.getByText("The exercise change had no effect.")).toBeInTheDocument();
-    expect(screen.getAllByText(/the model only checks if you reach 150 minutes a week/)).toHaveLength(2); // under the sliders and beside the result
+    // Beside the result: only the reason for what was changed. The general rule stays under the sliders.
+    expect(screen.getByText("The exercise change made no difference, because both amounts are below 150 minutes.")).toBeInTheDocument();
+    expect(screen.getAllByText(/the model only checks if you reach 150 minutes a week/)).toHaveLength(1);
     expect(screen.getByText(/^Separately from this estimate/)).toBeInTheDocument();
   });
 

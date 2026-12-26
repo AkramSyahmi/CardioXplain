@@ -48,6 +48,49 @@ test("assessment sends the form and goes to the result page", async () => {
     cholesterol: 2, gluc: 1, cigarettes_per_day: 0, drinks_per_week: 0, activity_minutes: 200 });
 });
 
+describe("a plan that a new result would hide", () => {
+  const day = (n, offset) => {
+    const date = new Date();
+    date.setDate(date.getDate() + offset);
+    return { day: n, date: date.toLocaleDateString("en-CA"), title: "Day", blocks: { morning: [{ type: "meal", task: "Oats", steps: [] }], afternoon: [], evening: [] } };
+  };
+  const planFrom = (offset) => ({ plan: { plan_text: null, generated_at: "2026-12-01T09:00:00", prediction_id: 7,
+    calendar: { format: "calendar", length: 7, weeks: [{ week: 1, theme: "Start", days: Array.from({ length: 7 }, (_, i) => day(i + 1, offset + i)) }] } } });
+  const KEY = "cardioxplain_plan_7_2026-12-01T09:00:00";
+  const WARNING = /you can no longer open that plan or the tasks you ticked/;
+  afterEach(() => localStorage.removeItem(KEY));
+
+  test("is named before the form, with a way back, and the form still works", async () => {
+    const api = mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, planFrom(-2)], "POST /predict": [201, RESULT] });
+    localStorage.setItem(KEY, '["1-morning-0"]');
+    renderApp("/assessment");
+    const note = (await screen.findByText(WARNING)).closest("[role=note]");
+    expect(note).toHaveTextContent(/^Your health plan runs until .+ Its record is not deleted\./);
+    expect(note.querySelector("a")).toHaveAttribute("href", "/plan");
+    await fillForm();
+    await userEvent.click(screen.getByRole("button", { name: "Predict Risk" }));
+    expect(await screen.findByRole("heading", { name: "Assessment Result" })).toBeInTheDocument();
+    expect(localStorage.getItem(KEY)).toBe('["1-morning-0"]'); // the ticks are not touched
+    expect(api.mock.calls.filter(([, options]) => options?.method && options.method !== "GET").map(([url]) => url)).toEqual(["/api/predict"]);
+  });
+
+  test("an old text plan is named too", async () => {
+    mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, { plan: { plan_text: "Walk", calendar: null, generated_at: "x", prediction_id: 7 } }] });
+    renderApp("/assessment");
+    expect((await screen.findByText(WARNING)).textContent).toMatch(/^You have a saved health plan\./);
+  });
+
+  test.each([["ended", -10, 2], ["finished early", -2, 7]])("no warning for a plan that is %s", async (_, offset, ticked) => {
+    const api = mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, planFrom(offset)] });
+    localStorage.setItem(KEY, JSON.stringify(Array.from({ length: ticked }, (_, i) => `${i + 1}-morning-0`)));
+    renderApp("/assessment");
+    await screen.findByLabelText("Age (years)");
+    await vi.waitFor(() => expect(api.mock.calls.some(([url]) => url === "/api/action-plan")).toBe(true));
+    await new Promise((done) => setTimeout(done, 30));
+    expect(screen.queryByText(WARNING)).not.toBeInTheDocument();
+  });
+});
+
 test("assessment shows field errors from the API", async () => {
   mockApi({
     "GET /auth/me": [200, { user: USER }],

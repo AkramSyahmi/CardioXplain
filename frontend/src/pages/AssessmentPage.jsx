@@ -7,7 +7,8 @@ import { useAuth } from "../auth.jsx";
 import FieldError from "../components/FieldError.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import Icon from "../components/Icon.jsx";
-import { described, estimatedNames, formatDate } from "../format.js";
+import { described, estimatedNames, formatDate, formatDay } from "../format.js";
+import { planStatus } from "../components/PlanCalendar.jsx";
 import useMedia from "../useMedia.js";
 import { scrollBehavior } from "../motion.js";
 import "./AssessmentPage.css";
@@ -70,10 +71,15 @@ export default function AssessmentPage() {
   const { user } = useAuth();
   const [form, setForm] = useState(EMPTY);
   const [lastDate, setLastDate] = useState(null);
+  const [openPlan, setOpenPlan] = useState(null); // a plan that is still running and that a new result would hide
 
   useEffect(() => {
     // Header status only, so a failed request just leaves it out.
     apiRequest("/history").then((data) => setLastDate(data.predictions?.[0]?.prediction_date ?? "")).catch(() => {});
+    apiRequest("/action-plan").then(({ plan }) => {
+      const status = plan && planStatus(plan);
+      if (status && status.state !== "ended" && !status.finished) setOpenPlan(status);
+    }).catch(() => {});
   }, []);
   const [error, setError] = useState("");
   const [fields, setFields] = useState({});
@@ -137,6 +143,17 @@ export default function AssessmentPage() {
         {lastDate && <span className="chip">{t("Last assessment")}: {formatDate(lastDate)}</span>}
         {lastDate === "" && <span className="chip">{t("Your first assessment")}</span>}
       </PageHeader>
+
+      {openPlan && (
+        <div role="note" className="plan-warning">
+          <Icon name="alert" />
+          <p>
+            <b>{openPlan.last ? t("Your health plan runs until {date}.", { date: formatDay(openPlan.last) }) : t("You have a saved health plan.")}</b>{" "}
+            {t("Once you submit this form, the app follows your new result and you can no longer open that plan or the tasks you ticked. Its record is not deleted.")}
+          </p>
+          <Link className="btn btn-light" to="/plan">{t("Back to My Plan")}</Link>
+        </div>
+      )}
 
       <form className="assessment-form" onSubmit={submit} noValidate>
         <section className="card form-section" aria-labelledby="about-heading">

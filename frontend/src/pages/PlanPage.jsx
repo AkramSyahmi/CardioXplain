@@ -8,8 +8,8 @@ import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
 import NextStep from "../components/NextStep.jsx";
 import PageHeader from "../components/PageHeader.jsx";
-import PlanCalendar, { NextWeek } from "../components/PlanCalendar.jsx";
-import { formatDateTime } from "../format.js";
+import PlanCalendar, { NextWeek, planStatus } from "../components/PlanCalendar.jsx";
+import { formatDateTime, formatDay } from "../format.js";
 import useMedia from "../useMedia.js";
 import { scrollBehavior } from "../motion.js";
 import "./PlanPage.css";
@@ -211,6 +211,7 @@ export default function PlanPage() {
   );
 
   const calendar = plan?.calendar;
+  const status = plan && planStatus(plan); // a new assessment is only suggested after the last day
   const planned = calendar ? daysPlanned(calendar) : 0;
   const nextWeek = calendar && calendar.length === 30 && planned < 30 ? calendar.weeks.length + 1 : null;
 
@@ -257,6 +258,13 @@ export default function PlanPage() {
             </p>
           )}
           {problem}
+          {status?.state === "ended" && (
+            <NextStep title={t("Your plan has ended")}
+              about={t("The last day was {date}. A new assessment gives you an up-to-date estimate. After it, this page follows your new result and no longer shows this plan.", { date: formatDay(status.last) })}>
+              <Link className="btn btn-primary" to="/assessment">{t("New Assessment")}</Link>
+            </NextStep>
+          )}
+          {status?.state === "waiting" && <p className="plan-past">{t("Week {week} is over. Generate the next week to continue your plan.", { week: status.week })}</p>}
           {calendar ? (
             <>
               {/* key: a new plan starts fresh instead of keeping the old plan's ticks */}
@@ -283,12 +291,6 @@ export default function PlanPage() {
           ) : (
             // Older plans were saved as text; show them as Markdown (raw HTML is not rendered).
             <div className="card"><Markdown disallowedElements={["img", "a"]} unwrapDisallowed>{plan.plan_text}</Markdown></div>
-          )}
-          {calendar && !nextWeek && (
-            <NextStep title={t("Check again when you finish your plan")}
-              about={t("Tick your tasks each day. After the last day, do a new assessment and compare it with this one.")}>
-              <Link className="btn btn-primary" to="/assessment">{t("New Assessment")}</Link>
-            </NextStep>
           )}
           {/* A plan exists: it comes first, and replacing it is a folded option underneath. */}
           <details className="card plan-create plan-new" open={generating || Boolean(failure("new"))}>

@@ -366,3 +366,35 @@ describe("desktop generation", () => {
     expect(screen.getByRole("heading", { name: "Week 4: Theme 4" })).toHaveFocus();
   });
 });
+
+describe("a new assessment is suggested only after the last day", () => {
+  const from = (offset, length) => {
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const date = new Date();
+      date.setDate(date.getDate() + offset + i);
+      return day(i + 1, date.toLocaleDateString("en-CA"));
+    });
+    return plan(length, [{ week: 1, theme: "Theme 1", days }]);
+  };
+
+  test.each([["day 1", 0, 7], ["the last day", -6, 7], ["between two weeks", -8, 30]])("not on %s", async (_, offset, length) => {
+    mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, from(offset, length)] });
+    renderApp("/plan");
+    await screen.findByRole("heading", { name: "Week 1: Theme 1" });
+    const main = within(screen.getByRole("main"));
+    expect(main.queryByRole("link", { name: "New Assessment" })).not.toBeInTheDocument();
+    expect(main.queryAllByText(/^Week 1 is over\. Generate the next week/)).toHaveLength(length === 30 ? 1 : 0);
+    expect(screen.getByRole("link", { name: "New Assessment" })).toHaveAttribute("href", "/assessment"); // still in the menu
+  });
+
+  test("the day after it, above the plan, which stays readable and tickable", async () => {
+    mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, from(-7, 7)] });
+    renderApp("/plan");
+    const next = await screen.findByRole("region", { name: "Your plan has ended" });
+    expect(within(next).getByRole("link", { name: "New Assessment" })).toHaveAttribute("href", "/assessment");
+    expect(within(next).getByText(/no longer shows this plan/)).toBeInTheDocument();
+    const box = screen.getAllByRole("checkbox", { name: /^Hydration/ })[0];
+    await userEvent.click(box);
+    expect(box).toBeChecked();
+  });
+});

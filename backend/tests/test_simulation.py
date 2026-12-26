@@ -128,6 +128,29 @@ def test_explanation_says_when_the_model_ignores_a_change(client, user_headers, 
     assert reason in simulate(client, user_headers, change).get_json()["narrative"]["text"]
 
 
+@pytest.mark.parametrize("change, said, unsaid", [
+    ({"activity_minutes": 100}, ["150 minutes a week, and both amounts are below that"], ["drink", "cigarettes", "did check"]),
+    ({"drinks_per_week": 1}, ["whether you drink or not"], ["150", "cigarettes"]),
+    ({"cigarettes_per_day": 40}, ["40 or more cigarettes"], ["150", "drink"]),
+    ({"activity_minutes": 100, "drinks_per_week": 1}, ["150 minutes", "whether you drink"], ["cigarettes", "did check"]),
+])
+def test_an_unchanged_estimate_is_explained_only_by_the_changed_values(client, user_headers, assessed_amounts, fake_llm, change, said, unsaid):
+    body = simulate(client, user_headers, change).get_json()
+    assert body["original"]["risk_score"] == body["simulated"]["risk_score"]
+    reasons = " ".join(body["narrative"]["unchanged_reasons"])
+    assert all(words in reasons for words in said) and not any(words in reasons for words in unsaid)
+
+
+def test_no_reason_is_made_up_and_none_is_given_when_the_estimate_changed(client, user_headers, assessed_amounts, fake_llm):
+    from app.services.llm_service import unchanged_reasons
+    assert simulate(client, user_headers, {"cigarettes_per_day": 0}).get_json()["narrative"]["unchanged_reasons"] == []
+    assert unchanged_reasons({"weight": (80, 80.1)}) == ["The model did check this, but for these values it made no difference to the estimate."]
+    mixed = unchanged_reasons({"activity_minutes": (60, 100), "weight": (80, 80.1)})
+    assert "both amounts are below" in mixed[0] and "the other changes" in mixed[1]
+    malay = " ".join(unchanged_reasons({"activity_minutes": (200, 300)}, "ms"))
+    assert "kedua-dua jumlah mencapai" in malay and "alkohol" not in malay
+
+
 def test_explanation_says_when_a_yes_no_value_switches(client, user_headers, assessed_amounts, fake_llm):
     simulate(client, user_headers, {"activity_minutes": 150, "drinks_per_week": 0})
     prompt = fake_llm.calls[-1]["messages"][-1]["content"]

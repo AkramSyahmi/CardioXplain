@@ -180,3 +180,15 @@ def test_plan_prompt_avoids_mg_and_empty_blocks(client, user_headers, assessed, 
     prompt = fake_llm.calls[-1]["messages"][-1]["content"]
     assert "Do not write amounts in mg" in prompt
     assert "at least one task in every block" in prompt
+
+
+def test_a_new_assessment_hides_the_old_plan_but_keeps_its_record(client, user_headers, assessed):
+    """What the New Assessment page tells the user (CHANGES.md #117)."""
+    old = make_plan(client, user_headers).get_json()["plan"]
+    assert client.post("/api/predict", json=assessed, headers=user_headers).status_code == 201
+    response = client.get("/api/action-plan", headers=user_headers)
+    assert response.status_code == 404 and response.get_json()["error"] == "No health action plan yet."
+    result = client.get(f"/api/history/{old['prediction_id']}", headers=user_headers).get_json()
+    assert not any("plan" in key for key in result)  # the old result does not lead to it either
+    kept = HealthPlan.query.one()
+    assert kept.prediction_id == old["prediction_id"] and json.loads(kept.plan_text)["weeks"]

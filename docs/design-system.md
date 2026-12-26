@@ -110,7 +110,19 @@ Not copied from Apple: the logo, brand blue, Manrope font, black menu item and n
 
 ### Dashboard layout
 
-Order: the score and why (navy panel), the trend beside today's plan, recent results, quick actions. When there is no plan for today, the trend takes the whole row and the plan becomes one line under it.
+What shows depends on the number of results:
+
+| Results | Below the navy panel |
+|---|---|
+| 0 | No panel: three steps and *Start My First Assessment* |
+| 1 | *Your starting point* (`.early`, 5/12) beside Today's plan (7/12) |
+| 2 | *First and latest* (`.early`) beside Today's plan. No chart, totals or table, and no "above previous" in the panel, because the card says it |
+| 3 or more | The full layout below |
+
+- One blue button on the page: the one in Today's plan (Create, Continue or New Assessment). New Assessment in the header is white.
+- Today's plan does not depend on the number of results. Its states come from `planStatus`.
+
+Order with three or more results: the score and why (navy panel), the trend beside today's plan, recent results, quick actions. When there is no plan for today, the trend takes the whole row and the plan becomes one line under it.
 
 - The plan is at least as tall as the trend card and grows with its tasks. Opening it never resizes the trend card.
 - 20px between cards, 48px before the quick actions and before the footer.
@@ -122,6 +134,7 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - Fields are 52px high. The unit in a label is lighter than its name. Focus is a 2px blue edge with a soft ring around it.
 - After a rejected form, the page goes to the first wrong field. A message goes away once its field is edited. The API still decides what is valid.
 - The BMI row shows the number only. It does not judge it.
+- `.plan-warning`: an amber note above the form when a new result would hide an unfinished plan. It comes before the form, so nobody loses answers by going back.
 
 ### Risk chart (`RiskTrend`)
 
@@ -172,6 +185,7 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 - Every week folds on its own (`.week-fold`). At first only the current week is open: the last one that has started, or week 1. A newly generated week arrives folded, unless today is in it. A folded week stays in the page but is hidden from the keyboard and screen readers. Each week keeps its own open day.
 - While a week is generated, its button is the status: light blue, a turning ring, "Generating Week 2 of 5". It uses `aria-disabled`, so it keeps the keyboard focus. There is no percentage, because the real progress is not known.
 - The next week of a 30-day plan is a placeholder (`NextWeek`, `.week-next`) with the same layout as a real week: dashed edge, dashed ring, no shadow. While it is made, the card's ring turns instead of a ring in the button.
+- New Assessment is suggested in one place only, above the plan, and only after its last day.
 - A failure is shown beside the button that started it. "Try Again" is only offered when it can help. "Reload Page" is for a plan changed in another tab, or when no answer came back.
 - Phones keep the plain day buttons and grey task boxes.
 

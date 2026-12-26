@@ -17,9 +17,25 @@
 
 .dash-actions { margin-top: 8px; }
 
+/* One or two results: a summary in place of the chart. */
+.early { display: flex; flex-direction: column; gap: 12px; }
+.early p { margin: 0; }
+.early .card-head { margin-bottom: 4px; }
+.early .card-head h2 { margin: 0; }
+.early-label { color: var(--ink-2); font-weight: 500; }
+.early-value { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.early-pair { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.early-pair { margin-bottom: 4px; }
+.early-pair li { display: grid; justify-items: start; align-content: start; gap: 8px; }
+.early-pair li + li { padding-left: 20px; border-left: 1px solid var(--line); }
+.early-pair .early-value { font-size: 2.75rem; line-height: 1; }
+.early-change { font-weight: 600; }
+.early .early-foot { display: grid; gap: 8px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); } /* at the bottom, like the button row of today's plan */
+
 /* New user: three steps and one button. */
 .first-steps { display: grid; justify-items: start; gap: 24px; }
 .first-steps h2 { margin: 0; font-size: 1.6rem; }
+.first-steps > div p { margin: 8px 0 0; max-width: 64ch; color: var(--ink-2); }
 .first-steps ol { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .first-steps .step-num { --round: 40px; background: var(--blue-soft); color: var(--blue); }
 .first-steps h3 { margin: 14px 0 4px; }
@@ -32,7 +48,7 @@
 @media (max-width: 1100px) {
   .dash:not(:has(.stats)) { margin-top: 16px; } /* loading or error: only the quick actions show */
   .dash > .stats { margin: 0; }
-  .dash > .trend { order: 1; }
+  .dash > :is(.trend, .early) { order: 1; }
   .dash > .drivers { order: 2; }
   .dash > .recent { order: 3; }
   .dash > .today { order: 4; }

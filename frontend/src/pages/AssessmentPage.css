@@ -1,3 +1,8 @@
+/* A running plan that a new result would hide: said before the form, so nobody fills it in for nothing. */
+.plan-warning { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 0 0 var(--card-gap); padding: 14px 16px; border-radius: var(--r-md); background: var(--estimated-soft); color: var(--estimated-ink); }
+.plan-warning .icon { flex: none; }
+.plan-warning p { flex: 1 1 220px; margin: 0; max-width: 90ch; }
+
 /* New Assessment on desktop. Phones and tablets use styles/forms.css only.
    Everything is under .assessment-form, so forms on other pages keep their look. */
 @media (min-width: 1101px) {

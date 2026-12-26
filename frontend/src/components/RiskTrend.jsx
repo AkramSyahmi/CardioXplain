@@ -59,7 +59,7 @@ function Compare({ percents }) {
 }
 
 /** The chart in one sentence, for people who do not read charts. */
-function trendSentence(percents) {
+export function trendSentence(percents) {
   const [first, latest] = [percents[0], percents.at(-1)];
   const values = { latest, n: Math.abs(latest - first) };
   if (latest === first) return t("Your latest estimate is {latest}%, the same as your first.", values);
