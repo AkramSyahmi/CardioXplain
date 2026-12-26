@@ -270,4 +270,4 @@ Screenshots: `RUBRIC\phase-20-8` (outside this repository).
 - A new plan for the same result still replaces the earlier plan for good. The page says so before.
 - While test data was made, one real plan request failed with the known "wrong reply" problem of part 12. Another wrong reply was repaired by the automatic second try.
 - The new Malay texts have not been read by a fluent speaker. They are in `frontend/src/locales/ms.js` under "Plan History", with the changed warnings on New Assessment and the plan page.
-- The UAT server still runs the older version. The release steps in part 15 have not been done.
+- Release steps 1 to 4 of part 15 were done on 2026-12-26 after the review: pushed, tagged `uat-v4`, and the UAT server on this laptop was rebuilt and restarted. Step 5 (one invented account on that server) is still open.

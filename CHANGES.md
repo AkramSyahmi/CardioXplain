@@ -135,7 +135,7 @@ Checked on 2026-12-26. Details: `docs/phase-20-7-release-readiness.md`.
 - [x] AI speed. 124 real plan replies: median about 20 to 24 s, slowest 35 s, none reached the 45-second limit. Earlier on 2026-12-26, 3 of the first 4 plans passed 45 s and one took 70 s. That was not seen again, so it was probably the provider. The limit stays.
 - [x] The "503" of the plan. Found again: the AI's reply sometimes has a wrong shape (5 of 124), and when less than 20 s are left it is not asked again. One such mistake is now repaired. It can still happen with other mistakes.
 - [x] The note on older plans made from simulated values is a box with an icon above the plan. The dashboard shows the tasks of such a plan without the note (low, accepted).
-- [ ] Update the UAT server to the new version before anybody tests again.
+- [x] Update the UAT server to the new version before anybody tests again. Done on 2026-12-26 with `uat-v4`.
 - [ ] Review of the Malay texts by a fluent speaker. Only an automated and AI review was done. The list is in the report, part 8.
 - [ ] Report: UC-1000 A1 and the screenshots of the dashboard, assessment, plan, result and simulator pages.
 - [x] Reason and source of each safety limit: `docs/technical-reference.md`, 4.7. A clinician still has to check them.
