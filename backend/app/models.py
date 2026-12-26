@@ -42,6 +42,12 @@ class Prediction(db.Model):
     narrative = db.relationship("LlmNarrative", uselist=False, back_populates="prediction")
     health_plan = db.relationship("HealthPlan", uselist=False, back_populates="prediction")
 
+    def measured_pressure(self):
+        """(systolic, diastolic), or None when the user did not know it."""
+        if {"ap_hi", "ap_lo"} & set(self.estimated_fields or []):
+            return None
+        return self.inputs.ap_hi, self.inputs.ap_lo
+
 
 class PredictionInput(db.Model):
     __tablename__ = "prediction_inputs"

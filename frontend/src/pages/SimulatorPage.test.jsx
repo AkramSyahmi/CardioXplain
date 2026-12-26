@@ -117,15 +117,21 @@ test("simulator asks for a change before simulating", async () => {
   expect(fetchMock.mock.calls.some(([, o]) => o.method === "POST")).toBe(false);
 });
 
-test("simulator passes values to health plan", async () => {
-  api({ "POST /simulation": [200, SIMULATION], "GET /action-plan": [404, { error: "No health action plan yet." }] });
+test("simulator offers a focus for the health plan, never the values", async () => {
+  const fetchMock = api({ "POST /simulation": [200, { ...SIMULATION, plan_focus: ["exercise"] }], "POST /action-plan": [503, { error: "x" }], "GET /action-plan": [404, { error: "No health action plan yet." }] });
   renderApp("/simulator");
   const minutes = await screen.findByLabelText("Moderate exercise (min/week)");
   await userEvent.clear(minutes);
   await userEvent.type(minutes, "200");
   await userEvent.click(screen.getByRole("button", { name: "Simulate" }));
-  await userEvent.click(await screen.findByRole("button", { name: "Create a health plan with these values" }));
-  expect(await screen.findByRole("heading", { name: "Health Action Plan" })).toBeInTheDocument();
+  expect(await screen.findByText(/It does not use the numbers you tried here/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Go to Health Action Plan" }));
+  const choice = await screen.findByRole("checkbox", { name: "More exercise" });
+  expect(choice).not.toBeChecked(); // a preference, so the user chooses it
+  await userEvent.click(choice);
+  await userEvent.click(screen.getByRole("button", { name: "Generate my plan" }));
+  const sent = JSON.parse(fetchMock.mock.calls.find(([url, o]) => url === "/api/action-plan" && o.method === "POST")[1].body);
+  expect(sent).toEqual({ length: 7, focus: ["exercise"] });
 });
 
 test("simulator shows Yes/No for an old assessment without amounts", async () => {

@@ -138,15 +138,26 @@ test("generate button disabled while waiting", async () => {
   expect(api.mock.calls.filter(([, o]) => o.method === "POST")).toHaveLength(1);
 });
 
-test("plan uses What-If values from router state", async () => {
+test("plan never sends What-If values, also not those an older page left in the browser", async () => {
   const api = mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": NO_PLAN,
     "POST /action-plan": [201, plan(7, [week(1, 16)])] });
-  renderApp({ pathname: "/plan", state: { lifestyle: { active: 1 }, user_id: 1 } });
-  expect(await screen.findByText("Using your What-If values.")).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("button", { name: "Generate my plan" }));
+  renderApp({ pathname: "/plan", state: { lifestyle: { active: 1 }, focus: ["smoking", "alcohol"], user_id: 1 } });
+  await userEvent.click(await screen.findByRole("button", { name: "Generate my plan" }));
   await screen.findByRole("heading", { name: "Week 1: Theme 1" });
   const body = JSON.parse(api.mock.calls.find(([, o]) => o.method === "POST")[1].body);
-  expect(body).toEqual({ length: 7, lifestyle: { active: 1 } });
+  expect(body).toEqual({ length: 7 });
+});
+
+test("a plan that was made from What-If values says so", async () => {
+  const old = plan(7, [week(1, 16)]);
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, { ...old, plan: { ...old.plan, from_simulation: true } }] });
+  const { unmount } = renderApp("/plan");
+  expect(await screen.findByText(/was made from values you tried in the What-If Simulator/)).toBeInTheDocument();
+  unmount();
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, old] });
+  renderApp("/plan");
+  await screen.findByRole("heading", { name: "Week 1: Theme 1" });
+  expect(screen.queryByText(/was made from values you tried/)).not.toBeInTheDocument();
 });
 
 test("plan unavailable shows message and risk category", async () => {

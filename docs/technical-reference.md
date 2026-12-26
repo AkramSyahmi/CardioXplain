@@ -244,6 +244,7 @@ The estimate means "cardiovascular disease is present now, according to the mode
 3. The page shows both estimates, the exact difference, SHAP for the changed values and an AI explanation.
 4. The explanation says which changes the model cannot see, for example from 10 to 5 drinks, because both are "Yes".
 5. The simulation is not saved. Only the event is logged.
+6. A health plan never uses the values that were tried. The reply lists the healthier habits among them that fit the assessment (`plan_focus`), and the user may tick them on the plan page.
 
 It shows how the model reacts, not what would happen in real life.
 
@@ -253,7 +254,7 @@ It shows how the model reacts, not what would happen in real life.
 |---|---|---|
 | Explanation | Estimate, category, three main factors with values, habits, and an age outside the training data | A ready-made text |
 | What-If text | Both estimates and the changed values | A ready-made text |
-| Health Action Plan | Estimate, category, factors, habits, weight, BMI, and measured blood pressure | A message with *Try Again* |
+| Health Action Plan | Estimate, category, factors, habits, weight, BMI, and measured blood pressure, all from the saved assessment. Also the focus the user ticked, without numbers | A message with *Try Again* |
 | Care Navigator | The question, the last 10 messages, category and three factors | A message. Emergency and crisis answers still appear |
 | Translation | The saved text or plan week | The original language stays |
 
@@ -271,7 +272,7 @@ Name, email, account number and password are never sent. Emails, MyKad numbers a
 
 A question about suicide gets a fixed answer with help lines and is not sent to the AI. Emergency symptoms always get the 999 message.
 
-**Health Action Plan:** 7 days, or 30 days built one week at a time. Every day has morning, afternoon and evening tasks. The server adds the dates. There is one plan per prediction, and the ticks are kept in the browser only.
+**Health Action Plan:** 7 days, or 30 days built one week at a time. Every day has morning, afternoon and evening tasks. The server adds the dates. A focus is only a preference: the safety rules come after it in the prompt, and it is left out when it does not fit the assessment (`possible_focus` in `llm_service.py`). A plan that an older version made from simulated values has `from_simulation` and a note on the page. There is one plan per prediction, and the ticks are kept in the browser only.
 
 **Care Navigator:** the conversation is not saved by CardioXplain.
 

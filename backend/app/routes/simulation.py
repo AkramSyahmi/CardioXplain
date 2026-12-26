@@ -5,7 +5,7 @@ from app import db
 from app.auth import login_required
 from app.models import from_older_model, latest_prediction, log_event
 from app.routes.predict import SHAP_ERROR
-from app.services.llm_service import DISCLAIMER, simulation_narrative
+from app.services.llm_service import DISCLAIMER, possible_focus, simulation_narrative
 from app.services.ml_service import predict_probability
 from app.services.shap_service import explain
 from app.validation import amount_record_conflict, assessment_problems, read_json, reply_language
@@ -16,6 +16,18 @@ simulation_bp = Blueprint("simulation", __name__)
 NO_ASSESSMENT = "Please complete a Risk Assessment first."
 # UC-500 rule: only lifestyle values change; BMI changes through weight. Clinical values stay fixed.
 CHANGEABLE = ("smoke", "alco", "active", "weight", "cigarettes_per_day", "drinks_per_week", "activity_minutes")
+
+
+# The change in each habit that is healthier. Weight is left out: what is better depends on the person.
+HEALTHIER = {"smoking": (("smoke", "cigarettes_per_day"), -1), "alcohol": (("alco", "drinks_per_week"), -1),
+             "exercise": (("active", "activity_minutes"), 1)}
+
+
+def focus_for(prediction, names):
+    """The names that fit the saved assessment, in a fixed order (CHANGES.md #114)."""
+    values = prediction.inputs
+    return [name for name in possible_focus(prediction.risk_category, values.to_dict(), values.age, prediction.measured_pressure())
+            if name in names]
 
 
 def _score(risk_score):
@@ -70,11 +82,16 @@ def simulate():
     lang = reply_language()
     narrative, source = simulation_narrative(original, simulated, changed, points, lang, prediction.estimated_fields or [])
 
+    tried = [focus for focus, (names, better) in HEALTHIER.items()
+             if any(changed[name][0] is not None and (changed[name][1] - changed[name][0]) * better > 0 for name in names if name in changed)]
+
     # Nothing is stored except the log (UC-500 post-condition).
     log_event("SIMULATE", f"prediction_id={prediction.prediction_id}", user_id=g.user.user_id)
     db.session.commit()
     return jsonify(original=original, simulated=simulated,
                    change_percent_points=points,
+                   # Healthier habits only, without the values: what the user may choose as a focus for a health plan.
+                   plan_focus=focus_for(prediction, tried),
                    # Set when the saved score was made before the smoking change, so the page can tell the two apart.
                    saved_percent=risk_percent(prediction.risk_score) if from_older_model(prediction) else None,
                    narrative={"text": narrative, "source": source, "language": lang}, disclaimer=DISCLAIMER)

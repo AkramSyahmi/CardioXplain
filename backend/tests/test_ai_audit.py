@@ -199,10 +199,6 @@ def test_plan_is_careful_with_risky_profiles(client, user_headers, fake_llm, val
     assert words in plan_prompt(client, user_headers, fake_llm, {**valid_input, **changes})
 
 
-def test_plan_for_a_what_if_weight_that_is_too_low(client, user_headers, fake_llm, valid_input):
-    assert "underweight" in plan_prompt(client, user_headers, fake_llm, valid_input, lifestyle={"weight": 45})
-
-
 def test_an_unsafe_plan_says_why(client, user_headers, fake_llm, valid_input):
     client.post("/api/predict", json=valid_input, headers=user_headers)
     fake_llm.reply = calendar_week(step_text="Take aspirin after breakfast")

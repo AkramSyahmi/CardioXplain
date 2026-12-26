@@ -17,6 +17,8 @@ import Skeleton from "../components/Skeleton.jsx";
 import TranslationNote from "../components/TranslationNote.jsx";
 import usePlanTranslation from "../usePlanTranslation.js";
 
+// What the user may ask the plan to pay more attention to. The backend checks again that it fits the assessment.
+const FOCUS = { smoking: "Fewer cigarettes", alcohol: "Less alcohol", exercise: "More exercise" };
 const NO_PLAN_YET = "No health action plan yet.";
 
 function daysPlanned(calendar) {
@@ -61,11 +63,12 @@ function Failure({ failed, retry }) {
 }
 
 export default function PlanPage() {
-  // A1: values sent from the What-If simulator replace the assessment values.
-  // The browser keeps them for the Back button, so values from another account are left out.
+  // A1: the What-If simulator suggests what to focus on, never values (CHANGES.md #114).
+  // The browser keeps it for the Back button, so a suggestion from another account is left out.
   const { user } = useAuth();
   const sent = useLocation().state;
-  const lifestyle = sent?.user_id === user.user_id ? sent.lifestyle : undefined;
+  const suggested = (sent?.user_id === user.user_id && sent.focus) || [];
+  const [focus, setFocus] = useState([]); // chosen by the user, so nothing is ticked at first
   const [plan, setPlan] = useState(null);
   const [disclaimer, setDisclaimer] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -137,7 +140,7 @@ export default function PlanPage() {
   }
 
   function generate() {
-    request("/action-plan", lifestyle ? { length, lifestyle } : { length }, t("Generating your plan... (this can take up to 45 seconds)"),
+    request("/action-plan", focus.length ? { length, focus } : { length }, t("Generating your plan... (this can take up to 45 seconds)"),
       { kind: "new", week: 1, length, replaces: Boolean(plan) });
   }
 
@@ -146,9 +149,20 @@ export default function PlanPage() {
     && <Failure failed={failed} retry={() => request(failed.path, failed.body, failed.waitingText, failed.job)} />;
   const createForm = (
     <div className="plan-create-body">
-      {lifestyle && <p className="chip">{t("Using your What-If values.")}</p>}
       {notice && <p className="help">{t(notice)}</p>}
       {plan && <p className="help plan-replace">{desktop && <Icon name="alert" size={18} />}{t("A new plan replaces this one. Your ticks do not carry over.")}</p>}
+      {suggested.length > 0 && (
+        <fieldset className="plan-length plan-focus" disabled={desktop && Boolean(busy)}>
+          <legend>{t("Focus (optional)")}</legend>
+          {suggested.map((name) => (
+            <label key={name} className="choice">
+              <input type="checkbox" checked={focus.includes(name)}
+                onChange={() => setFocus(focus.includes(name) ? focus.filter((other) => other !== name) : [...focus, name])} /> {t(FOCUS[name])}
+            </label>
+          ))}
+          <p className="help">{t("Your plan always follows your saved assessment and its safety advice first.")}</p>
+        </fieldset>
+      )}
       <fieldset className="plan-length" disabled={desktop && Boolean(busy)}>
         <legend>{t("Plan length")}</legend>
         {desktop ? (
@@ -236,6 +250,12 @@ export default function PlanPage() {
             <span>{t(disclaimer)}</span> {t("Ask a doctor before you start new exercise, and stop if you feel dizzy, breathless or have chest pain.")}
           </p>
           <TranslationNote {...translation} />
+          {plan.from_simulation && (
+            <p role="note" className="plan-old">
+              <Icon name="alert" />
+              <span>{t("This plan was made from values you tried in the What-If Simulator, not from your assessment, so it can miss advice that is important for you. Please make a new plan below.")}</span>
+            </p>
+          )}
           {problem}
           {calendar ? (
             <>

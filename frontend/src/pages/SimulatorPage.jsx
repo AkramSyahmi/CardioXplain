@@ -259,9 +259,10 @@ export default function SimulatorPage() {
     </section>
   );
   const next = simulation && (
-    <NextStep title={t("Turn these changes into daily tasks")} about={t("The Health Action Plan uses the values you tried here.")}>
-      <button type="button" onClick={() => navigate("/plan", { state: { lifestyle: sentChanges, user_id: user.user_id } })}>
-        {t("Create a health plan with these values")}
+    <NextStep title={t("Make a plan from your assessment")}
+      about={`${t("The Health Action Plan uses your saved assessment. It does not use the numbers you tried here.")}${simulation.plan_focus?.length ? ` ${t("You can choose what to focus on.")}` : ""}`}>
+      <button type="button" onClick={() => navigate("/plan", { state: { focus: simulation.plan_focus, user_id: user.user_id } })}>
+        {t("Go to Health Action Plan")}
       </button>
     </NextStep>
   );

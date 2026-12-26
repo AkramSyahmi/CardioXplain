@@ -511,12 +511,32 @@ PLAN_SECONDS = 20  # what writing one week needs (measured: 12 to 21 s)
 HEAVY_DRINKING = 35  # drinks a week. From about here the plan must not tell someone to stop at once (this project's choice)
 
 
+def _light_workouts(category, lifestyle, age, pressure):
+    """True for somebody who should ask a doctor before starting new exercise."""
+    return (category == "High" or (pressure is not None and very_high_pressure(*pressure))
+            or lifestyle["bmi"] < UNDERWEIGHT or (age or 0) > TRAINED_AGES[1])
+
+
+# What the user may ask the plan to pay more attention to (CHANGES.md #114). Names only: never a number, never weight.
+PLAN_FOCUS = {"smoking": "smoking fewer cigarettes", "alcohol": "drinking less alcohol", "exercise": "being more active"}
+
+
+def possible_focus(category, lifestyle, age, pressure):
+    """The focus areas that fit this assessment. More exercise is not offered to somebody who needs a doctor's advice
+    first, or who already reaches the guideline. Less alcohol is not offered to a heavy drinker, or when the amount is
+    not known: with that wish the AI suggested stopping at once, which can be dangerous."""
+    drinks = lifestyle.get("drinks_per_week")
+    fits = {"smoking": lifestyle["smoke"], "alcohol": drinks is not None and 0 < drinks < HEAVY_DRINKING,
+            "exercise": not lifestyle["active"] and not _light_workouts(category, lifestyle, age, pressure)}
+    return [name for name in PLAN_FOCUS if fits[name]]
+
+
 def _plan_cautions(category, lifestyle, age, pressure, week):
     """What the plan must respect for this person, whatever the score says (CHANGES.md #103)."""
     urgent = pressure is not None and very_high_pressure(*pressure)
     thin = lifestyle["bmi"] < UNDERWEIGHT
     lines = []
-    if category == "High" or urgent or thin or (age or 0) > TRAINED_AGES[1]:
+    if _light_workouts(category, lifestyle, age, pressure):
         lines.append(f"Because {'the risk is High' if category == 'High' else 'of this profile'}, keep workouts light (e.g. easy "
                      "walking) and include a reminder to see a doctor before starting a new exercise programme.")
     if urgent:
@@ -528,15 +548,16 @@ def _plan_cautions(category, lifestyle, age, pressure, week):
                      "Give regular, filling meals and one habit task to talk to a doctor about weight.")
     if (lifestyle.get("drinks_per_week") or 0) >= HEAVY_DRINKING:
         lines.append("The user drinks a lot. It can be dangerous for heavy drinkers to stop suddenly, so do not tell them to stop "
-                     "at once. Include a habit task to ask a doctor how to cut down safely.")
+                     "at once, and do not plan an alcohol-free day or evening or a number of drinks. Include a habit task to ask a doctor how to cut down safely.")
     return "".join(f"{line}\n" for line in lines)
 
 
 def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in_week, previous_themes=(), lang="en",
-                estimated=(), age=None, pressure=None):
+                estimated=(), age=None, pressure=None, focus=()):
     """One week of the day-by-day calendar plan (UC-1000 steps 3-5).
 
-    lifestyle: smoke, alco, active, weight, bmi and the amounts (may be None). estimated: inputs the user did not
+    lifestyle: the saved assessment's smoke, alco, active, weight, bmi and amounts (may be None), never simulated values.
+    focus: names from PLAN_FOCUS that the user chose; a preference only. estimated: inputs the user did not
     know, so the plan does not treat them as readings (CHANGES.md #96). pressure: (systolic, diastolic) when measured. Returns {"theme", "days"}.
     Raises LLMUnavailable if the LLM fails, the reply has the wrong shape, or any text is unsafe.
     There is no fallback plan (UC-1000 E1 shows a message instead).
@@ -548,6 +569,9 @@ def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in
     progress = (f"Earlier weeks: {'; '.join(previous_themes)}. Make this week slightly more challenging "
                 "and build on them.\n" if previous_themes else "")
     caution = _plan_cautions(category, lifestyle, age, pressure, week)
+    wish = (f"The user would like to pay more attention to: {', '.join(PLAN_FOCUS[name] for name in focus)}. This is only a preference. "
+            "Start from the current lifestyle above with small steps, do not set a target number for it, and follow every "
+            "safety instruction first.\n" if focus else "")
     unknown = ""
     if estimated:
         unknown = (_estimated_rule(estimated) + "Do not base a task on them as if they were a known problem or known to be "
@@ -560,7 +584,7 @@ def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in
         + unknown
         + f"Current lifestyle:\n{profile}\n"
         + f"Write week {week} of {total_weeks} of a health action plan: {days_in_week} days, numbered from 1.\n"
-        + progress + caution
+        + progress + wish + caution
         + "For every day give morning, afternoon and evening blocks. Across each day include meal, workout, "
           "hydration and sleep tasks (and habit tasks for smoking or alcohol if relevant). Every task must be "
           "concrete with exact amounts, durations or times (e.g. '250 ml water', '15-minute brisk walk', "

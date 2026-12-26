@@ -163,19 +163,6 @@ def test_high_risk_plan_asks_for_doctor_before_exercise(client, user_headers, fa
     assert "doctor before starting" in fake_llm.calls[-1]["messages"][-1]["content"]
 
 
-def test_plan_uses_simulated_lifestyle(client, user_headers, assessed, fake_llm):
-    response = make_plan(client, user_headers, {"lifestyle": {"active": 1, "smoke": 0}})
-    assert response.status_code == 201
-    prompt = fake_llm.calls[-1]["messages"][-1]["content"]
-    assert "Physical activity: Yes" in prompt and "Smoking: No" in prompt
-
-
-def test_plan_rejects_bad_lifestyle(client, user_headers, assessed):
-    assert make_plan(client, user_headers, {"lifestyle": {"ap_hi": 120}}).status_code == 400
-    bad = make_plan(client, user_headers, {"lifestyle": {"weight": 5}})
-    assert bad.status_code == 400 and "weight" in bad.get_json()["fields"]
-
-
 def test_old_text_plan_still_shows(client, user_headers, assessed):
     db.session.add(HealthPlan(prediction_id=Prediction.query.one().prediction_id, plan_text="## Week 1\n- Walk"))
     db.session.commit()

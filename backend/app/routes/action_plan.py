@@ -1,12 +1,14 @@
 """UC-1000 View Personalised Health Action Plan (Table 3.26), as a day-by-day calendar (CHANGES.md #25).
 
 The calendar is stored as JSON text in health_plans.plan_text:
-{"format": "calendar", "length": 7 | 30, "start_date": "YYYY-MM-DD", "lifestyle": {...},
+{"format": "calendar", "length": 7 | 30, "start_date": "YYYY-MM-DD", "lifestyle": {...}, "focus": ["smoking", ...],
  "weeks": [{"week": 1, "theme": "...", "days": [{"day": 1, "date": "YYYY-MM-DD", "title": "...",
                                                   "blocks": {"morning": [...], "afternoon": [...], "evening": [...]}}]}]}
 A 30-day plan is built one week at a time (POST /next-week); its last week has 2 days.
 Each week has the language it was written in (CHANGES.md #93; none = English). Translated weeks are kept in
 health_plans.translations, so the original and its order never change and the user's ticks still fit.
+The facts for every week come from the saved assessment (CHANGES.md #114). "lifestyle" is only a copy of them. Before that
+change it could hold values from the What-If simulator, which is how such an old plan is recognised.
 """
 import json
 import math
@@ -19,9 +21,9 @@ from sqlalchemy.exc import IntegrityError
 from app import db
 from app.auth import login_required
 from app.models import HealthPlan, latest_prediction, log_event
-from app.routes.simulation import CHANGEABLE, NO_ASSESSMENT
-from app.services.llm_service import DISCLAIMER, LLMUnavailable, UnsafeReply, health_week, translate_week
-from app.validation import amount_record_conflict, assessment_problems, read_json, reply_language
+from app.routes.simulation import CHANGEABLE, NO_ASSESSMENT, focus_for
+from app.services.llm_service import DISCLAIMER, PLAN_FOCUS, LLMUnavailable, UnsafeReply, health_week, translate_week
+from app.validation import read_json, reply_language
 
 action_plan_bp = Blueprint("action_plan", __name__)
 
@@ -41,6 +43,12 @@ def _calendar_of(plan):
     return data if isinstance(data, dict) and data.get("format") == "calendar" else None
 
 
+def _from_simulation(prediction, calendar):
+    """True for a plan that an older version wrote for simulated values instead of the assessment."""
+    actual = prediction.inputs.to_dict()
+    return any(value != actual[name] for name, value in (calendar.get("lifestyle") or {}).items() if name in CHANGEABLE)
+
+
 def _in_language(week, translations, lang):
     """The week in lang when it is saved in it, else as it was written. Its "language" says which one it is."""
     written = week.get("language", "en")
@@ -53,10 +61,11 @@ def _in_language(week, translations, lang):
 
 def _plan_dict(plan):
     calendar = _calendar_of(plan)
+    simulated = bool(calendar) and _from_simulation(plan.prediction, calendar)
     if calendar:
         calendar["weeks"] = [_in_language(week, plan.translations or {}, reply_language()) for week in calendar["weeks"]]
     # The stored text is only for old plans without a calendar. With one it would send the whole plan twice.
-    return {"plan_text": None if calendar else plan.plan_text, "calendar": calendar,
+    return {"plan_text": None if calendar else plan.plan_text, "calendar": calendar, "from_simulation": simulated,
             "generated_at": plan.generated_at.isoformat(), "prediction_id": plan.prediction_id}
 
 
@@ -66,11 +75,12 @@ def _add_week(prediction, calendar):
     days_in_week = min(7, calendar["length"] - done)
     week_number = len(calendar["weeks"]) + 1
     top = (prediction.shap.all_shap_values if prediction.shap else [])[:3]
-    values = prediction.inputs
-    week = health_week(prediction.risk_category, prediction.risk_score, top, calendar["lifestyle"],
+    # Weeks that were written for simulated values are not something to build on.
+    themes = [] if _from_simulation(prediction, calendar) else [w["theme"] for w in calendar["weeks"]]
+    week = health_week(prediction.risk_category, prediction.risk_score, top, prediction.inputs.to_dict(),
                        week_number, math.ceil(calendar["length"] / 7), days_in_week,
-                       [w["theme"] for w in calendar["weeks"]], reply_language(), prediction.estimated_fields or [], values.age,
-                       None if {"ap_hi", "ap_lo"} & set(prediction.estimated_fields or []) else (values.ap_hi, values.ap_lo))
+                       themes, reply_language(), prediction.estimated_fields or [], prediction.inputs.age,
+                       prediction.measured_pressure(), focus_for(prediction, calendar.get("focus", [])))
     start = date.fromisoformat(calendar["start_date"])
     for offset, day in enumerate(week["days"]):
         number = done + offset + 1
@@ -107,18 +117,15 @@ def create_plan():
     length = data.get("length", 7)
     if length not in LENGTHS or isinstance(length, bool):
         return jsonify(error="Please choose a 7-day or 30-day plan."), 400
-    # A1: lifestyle values from the What-If simulator replace the assessment values.
-    changes = data.get("lifestyle") or {}
-    if not isinstance(changes, dict) or set(changes) - set(CHANGEABLE):
-        return jsonify(error="Only physical activity, smoking, alcohol and weight can be changed in the simulator."), 400
-    if conflict := amount_record_conflict(changes, prediction.inputs.to_dict()):
-        return jsonify(error=conflict), 400
-    values, fields = assessment_problems({**prediction.inputs.to_dict(), **changes})
-    if fields:
-        return jsonify(error="Please correct the highlighted fields.", fields=fields), 400
+    # A1: the user may choose what the plan pays more attention to. Values from the simulator are never used.
+    focus = data.get("focus") or []
+    if not isinstance(focus, list) or any(not isinstance(name, str) or name not in PLAN_FOCUS for name in focus):
+        return jsonify(error="Please choose a focus from the list."), 400
 
+    values = prediction.inputs.to_dict()
     calendar = {"format": "calendar", "length": length, "start_date": date.today().isoformat(),
-                "lifestyle": {name: values[name] for name in LIFESTYLE_KEYS}, "weeks": []}
+                "lifestyle": {name: values[name] for name in LIFESTYLE_KEYS},
+                "focus": focus_for(prediction, focus), "weeks": []}
     try:
         _add_week(prediction, calendar)
     except LLMUnavailable as error:

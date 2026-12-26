@@ -34,6 +34,8 @@
 
 .plan-generated { color: var(--ink-2); font-weight: 600; }
 .plan-note { margin: 0 0 16px; }
+.plan-old { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 16px; padding: 12px 16px; border-radius: var(--r-md); background: var(--estimated-soft); color: var(--estimated-ink); }
+.plan-old .icon { flex: none; margin-top: 2px; }
 
 /* Desktop: the length as a segmented control, with the button that uses it on the same row. */
 @media (min-width: 1101px) {
@@ -43,6 +45,8 @@
   .plan-create .plan-length { display: grid; gap: 10px; margin: 0; }
   .plan-create .plan-length legend { margin-bottom: 10px; font-weight: 700; }
   .plan-create .plan-length .help { margin: 0; }
+  .plan-create .plan-focus { display: flex; grid-column: 1 / -1; }
+  .plan-focus .help { width: 100%; }
   .plan-create .submit-row { margin: 0; }
 
   /* Generate buttons. While one works it turns light blue and shows a turning ring and its status in the same place. */

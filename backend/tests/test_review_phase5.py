@@ -67,9 +67,6 @@ def test_7_simulation_rejects_a_yes_no_change_on_an_amount_record(client, user_h
     response = client.post("/api/simulation", json={"active": 1}, headers=user_headers)
     assert response.status_code == 400
     assert response.get_json()["error"] == "This assessment uses amounts. Change Exercise minutes per week instead."
-    plan = client.post("/api/action-plan", json={"lifestyle": {"smoke": 0}}, headers=user_headers)
-    assert plan.status_code == 400
-    assert plan.get_json()["error"] == "This assessment uses amounts. Change Cigarettes per day instead."
 
 
 def test_7_predict_rejects_a_yes_no_value_that_disagrees_with_its_amount(client, user_headers, fake_llm, valid_input):

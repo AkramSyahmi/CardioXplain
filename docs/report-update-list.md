@@ -82,12 +82,12 @@ Credit the 3D heart on the login page as written in the README credits.
 | Table 3.18, UC-200 | 116 | Precondition: notice accepted. Give the ranges (age 18 to 100, height 120 to 250 cm). A1: the ready-made text is also used when the numbers or category in the AI text are wrong | A |
 | Table 3.19, UC-300 | 119 | When SHAP fails, the score is still shown | B |
 | Table 3.20, UC-400 E1 | 122 | A ready-made text is shown, not "currently unavailable" | A |
-| Table 3.21, UC-500 | 125 | Both estimates use the current model. Nothing is saved | B |
+| Table 3.21, UC-500 | 125 | Both estimates use the current model. Nothing is saved. The values are not used for a health plan | B |
 | Table 3.22, UC-600 | 128 | An old explanation can be translated and is then saved | B |
 | Table 3.23, UC-700 | 130 | Add emergency and crisis answers and the blocked reply | A |
 | Table 3.24, UC-800 | 132 | The actions are now in a row menu. An administrator also cannot demote their own account | B |
 | Table 3.25, UC-900 | 135 | "Anonymous" fits the totals but not the activity log, which shows account numbers | A |
-| Table 3.26, UC-1000 | 137 | One plan per result, and a new assessment starts without a plan | B |
+| Table 3.26, UC-1000 | 137 | One plan per result, and a new assessment starts without a plan. A1 must change: the plan uses the saved assessment only. The simulator may suggest a focus that the user can tick, never its values | A |
 
 ## 6. Chapter 3, data design
 

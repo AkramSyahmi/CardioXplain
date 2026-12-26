@@ -57,9 +57,9 @@ test("Back never shows the result or the What-If values of the account that sign
   expect(await screen.findByText("Prediction not found.")).toBeInTheDocument();
   expect(screen.queryByText("Risk score")).not.toBeInTheDocument();
   unmount();
-  renderApp({ pathname: "/plan", state: { lifestyle: { smoke: 0 }, user_id: USER.user_id } });
+  renderApp({ pathname: "/plan", state: { focus: ["smoking"], user_id: USER.user_id } });
   expect(await screen.findByRole("button", { name: "Generate my plan" })).toBeInTheDocument();
-  expect(screen.queryByText("Using your What-If values.")).not.toBeInTheDocument();
+  expect(screen.queryByRole("checkbox", { name: "Fewer cigarettes" })).not.toBeInTheDocument();
 });
 
 test("phones also say when an estimate changed by less than 0.1 points", async () => {
