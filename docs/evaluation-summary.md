@@ -4,13 +4,13 @@ Date: 2026-12-25. One place for the final test, model and audit results. The det
 
 ## 1. Automated tests
 
-Run again on 2026-12-26 for Phase 20.5 (the saved output file is still from 2026-12-25):
+Run again on 2026-12-26 for Phase 20.7. All figures of that day are in `phase-20-7-release-readiness.md`. On 2026-12-25 the numbers were 401 backend tests, and 486 before the fixes of Phase 20.7:
 
 | Suite | Result | Evidence |
 |---|---|---|
-| Backend (pytest) | **486 passed, 0 failed** (112 s) | `backend/tests/results.txt` |
+| Backend (pytest) | **514 passed, 0 failed, 0 skipped** (110 s) | `backend/tests/results.txt` |
 | Frontend (Vitest) | **259 passed, 0 failed**, 26 files | `npm test` |
-| Production build | Works, 582 KB of JavaScript (179 KB compressed) | `npm run build` |
+| Production build | Works, 614 KB of JavaScript (188 KB compressed) | `npm run build` |
 | Lint | No errors, some warnings about live reload | `npm run lint` |
 | npm audit | 0 known vulnerabilities | `npm audit` |
 
@@ -20,17 +20,19 @@ Run again on 2026-12-26 for Phase 20.5 (the saved output file is still from 2026
 | Prediction, unknown values, amounts, smoking, percentage (`test_predict`, `test_unknown_values`, `test_lifestyle_amounts`, `test_smoking_adjustment`, `test_risk_percent`) | 36 |
 | Services and AI safety (`test_services`, `test_ai_audit`, `test_risk_meaning`) | 147 |
 | What-If (`test_simulation`) | 40 |
-| History and language (`test_history`, `test_language`) | 24 |
+| History and language (`test_history`, `test_language`) | 28 |
 | Care Navigator (`test_navigator`) | 13 |
-| Health plan (`test_action_plan`, `test_plan_reliability`, `test_plan_safety`) | 87 |
+| Health plan (`test_action_plan`, `test_plan_reliability`, `test_plan_safety`) | 111 |
 | Administration (`test_admin_users`, `test_admin_monitor`) | 20 |
 | Audits and performance (`test_audit`, `test_performance`, `test_review_phase5`) | 25 |
 | Online UAT server and daily AI limit (`test_uat`) | 11 |
-| **Total** | **486** |
+| **Total** | **514** |
 
 248 of 248 API checks also passed on a running server. That run was before the consent change (#109) and was not repeated. The consent change has its own 14 backend tests.
 
 **Browsers.** On 2026-12-25 the same 16 steps passed in Chrome 159, Edge 159 and Firefox 159 (Playwright's test build, not the normal download) at 1440 x 900: login page with the 3D heart, wrong password, registration, sign-in, form errors, assessment and result, What-If, Care Navigator and its pop-up, history, Malay, sign-out and Back, dashboard, a plan tick kept after reload, administrator pages, and the consent screen with decline. The score was 75% in all three. No page error, sideways scrolling or cut-off button was found. It ran with invented people in the demo database.
+
+On 2026-12-26 a longer journey (21 steps, from registration to sign-out, with a reassessment) passed in Chrome and Firefox in English and in Edge in Malay.
 
 ## 2. Model
 
@@ -77,7 +79,7 @@ The constraints cost very little accuracy. They stop results that make no sense,
 
 | Audit | Result | Report |
 |---|---|---|
-| Functional | 12 bugs found and fixed. 248 of 248 API checks passed. SHAP matched the score for 400 random people within 0.04 percentage points | `functional-audit.md` |
+| Functional | 12 bugs found and fixed. 248 of 248 API checks passed. SHAP matched the score for 400 random people within 0.04 percentage points. Repeated on 2026-12-26 with 600 invented profiles: at most 0.0314 points | `functional-audit.md`, `phase-20-7-release-readiness.md` |
 | AI | 13 problems found and fixed. 158 real replies, none blocked by mistake or missing. 14 of 14 prompt injections refused. 24 of 24 new plans worked after the last fix | `ai-audit.md`, `release-readiness.md` |
 | Performance | 9 bottlenecks fixed. See the table below | `performance-audit.md`, `release-readiness.md` |
 | Security | 11 findings fixed, then recorded consent added. 20 wrong passwords at once: 5 normal refusals, 15 blocked | `security-audit.md` |

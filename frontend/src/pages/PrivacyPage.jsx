@@ -12,7 +12,7 @@ import "./PrivacyPage.css";
 
 // The day this text last changed. A change to what it says needs a new date here, in the line under the title and in
 // models.py: then everybody is asked again.
-export const PRIVACY_VERSION = "2026-12-25";
+export const PRIVACY_VERSION = "2026-12-26";
 
 /** For accounts without a recorded yes: made before the notice existed, by an administrator, or for an older version. */
 function Accept() {
@@ -63,7 +63,7 @@ export function Notice({ asking = false }) {
   const { user } = useAuth();
   return (
     <div className="privacy-page">
-      <PageHeader icon="shield" title={t("Privacy Notice")} lead={t("What CardioXplain does with your information. Last changed on 25 December 2026.")} />
+      <PageHeader icon="shield" title={t("Privacy Notice")} lead={t("What CardioXplain does with your information. Last changed on 26 December 2026.")} />
       {asking && <p className="privacy-ask">{t("Please read this notice and accept it at the end to continue.")}</p>}
       <div className="privacy">
         <div className="privacy-notice">
@@ -81,7 +81,7 @@ export function Notice({ asking = false }) {
             <ul>
               <li>{rich("<b>Your result:</b> the estimate, the risk category, the three main factors with their values, and your smoking, alcohol and exercise answers.")}</li>
               <li>{rich("<b>What-If Simulator:</b> both estimates and the values you changed.")}</li>
-              <li>{rich("<b>Health Action Plan:</b> your result, habits, weight and BMI, and your blood pressure when it is very high.")}</li>
+              <li>{rich("<b>Health Action Plan:</b> your result, habits, weight and BMI, and your blood pressure when it is very high. A plan in Bahasa Melayu is sent once more to check its spelling.")}</li>
               <li>{rich("<b>Care Navigator:</b> your question, the last messages of the chat, your risk category and three main factors.")}</li>
               <li>{rich("<b>Changing the language:</b> the saved explanation or plan that needs a translation.")}</li>
             </ul>

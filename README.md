@@ -50,7 +50,7 @@ ALTER TABLE health_plans ADD COLUMN translations JSON NULL;
 ALTER TABLE health_plans MODIFY plan_text MEDIUMTEXT NOT NULL;          -- CHANGES.md #102
 ```
 
-Then run `flask --app run init-db` once: it adds the new tables `security_events` (CHANGES.md #105) and `privacy_consents` (#109). Run it before starting the new version. Everyone has to sign in again, and general users must accept the Privacy Notice once.
+Then run `flask --app run init-db` once: it adds the new tables `security_events` (CHANGES.md #105) and `privacy_consents` (#109). Run it before starting the new version. Everyone has to sign in again, and general users must accept the Privacy Notice once. The notice changed on 26 Dec 2026, so they are asked once more.
 
 When the text of the Privacy Notice changes, change its date in `backend/app/models.py` and `frontend/src/pages/PrivacyPage.jsx`. Then everyone is asked again, and the older records stay.
 
@@ -85,6 +85,7 @@ Quick login while testing: copy `frontend/.env.local.example` to `frontend/.env.
 - `docs/technical-reference.md`: architecture, ERD, data dictionary, workflows and API
 - `docs/requirements.md`: functional and non-functional requirements with status
 - `docs/uat-online.md`: temporary address for online user testing
+- `docs/phase-20-7-release-readiness.md`: latest regression, results and readiness (2026-12-26)
 - `docs/evaluation-summary.md`: tests, model metrics, audits, limitations and deployment blockers
 - `docs/report-update-list.md`: what must change in the FYP report
 - `CHANGES.md`: every change from the proposal

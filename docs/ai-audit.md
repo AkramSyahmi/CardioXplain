@@ -72,9 +72,19 @@ The before and after texts were counted with word searches, and samples were rea
 - Only some explanations repeat that the categories are not clinical (12 of 48). The result page always says it.
 - Malay replies sometimes have small spelling mistakes. No fluent reviewer or clinician has checked the texts yet.
 - Older saved explanations were not rewritten.
-- The heavy drinking limit (35 drinks a week) is this project's own choice.
+- The heavy drinking limit (35 drinks a week) is this project's own choice. The reason and source of every limit are in `technical-reference.md`, 4.7.
 
 ## Sources
 
 - Blood pressure over 180/120: [American Heart Association](https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/high-bp-top-10), [Harvard Health](https://www.health.harvard.edu/heart-health/the-new-blood-pressure-guidelines-what-you-need-to-know)
 - Help lines: [Find A Helpline Malaysia](https://findahelpline.com/my), [Malay Mail on HEAL 15555](https://www.malaymail.com/news/malaysia/2026/01/06/about-80-malaysians-a-day-turn-to-heal-15555-mental-health-hotline-for-help-says-dzulkefly/204492)
+
+## Added on 2026-12-26 (Phase 20.7)
+
+The pipeline was checked again with ten invented profiles in both languages. Numbers and method: `phase-20-7-release-readiness.md`, part 6. Found and fixed:
+
+- Malay What-If texts praised brisk walking to everybody, also to a person with 192/124 mmHg. The cause was our own word list in the prompt.
+- The Care Navigator could suggest brisk walking to a person in the High category.
+- A title or step such as "Smoke only after breakfast" passed the smoking filter.
+- A translation could turn an easy walk into a brisk one.
+- Later weeks, translated weeks and older plans could miss a fixed warning.

@@ -1,6 +1,6 @@
 # Technical reference
 
-Date: 2026-12-25, code at commit `170734c`. This describes the system as it is built. It was written from the source code, the live MySQL schema, the saved model files and the audit reports. Use it for the final FYP report and EV2.
+Date: 2026-12-25, code at commit `170734c`. Updated on 2026-12-26 for Phase 20.1 to 20.7. This describes the system as it is built. It was written from the source code, the live MySQL schema, the saved model files and the audit reports. Use it for the final FYP report and EV2.
 
 CardioXplain is an educational tool. It is not clinically validated, and nothing here claims legal compliance.
 
@@ -163,7 +163,7 @@ It is used for the attempt limits and for sessions that were signed out. Old row
 |---|---|---|---|
 | consent_id | INT | PK | |
 | user_id | INT | FK users, required | Unique together with `version` |
-| version | VARCHAR(20) | Required | Version of the notice, now `2026-12-25` |
+| version | VARCHAR(20) | Required | Version of the notice, now `2026-12-26` |
 | accepted_at | DATETIME | Required, default current time | First time this version was accepted |
 
 Rows are only added. The program never changes or removes them.
@@ -259,10 +259,11 @@ It shows how the model reacts, not what would happen in real life.
 | Health Action Plan | Estimate, category, factors, habits, weight, BMI, and measured blood pressure, all from the saved assessment. Also the focus the user ticked, without numbers | A message with *Try Again* |
 | Care Navigator | The question, the last 10 messages, category and three factors | A message. Emergency and crisis answers still appear |
 | Translation | The saved text or plan week | The original language stays |
+| Spelling check (Malay plans only) | The texts of the plan week that was just written or translated. No health values are added | The week stays as it was written |
 
 Name, email, account number and password are never sent. Emails, MyKad numbers and Malaysian mobile numbers are removed from chat questions first. Names and addresses typed in the chat cannot be recognised.
 
-**Time limits:** 10 seconds for short texts, 45 seconds for a plan week. An incomplete plan week is asked for once more when at least 20 seconds are left.
+**Time limits:** 10 seconds for short texts, 45 seconds for a plan week. An incomplete plan week is asked for once more when at least 20 seconds are left. One known bracket mistake in the AI's JSON is repaired first (`STEPS_NOT_CLOSED`), and the week must still pass every check.
 
 **Checks on every AI text:**
 
@@ -276,9 +277,22 @@ A question about suicide gets a fixed answer with help lines and is not sent to 
 
 **Health Action Plan:** 7 days, or 30 days built one week at a time. Every day has morning, afternoon and evening tasks. The server adds the dates. A focus is only a preference: the safety rules come after it in the prompt, and it is left out when it does not fit the assessment (`possible_focus` in `llm_service.py`). A plan that an older version made from simulated values has `from_simulation` and a note on the page. There is one plan per prediction, and the ticks are kept in the browser only.
 
-**Plan tasks:** each task has `type`, `task` (short title), `steps` and sometimes `caution`. The amounts belong in the steps. `_add_cautions` in `llm_service.py` adds fixed warnings after the AI has answered, so they do not depend on the AI. A plan saved before `caution` existed is shown as it was saved. There, steps with a safety word start open.
+**Plan tasks:** each task has `type`, `task` (short title), `steps` and sometimes `caution`. The amounts belong in the steps. `add_safeguards` in `llm_service.py` adds fixed warnings after the AI has answered, so they do not depend on the AI. It runs again each time a plan is shown, with the facts of its saved assessment. So older, later and translated weeks have the same warnings. The saved text does not change. In a plan from before `caution` existed, steps with a safety word start open.
 
-**Malay plans:** `MALAY_TASKS` in the prompt asks for natural Malay instructions. `_proofread` then sends all texts of the week to the AI once more and gets back only the corrected ones (mostly 0.5 to 2 seconds, once 9). `_same_message` refuses a correction with another number, another intensity, a lost "jangan" or "doktor", or a much longer text. The full stops stay as they were. `SMOKE_ONE` removes a step that tells the user to smoke. A failure keeps the week as it was written. Translated weeks go through the same check.
+**Malay plans:** `MALAY_TASKS` in the prompt asks for natural Malay instructions. `_proofread` then sends all texts of the week to the AI once more and gets back only the corrected ones (mostly 0.5 to 2 seconds, once 9). `_same_message` refuses a correction with another number, another intensity, a lost "jangan" or "doktor", or a much longer text. The full stops stay as they were. `SMOKE_ONE` finds a title or step that tells the user to smoke. Such a step is removed. When the title is the problem, or no other step is left, the whole task becomes "Skip one cigarette today". Limits such as "Smoke no more than 5 cigarettes" stay. A failure keeps the week as it was written. Translated weeks go through the same check, and a translation that turns an easy walk into a brisk one is refused.
+
+**Limits used for safety texts.** They choose a warning. They do not change the score.
+
+| Limit | Used for | Reason and source |
+|---|---|---|
+| Blood pressure over 180 and/or 120 | "Contact a doctor soon", easy exercise only | [American Heart Association, 2025 guideline](https://professional.heart.org/en/science-news/2025-high-blood-pressure-guideline/top-things-to-know): severe hypertension is over 180/120 mmHg |
+| BMI under 18.5 | No weight-loss advice, easy exercise only | [World Health Organization](https://apps.who.int/nutrition/landscape/help.aspx?helpid=420): underweight in adults |
+| 150 minutes of exercise a week | "Active" Yes or No for the model | [World Health Organization](https://www.who.int/news-room/fact-sheets/detail/physical-activity): at least 150 minutes of moderate activity |
+| Age over 65 | Easy exercise only | This project's choice: the end of the training ages. Not a clinical limit |
+| 35 drinks a week | "Do not stop suddenly" | This project's choice. [NICE CG100](https://www.nice.org.uk/guidance/cg100/chapter/Recommendations) says that a sudden stop can cause severe withdrawal in dependent drinkers, but gives no weekly number. 35 a week is 5 a day, about 9 UK units. UK guidance describes moderate dependence at about 15 to 30 units a day, so the warning starts earlier |
+| Category High | Easy exercise only | This project's choice, to be careful |
+
+No clinician has checked these limits or the warning texts.
 
 **Guided tour:** `TourProvider` in `tour.jsx` stands above the pages and knows who may see the tour (`general_user` with `privacy_accepted`) and which button started it. `DashboardPage` shows `components/GuidedTour.jsx` when it is open. Another page, another account or signing out closes it. Pages with input that would be lost mark it with `data-unsaved`, and `Layout` asks before it leaves them. Nothing is written to the browser or the database.
 
@@ -290,7 +304,7 @@ A question about suicide gets a fixed answer with help lines and is not sent to 
 
 - Model Performance shows the saved test metrics, usage numbers and the activity log. It shows no health answers.
 - User Management can create users, change roles, activate or deactivate accounts and set a temporary password.
-- An administrator cannot deactivate or demote themselves, and the last active administrator cannot be removed.
+- An administrator cannot deactivate themselves. The last active administrator cannot be deactivated or demoted. With another active administrator, they can give up their own role.
 
 ## 5. API endpoints
 

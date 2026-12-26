@@ -55,3 +55,5 @@ This is not a bug in the login code. One sign-in, a double click and the Enter k
 ## Not tested
 
 Firefox and Safari, a real phone, a screen reader, many users at once, a published website, and whether the Malay sounds natural to a fluent speaker. AI answers differ each time, so the AI checks are samples.
+
+> Repeated on 2026-12-26 after Phase 20: `phase-20-7-release-readiness.md`. The results above stay as they were measured on 2026-12-25.

@@ -2,6 +2,8 @@
 
 Date: 2026-12-25. Tested on this laptop in one Chromium browser, with invented people in a separate database and the real DeepSeek AI. How to run the demonstration: `demo-guide.md`.
 
+> Rehearsed again on 2026-12-26 from a clean copy: all 10 steps gave the expected results (`phase-20-7-release-readiness.md`, part 11).
+
 **Result: ready for a supervised demonstration on this laptop. Not ready for the public** (see `security-audit.md`).
 
 ## Problems found and fixed
@@ -76,7 +78,7 @@ This is for the XGBoost score. The smoking adjustment, which changes a smoker's 
 
 ## Still to do for EV2
 
-1. UAT with real testers. No UAT result exists yet, and none was made up.
+1. Formal UAT with real testers. No formal UAT result exists yet, and none was made up.
 2. Malay review by a fluent speaker.
 3. One practice on the real projector and network.
 4. New screenshots in the report, and the poster.

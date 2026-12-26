@@ -38,7 +38,7 @@ The attempts and ended sessions are in a new table, `security_events`. It holds 
 
 ## What DeepSeek receives
 
-No name, email, account number or password (tested). It receives the estimate, category, three main factors with their values, and habits for an explanation; the changed values for What-If; weight and BMI as well for a plan; and the question, recent chat, category and three factors for the Navigator. Each is used in the text, so nothing more was removed.
+No name, email, account number or password (tested). It receives the estimate, category, three main factors with their values, and habits for an explanation; the changed values for What-If; weight and BMI as well for a plan; and the question, recent chat, category and three factors for the Navigator. Since 2026-12-26 a Malay plan week is sent once more for a spelling check: only its own texts, no health values, name or account. The Privacy Notice says so, and its date changed, so everybody is asked to accept it again. Each is used in the text, so nothing more was removed.
 
 DeepSeek's own privacy policy says it does not cover people who use other companies' apps built on its service. How long DeepSeek keeps this data, and whether it uses it for training, could not be confirmed for this kind of use.
 

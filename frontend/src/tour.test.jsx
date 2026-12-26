@@ -155,7 +155,7 @@ test("the tour is in Malay too", async () => {
   await click("Lihat Panduan Ringkas");
   const dialog = await card("Selamat datang ke CardioXplain");
   expect(within(dialog).getByText("1 daripada 6")).toBeInTheDocument();
-  expect(within(dialog).getByRole("button", { name: "Langkau Panduan" })).toBeInTheDocument();
+  expect(within(dialog).getByRole("button", { name: "Langkau" })).toBeInTheDocument();
 });
 
 test("the card stays inside the window", () => {

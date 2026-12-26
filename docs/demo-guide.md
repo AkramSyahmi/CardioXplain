@@ -16,7 +16,7 @@ On the day, about 10 minutes before:
 - [ ] MySQL80 is running (Windows Services).
 - [ ] The internet works.
 - [ ] Stop `python run.py` if it is running. The demo uses the same port.
-- [ ] In `backend`: `venv\Scripts\python demo.py reset` (about 1 minute). Each line must say `explanation from: llm`, and each plan must say `ready`. If a plan says `FAILED`, run it again.
+- [ ] In `backend`: `venv\Scripts\python demo.py reset` (about 1 to 2 minutes). Each line must say `explanation from: llm`, and each plan must say `ready`. If a plan says `FAILED`, run it again.
 - [ ] In `backend`: `venv\Scripts\python demo.py`. Leave this window open.
 - [ ] In `frontend`: `npm run dev`, then open http://localhost:5173.
 - [ ] Browser at 100% zoom, window at least 1366x768, language English.
@@ -37,7 +37,7 @@ Quick login needs `frontend/.env.local` (see README). Without it, use `user@demo
 ## Sequence (about 10 minutes)
 
 1. **Login page.** Say what the system is: an educational tool, not a diagnosis. Click *Create account* to show the privacy box, then go back.
-2. **Dashboard.** Quick login as Test user. Farid went from 91% to 69%. Show the three biggest pushes.
+2. **Dashboard.** Quick login as Test user. *Quick Tour* in the sidebar is optional: six short steps, Escape closes it. Farid went from 91% to 69%. Show the three biggest pushes.
 3. **Health Action Plan.** Show it now, before the new assessment. Tick a task, then show the same tick on the Dashboard under *Today's plan*.
 4. **New Assessment.** The note at the top says that a new result hides the running plan. Say why: a plan belongs to one result. After *Predict Risk* a dialog asks "Start a new assessment?": choose *Submit Assessment*. Enter: age 48, male, 172 cm, 82 kg, blood pressure 138/88, cholesterol *Above normal*, glucose *Normal*, 10 cigarettes a day, 0 drinks, 30 minutes of exercise. The result is **75%, High**.
 5. **Result.** Show the main factors. Then open "Explore detailed AI explanation" and show the SHAP chart: it starts at the baseline, and the effects add up to the score. Then read the explanation in plain words.
@@ -47,7 +47,7 @@ Quick login needs `frontend/.env.local` (see README). Without it, use `user@demo
 9. **Bahasa Melayu.** Change the language in the sidebar.
 10. **Administrator.** Sign out, then quick login as Test admin. Show Model Performance, then User Management. Your own Deactivate is not available. To show the privacy safeguard, create a general user here and sign in with it: the Privacy Notice comes first.
 
-A plan belongs to one result. After step 4 the plan page is empty until you generate a new plan (about 16 seconds, at most 45). Aminah and Raju show the Low and High groups with their own plans.
+A plan belongs to one result. After step 4 the plan page is empty until you generate a new plan (about 20 seconds, at most 45). Aminah and Raju show the Low and High groups with their own plans.
 
 ## If something goes wrong
 
@@ -60,6 +60,12 @@ A plan belongs to one result. After step 4 the plan page is empty until you gene
 | No quick login buttons | `.env.local` is missing, or this is the production build | Sign in with email and password |
 | Port 5000 is in use | `run.py` is still running | Close that window first |
 | Signed out suddenly | The login lasts 8 hours, and signing out in one tab signs out all tabs | Sign in again |
+
+**When the AI is slow or down (tested without an AI key).** The assessment, score, SHAP chart, What-If numbers, history and administrator pages all work. Only the texts change:
+
+1. Explanations use the ready-made text. Continue as normal.
+2. Show the plan that `demo.py reset` already made for Farid (before step 4), Aminah or Raju. Do not generate a new one.
+3. The Care Navigator shows a message. Explain it, and show the screenshot of an answer.
 
 ## Questions you may be asked
 

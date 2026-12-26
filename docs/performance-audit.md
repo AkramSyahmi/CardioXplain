@@ -68,3 +68,7 @@ Backend 340 passed and frontend 199 passed, including 17 new performance tests (
 - Admin statistics still read the whole log table. An index would help with far more logs, but needs a database change.
 - The backend needs about 3.5 s to start, mostly for loading SHAP.
 - All numbers come from one laptop. A server will give other numbers.
+
+## Measured again on 2026-12-26 (Phase 20.7)
+
+The code of the API did not get slower in a way that matters. The table, the AI times and the cause of the earlier "503" are in `phase-20-7-release-readiness.md`, part 7. The results above stay as they were measured on 2026-12-25.

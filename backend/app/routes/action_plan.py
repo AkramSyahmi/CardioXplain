@@ -22,7 +22,7 @@ from app import db
 from app.auth import login_required
 from app.models import HealthPlan, latest_prediction, log_event
 from app.routes.simulation import CHANGEABLE, NO_ASSESSMENT, focus_for
-from app.services.llm_service import DISCLAIMER, PLAN_FOCUS, LLMUnavailable, UnsafeReply, health_week, translate_week
+from app.services.llm_service import DISCLAIMER, PLAN_FOCUS, LLMUnavailable, UnsafeReply, add_safeguards, health_week, translate_week
 from app.validation import read_json, reply_language
 
 action_plan_bp = Blueprint("action_plan", __name__)
@@ -64,6 +64,9 @@ def _plan_dict(plan):
     simulated = bool(calendar) and _from_simulation(plan.prediction, calendar)
     if calendar:
         calendar["weeks"] = [_in_language(week, plan.translations or {}, reply_language()) for week in calendar["weeks"]]
+        inputs = plan.prediction.inputs
+        for week in calendar["weeks"]:  # with the facts of the saved assessment, also for plans from before these rules
+            add_safeguards(week, plan.prediction.risk_category, inputs.to_dict(), inputs.age, plan.prediction.measured_pressure(), week["language"])
     # The stored text is only for old plans without a calendar. With one it would send the whole plan twice.
     return {"plan_text": None if calendar else plan.plan_text, "calendar": calendar, "from_simulation": simulated,
             "generated_at": plan.generated_at.isoformat(), "prediction_id": plan.prediction_id}

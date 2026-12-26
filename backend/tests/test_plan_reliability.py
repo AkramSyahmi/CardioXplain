@@ -1,5 +1,6 @@
 """Real ways a health plan reply went wrong (docs/demo-readiness.md, CHANGES.md #106)."""
 import json
+import re
 
 import pytest
 
@@ -66,3 +67,24 @@ def test_an_unsafe_plan_is_not_tried_again(app, monkeypatch):
     with pytest.raises(llm.UnsafeReply):
         week()
     assert len(calls) == 1
+
+
+def test_a_misplaced_bracket_does_not_cost_the_week(app):
+    """CHANGES.md #121: the mistake is from a real reply. The words must come back unchanged."""
+    from app.services.llm_service import parse_week
+    text = calendar_week()
+    broken = re.sub(r'"\]\}(?=, \{"type")', '"}]}', text, count=1)
+    with pytest.raises(ValueError):
+        json.loads(broken)
+    assert parse_week(broken, 7) == parse_week(text, 7)
+
+
+def test_a_week_without_its_evening_is_still_refused(app):
+    """CHANGES.md #121: the repair must not turn a reply with a missing part into a plan."""
+    from app.services.llm_service import LLMUnavailable, parse_week
+    week = json.loads(calendar_week())
+    for day in week["days"]:
+        day["blocks"]["afternoon"] += day["blocks"].pop("evening")
+    broken = re.sub(r'"\]\}(?=, \{"type")', '"}]}', json.dumps(week))
+    with app.app_context(), pytest.raises(LLMUnavailable):
+        parse_week(broken, 7)

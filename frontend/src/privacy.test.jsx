@@ -40,7 +40,7 @@ test("an account needs the privacy box, which starts empty", async () => {
   expect(api).not.toHaveBeenCalled();
   await userEvent.click(box);
   await userEvent.click(screen.getByRole("button", { name: "Create my account" }));
-  await waitFor(() => expect(JSON.parse(api.mock.calls[0][1].body)).toMatchObject({ privacy_accepted: true, privacy_version: "2026-12-25" }));
+  await waitFor(() => expect(JSON.parse(api.mock.calls[0][1].body)).toMatchObject({ privacy_accepted: true, privacy_version: "2026-12-26" }));
 });
 
 test("signing out also ends the session on the server, and works when it cannot be reached", async () => {
@@ -105,7 +105,7 @@ describe("an account without a recorded yes", () => {
     await userEvent.click(button);
     expect(await screen.findByRole("heading", { level: 1, name: "New Assessment" })).toBeInTheDocument();
     const call = api.mock.calls.find(([url]) => url === "/api/auth/privacy-consent");
-    expect(JSON.parse(call[1].body)).toEqual({ privacy_accepted: true, privacy_version: "2026-12-25" });
+    expect(JSON.parse(call[1].body)).toEqual({ privacy_accepted: true, privacy_version: "2026-12-26" });
     expect(document.getElementById("main")).toHaveFocus();
   });
 

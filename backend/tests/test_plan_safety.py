@@ -367,3 +367,83 @@ def test_a_step_never_tells_the_user_to_smoke(client, user_headers, fake_llm, as
     assess(USUAL)
     week = week_of(client, user_headers, fake_llm, change)
     assert week["days"][0]["blocks"]["morning"][0]["steps"] == ["Smoke one fewer cigarette than yesterday.", "Tulis perasaan anda sebelum hisap rokok."]
+
+
+# ---- Final regression (CHANGES.md #121) ----
+
+@pytest.mark.parametrize("text, removed", [
+    ("Hisap rokok hanya di luar rumah", True), ("Hisap rokok hanya selepas sarapan", True), ("Merokok hanya selepas makan", True),
+    ("Smoke only after breakfast", True), ("Light a cigarette after lunch", True), ("Habiskan satu batang rokok", True),
+    ("Light stretching instead of a cigarette", False), ("Smoke-free morning walk", False), ("Smoke break? Drink water, not a cigarette", False),
+    ("Smoke no more than 6 cigarettes today", False), ("Hisap satu batang rokok kurang daripada semalam", False),
+    ("Tinggalkan satu rokok selepas makan malam", False), ("Catat bilangan rokok yang dihisap", False)])
+def test_what_counts_as_an_instruction_to_smoke(text, removed):
+    from app.services.llm_service import SMOKE_ONE
+    assert bool(SMOKE_ONE.match(text)) == removed
+
+
+@pytest.mark.parametrize("lang, title, safe", [("ms", "Hisap rokok hanya di luar rumah", "Tinggalkan satu batang rokok hari ini"),
+                                                ("en", "Smoke only after breakfast", "Skip one cigarette today")])
+def test_a_title_never_tells_the_user_to_smoke(client, user_headers, fake_llm, assess, lang, title, safe):
+    assess(USUAL)
+    headers = {**user_headers, "Accept-Language": lang}
+    week = week_of(client, headers, fake_llm, lambda task: task.update(task=title, steps=["Go to the balcony."]) if task["type"] == "hydration" else None)
+    changed = week["days"][0]["blocks"]["morning"][0]
+    assert changed["task"] == safe and "Go to the balcony." not in changed["steps"] and len(changed["steps"]) == 1
+    # The other tasks and their order stay, so ticks still fit.
+    assert [task["task"] for task in week["days"][0]["blocks"]["morning"][1:]] == ["Oats with banana"]
+
+
+def test_a_task_with_only_an_instruction_to_smoke_becomes_a_safe_one(client, user_headers, fake_llm, assess):
+    assess(USUAL)
+    week = week_of(client, user_headers, fake_llm, lambda task: task.update(steps=["Smoke one cigarette slowly."]) if task["type"] == "sleep" else None)
+    assert {task["task"] for task in week["days"][0]["blocks"]["evening"]} == {"Grilled fish and vegetables", "Skip one cigarette today"}
+
+
+def test_a_saved_older_plan_gets_the_same_safeguards(client, user_headers, fake_llm, assess):
+    from app import db
+    assess({**USUAL, "ap_hi": 190, "ap_lo": 124})
+    week_of(client, user_headers, fake_llm, lambda task: None)
+    saved = HealthPlan.query.one()
+    calendar = json.loads(saved.plan_text)
+    for day in calendar["weeks"][0]["days"]:
+        day["blocks"]["afternoon"][0].pop("caution")
+        day["blocks"]["morning"][0].update(task="Smoke only after breakfast")
+    saved.plan_text = json.dumps(calendar)
+    db.session.commit()
+    week = client.get("/api/action-plan", headers=user_headers).get_json()["plan"]["calendar"]["weeks"][0]
+    assert all(task["caution"].startswith("Start only after a doctor agrees.") for task in tasks_of(week, "workout"))
+    assert week["days"][0]["blocks"]["morning"][0]["task"] == "Skip one cigarette today"
+    assert "Smoke only" in HealthPlan.query.one().plan_text  # only what is shown changes, not the saved plan
+
+
+def test_the_fixed_warnings_of_a_translated_plan_are_our_own_words(client, user_headers, fake_llm, assess, monkeypatch):
+    from app.services import llm_service as llm
+    assess({**USUAL, "ap_hi": 190, "ap_lo": 124})
+    week_of(client, user_headers, fake_llm, lambda task: None)
+    monkeypatch.setattr(llm, "chat", lambda system, messages, **_: "{}" if "proofread" in system else json.dumps(
+        {k: "Teks" for k in json.loads(messages[0]["content"])}))
+    # The numbers of some texts are lost in this fake translation, so the test only looks at the warnings.
+    monkeypatch.setattr(llm, "_same_numbers", lambda *_: True)
+    reply = client.post("/api/action-plan/translate", json={"week": 1}, headers={**user_headers, "Accept-Language": "ms"}).get_json()
+    week = reply["plan"]["calendar"]["weeks"][0]
+    assert week["language"] == "ms"
+    assert {task["caution"] for task in tasks_of(week, "workout")} == {f"{llm.DOCTOR_FIRST['ms']} {llm.WORKOUT_CAUTION['ms']}"}
+
+
+def test_a_translation_may_not_make_an_easy_walk_brisk(monkeypatch):
+    from app.services import llm_service as llm
+    week = llm.parse_week(calendar_week(), 7)
+    week["days"][0]["blocks"]["afternoon"][0]["task"] = "Easy walk"
+    said = {"Easy walk": "Berjalan pantas", "15-minute brisk walk": "Berjalan pantas 15 minit"}
+    monkeypatch.setattr(llm, "chat", lambda system, messages, **_: "{}" if "proofread" in system else json.dumps(
+        {k: said.get(v, "MS " + v) for k, v in json.loads(messages[0]["content"]).items()}))
+    days = llm.translate_week(week, "ms")["days"]
+    assert [day["blocks"]["afternoon"][0]["task"] for day in days[:2]] == ["Easy walk", "Berjalan pantas 15 minit"]
+
+
+@pytest.mark.parametrize("old, new", [("Berjalan santai 10 minit", "Berlari santai 10 minit"),
+                                      ("Berjalan perlahan-lahan.", "Berjalan perlahan-lahan dengan kuat."),
+                                      ("Berjalan perlahan-lahan.", "Jumpa doktor segera, berjalan perlahan-lahan.")])
+def test_a_correction_may_not_add_effort_or_urgency(monkeypatch, old, new):
+    assert proofread(monkeypatch, {old: new}) == proofread(monkeypatch, {})

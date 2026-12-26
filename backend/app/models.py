@@ -166,7 +166,7 @@ class SecurityEvent(db.Model):
 
 # The day the Privacy Notice last changed. A change to what it says needs a new date here and in PrivacyPage.jsx: then
 # everybody is asked again.
-PRIVACY_VERSION = "2026-12-25"
+PRIVACY_VERSION = "2026-12-26"
 
 
 class PrivacyConsent(db.Model):

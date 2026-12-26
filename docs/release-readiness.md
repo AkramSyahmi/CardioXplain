@@ -1,5 +1,7 @@
 # Final release-readiness report
 
+> This is the report of 2026-12-25. The newer one, after Phase 20, is `phase-20-7-release-readiness.md`.
+
 Date: 2026-12-25. It covers the functional, AI, performance, security and demonstration phases. Everything ran on one laptop, with invented people and separate databases. The saved records were only read. This work was done by the project's own developer tools, not by an independent tester.
 
 ## 1. System readiness
@@ -55,7 +57,8 @@ These are samples. The AI can still answer differently another time.
 |---|---|
 | 20 wrong passwords at the same moment | 5 normal refusals, 15 blocked. Another account could still sign in |
 | Copied login after signing out | Refused |
-| Own or last administrator | Cannot be deactivated or demoted |
+| Own administrator account | Cannot be deactivated |
+| Last administrator | Cannot be deactivated or demoted |
 | Production build | No quick login and none of the four test-account values |
 | Known vulnerabilities | npm 0, Python 1 (section 4) |
 

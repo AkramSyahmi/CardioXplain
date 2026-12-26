@@ -168,3 +168,15 @@ def test_malay_week_prompt(fake_llm):
     health_week("Low", .2, [], v, 1, 1, 7, lang="ms")
     write, proofread = fake_llm.calls  # the plan, then its spelling
     assert "Keep the JSON keys" in write["messages"][0]["content"] and "proofread" in proofread["system"]
+
+
+def test_malay_texts_are_not_steered_towards_brisk_walking(client, user_headers, fake_llm, valid_input):
+    """CHANGES.md #121: the word list named only brisk walking, so the AI praised it to everybody."""
+    assert "pantas" not in llm_service.MALAY_RULE
+    assert "berjalan pantas" in llm_service.MALAY_TASKS and "only a brisk walk is 'berjalan pantas'" in llm_service._translator("ms")
+
+
+@pytest.mark.parametrize("category, told", [("High", True), ("Low", False), (None, False)])
+def test_the_chat_follows_the_exercise_rule_of_the_plan(fake_llm, category, told):
+    llm_service.navigator_reply([{"role": "user", "content": "How do I lower my blood pressure?"}], category, None, (), "ms")
+    assert ("only easy walking, never brisk walking" in fake_llm.calls[-1]["system"]) == told

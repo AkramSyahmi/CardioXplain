@@ -121,7 +121,7 @@ tr:last-child td { border-bottom: 0; }
 .history-table tbody tr td { transition: background-color 0.15s; }
 .history-table tbody tr:hover td { background: var(--panel); }
 .show-more { margin-top: 16px; }
-.table-scroll { overflow-x: auto; max-width: 100%; }
+.table-scroll { position: relative; overflow-x: auto; max-width: 100%; } /* relative: else the hidden words of the links leave the box and widen the page */
 .card table { border: 0; border-radius: 0; margin: 0; }
 .card th { background: none; border-bottom: 2px solid var(--line); }
 /* Row headings (th inside tbody) follow their row: same thin line as the cells, none on the last row. */
