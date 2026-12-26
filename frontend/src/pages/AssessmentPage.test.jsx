@@ -70,17 +70,17 @@ describe("a plan that a new result would hide", () => {
     await fillForm();
     const posts = () => api.mock.calls.filter(([, options]) => options?.method === "POST").map(([url]) => url);
     await userEvent.click(screen.getByRole("button", { name: "Predict Risk" }));
-    let dialog = await screen.findByRole("dialog", { name: "Leave your current plan?" });
+    let dialog = await screen.findByRole("dialog", { name: "Start a new assessment?" });
     expect(posts()).toEqual(["/api/predict?check=1"]); // nothing is saved yet
-    expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
-    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(within(dialog).getByRole("button", { name: "Keep Current Plan" })).toHaveFocus();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Keep Current Plan" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Age (years)")).toHaveValue(50); // cancelling keeps every answer
     expect(screen.getByLabelText("Moderate exercise (minutes per week)")).toHaveValue(200);
     expect(screen.getByRole("button", { name: "Predict Risk" })).toHaveFocus();
     await userEvent.click(screen.getByRole("button", { name: "Predict Risk" }));
     dialog = await screen.findByRole("dialog");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Predict Risk" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Submit Assessment" }));
     expect(await screen.findByRole("heading", { name: "Assessment Result" })).toBeInTheDocument();
     expect(localStorage.getItem(KEY)).toBe('["1-morning-0"]'); // the ticks are not touched
     expect(posts()).toEqual(["/api/predict?check=1", "/api/predict?check=1", "/api/predict"]);

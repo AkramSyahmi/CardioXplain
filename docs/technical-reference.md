@@ -278,6 +278,10 @@ A question about suicide gets a fixed answer with help lines and is not sent to 
 
 **Plan tasks:** each task has `type`, `task` (short title), `steps` and sometimes `caution`. The amounts belong in the steps. `_add_cautions` in `llm_service.py` adds fixed warnings after the AI has answered, so they do not depend on the AI. A plan saved before `caution` existed is shown as it was saved. There, steps with a safety word start open.
 
+**Malay plans:** `MALAY_TASKS` in the prompt asks for natural Malay instructions. `_proofread` then sends all texts of the week to the AI once more and gets back only the corrected ones (mostly 0.5 to 2 seconds, once 9). `_same_message` refuses a correction with another number, another intensity, a lost "jangan" or "doktor", or a much longer text. The full stops stay as they were. `SMOKE_ONE` removes a step that tells the user to smoke. A failure keeps the week as it was written. Translated weeks go through the same check.
+
+**Guided tour:** `TourProvider` in `tour.jsx` stands above the pages and knows who may see the tour (`general_user` with `privacy_accepted`) and which button started it. `DashboardPage` shows `components/GuidedTour.jsx` when it is open. Another page, another account or signing out closes it. Pages with input that would be lost mark it with `data-unsaved`, and `Layout` asks before it leaves them. Nothing is written to the browser or the database.
+
 **One plan per result:** `GET /action-plan` returns the plan of the latest result only. After a new assessment the old plan stays in `health_plans`, but no page or endpoint shows it. The ticks stay in the browser. `planStatus` in `PlanCalendar.jsx` works out the state from the dates and ticks: active, waiting (next week not generated), upcoming, ended or text (an old plan without days). The dashboard, the plan page and the warning on New Assessment all use it.
 
 **Care Navigator:** the conversation is not saved by CardioXplain.

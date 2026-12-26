@@ -183,7 +183,7 @@ export default function NavigatorPage() {
     </>
   );
   const form = (
-    <form className="ask" onSubmit={submit}>
+    <form className="ask" onSubmit={submit} data-unsaved={Boolean(messages.length || question.trim()) || undefined}>
       <label htmlFor="question" className="visually-hidden">{t("Your question")}</label>
       <textarea id="question" ref={input} rows={1} value={question} onChange={(e) => setQuestion(e.target.value)}
         onKeyDown={onKeyDown} maxLength={MAX_QUESTION} aria-describedby="chat-note"

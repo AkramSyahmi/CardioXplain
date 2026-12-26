@@ -1,0 +1,43 @@
+/* The guided tour (GuidedTour.jsx). It sits on the body, over the page and the sidebar. */
+.tour {
+  --ink: #1d1d1f; --ink-2: #515154; --panel: #f5f5f7; --line: #e8e8ed;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  color: var(--ink);
+  animation: fade-in 0.2s ease-out;
+}
+.tour-plain { background: rgba(16, 19, 23, 0.5); } /* no menu item to point at */
+/* The shade is the shadow of the bright spot, so both move as one. */
+.tour-spot { position: absolute; top: -4px; left: -4px; box-sizing: content-box; padding: 4px; border-radius: var(--pill); box-shadow: 0 0 0 200vmax rgba(16, 19, 23, 0.5); }
+@media (max-width: 1100px) { .tour-spot { box-shadow: 0 0 0 2px #fff, 0 0 0 200vmax rgba(16, 19, 23, 0.5); } } /* the phone menu is black */
+.tour-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(348px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 20px 24px 24px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+}
+.tour-moving :is(.tour-spot, .tour-card) { transition: transform 0.28s var(--ease), width 0.28s var(--ease), height 0.28s var(--ease); }
+.tour-head { display: flex; align-items: center; justify-content: space-between; min-height: 40px; color: var(--ink-2); font-size: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tour .tour-skip { min-height: 40px; margin-right: -12px; padding: 0 12px; background: none; color: var(--ink-2); font-weight: 600; }
+.tour .tour-skip:hover { background: var(--panel); color: var(--ink); }
+.tour-progress { height: 3px; margin: 4px 0 18px; border-radius: var(--pill); background: var(--line); overflow: hidden; }
+.tour-progress span { display: block; height: 100%; border-radius: inherit; background: var(--blue); transform-origin: 0 50%; transition: transform 0.28s var(--ease); }
+.tour-words > div { animation: fade-in 0.2s ease-out; }
+.tour h2 { margin: 0 0 8px; font-size: 1.3rem; line-height: 1.25; letter-spacing: -0.025em; }
+.tour p { margin: 0; color: var(--ink-2); line-height: 1.5; text-wrap: pretty; }
+.tour-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+.tour-buttons button { min-height: var(--h-md); min-width: 96px; justify-content: center; }
+.tour .btn-light { border-color: transparent; background: var(--panel); color: var(--ink); }
+.tour .btn-light:hover { background: #e8e8ed; }
+@media (forced-colors: active) {
+  .tour-spot { outline: 3px solid Highlight; }
+  .tour-card { border: 1px solid CanvasText; }
+}

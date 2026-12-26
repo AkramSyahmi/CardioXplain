@@ -68,7 +68,7 @@ test("today's plan shows today's tasks and ticking updates the progress", async 
   localStorage.removeItem("cardioxplain_plan_9_2026-11-14T09:00:00");
 });
 
-test("today's plan starts short, counts what is hidden and can show every task", async () => {
+test("today's plan starts short, counts every task that is left and can show them all", async () => {
   const plan = structuredClone(PLAN);
   const [day] = plan.plan.calendar.weeks[0].days;
   day.blocks.evening = ["One", "Two", "Three"].map((name) => task("habit", name));
@@ -77,13 +77,15 @@ test("today's plan starts short, counts what is hidden and can show every task",
   mockApi({ "GET /auth/me": [200, { user: USER }], "GET /history": [200, HISTORY], "GET /action-plan": [200, plan] });
   renderApp("/dashboard");
   const card = await screen.findByRole("region", { name: "Today's plan" });
-  expect(await within(card).findByText("2 more to do")).toBeInTheDocument();
+  expect(await within(card).findByText("5 tasks remaining")).toBeInTheDocument();
   expect(within(card).getAllByRole("checkbox")).toHaveLength(3);
   await userEvent.click(within(card).getAllByRole("checkbox")[0]);
   expect(within(card).getAllByRole("checkbox")[0]).toBeChecked(); // a ticked task stays, so it can be unticked
+  expect(within(card).getByText("4 tasks remaining")).toBeInTheDocument();
   await userEvent.click(within(card).getByRole("button", { name: "Show All 5" }));
   expect(within(card).getAllByRole("checkbox")).toHaveLength(5);
   expect(within(card).getByText("1 of 5 done")).toBeInTheDocument();
+  expect(within(card).getByText("4 tasks remaining")).toBeInTheDocument(); // the same number, folded or not
   await userEvent.click(within(card).getByRole("button", { name: "Show Fewer" }));
   expect(within(card).getAllByRole("checkbox")).toHaveLength(3); // folded tasks cannot be reached
   expect(card.querySelectorAll("li[inert]")).toHaveLength(2);

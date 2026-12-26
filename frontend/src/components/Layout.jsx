@@ -7,6 +7,8 @@ import { initials } from "../format.js";
 import useMedia from "../useMedia.js";
 import Icon from "./Icon.jsx";
 import LanguageMenu from "./LanguageMenu.jsx";
+import Modal from "./Modal.jsx";
+import { useTour } from "../tour.jsx";
 import "./Layout.css";
 
 // Menu groups: [name, links]. The names show on desktop only; the phone tab bar has icons only.
@@ -40,6 +42,8 @@ function savedHidden() {
 
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
+  const tour = useTour();
+  const [leaving, setLeaving] = useState(false); // the tour would close a page with something typed in it
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const how = useNavigationType();
@@ -61,6 +65,12 @@ export default function Layout({ children }) {
     } catch {
       // not remembered, still works for this visit
     }
+  }
+
+  // Pages whose input is lost when they close mark it with data-unsaved.
+  function replayTour() {
+    if (pathname !== "/dashboard" && document.querySelector("main [data-unsaved]")) setLeaving(true);
+    else tour.start("tour-replay");
   }
 
   function signOut() {
@@ -108,6 +118,12 @@ export default function Layout({ children }) {
               <small>{user.role === "admin" ? t("Administrator") : t("General User")}</small>
             </span>
           </span>
+          {tour.allowed && (
+            <button type="button" id="tour-replay" className="signout tour-button" onClick={replayTour} title={t("Quick Tour")}>
+              <Icon name="compass" />
+              <span className="signout-label">{t("Quick Tour")}</span>
+            </button>
+          )}
           <LanguageMenu />
           <button type="button" className="signout" onClick={signOut} title={t("Sign Out")}>
             <Icon name="logout" />
@@ -116,7 +132,19 @@ export default function Layout({ children }) {
         </div>
       </header>
       <div className="page">
-      <main id="main" tabIndex="-1">{children}</main>
+      <main id="main" tabIndex="-1">
+        {children}
+        {leaving && (
+          <Modal labelledBy="leave-page" returnTo="tour-replay" onClose={() => setLeaving(false)} className="modal-small">
+            <h2 id="leave-page">{t("Leave this page for the tour?")}</h2>
+            <p>{t("The tour runs on the Dashboard. What you have entered on this page will be lost.")}</p>
+            <div className="modal-actions">
+              <button type="button" className="btn btn-light" data-first onClick={() => setLeaving(false)}>{t("Stay Here")}</button>
+              <button type="button" onClick={() => { setLeaving(false); tour.start("tour-replay"); }}>{t("Go to Dashboard")}</button>
+            </div>
+          </Modal>
+        )}
+      </main>
       <footer className="app-footer">
         <p>
           {/* On desktop the name and the year move to the last line. */}

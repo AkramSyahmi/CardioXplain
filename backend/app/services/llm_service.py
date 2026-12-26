@@ -478,8 +478,20 @@ TASK_STYLE = (
     '"steps" has 2 to 4 instructions for that task only, with the exact foods, amounts, durations and times, so the user can '
     "follow them without guessing. Every meal step list says how much of each food. Do not repeat the title in the steps, do not "
     "add up to different amounts than the title says, and leave out general advice that fits any task. "
+    "Never tell the user to smoke or to drink alcohol, not even 'as usual'. "
     '"caution" is one short sentence, only when that task has a risk of its own: when to stop or when to get help, never advice to smoke or drink. Leave it out of all other tasks: the page '
     "already tells everybody to stop if they feel dizzy or breathless. Never put a warning only in the steps.\n"
+)
+
+# Only when the plan is written in Malay. The English examples above gave short word-by-word titles such as "Catat rokok pagi".
+MALAY_TASKS = (
+    " Keep the JSON keys and the type values in English; write only theme, title, task, steps and caution in Bahasa Melayu. "
+    "Write each title as a complete, natural instruction that starts with a verb and keeps its small words (untuk, dengan, pada), "
+    "as a Malaysian nurse would say it. The style, not a list to copy: 'Makan bubur oat dengan pisang untuk sarapan', "
+    "'Makan nasi dengan ikan bakar dan ulam untuk makan tengah hari', 'Berjalan santai selama 10 minit selepas makan', "
+    "'Catat bilangan rokok yang dihisap pagi ini', 'Tinggalkan satu rokok selepas makan malam', 'Tidur sebelum pukul 10.30 malam'. "
+    "The theme and the day titles are natural phrases too, e.g. 'Kurangkan merokok dan lebih banyak bergerak'. Check the spelling of every word. "
+    "Easy walking is 'berjalan santai'; 'berjalan pantas' is brisk walking."
 )
 
 
@@ -580,6 +592,8 @@ WORKOUT_CAUTION = {"en": "Keep it easy. Stop if you feel dizzy, breathless or ha
 DOCTOR_FIRST = {"en": "Start only after a doctor agrees.", "ms": "Mulakan hanya selepas doktor bersetuju."}
 ALCOHOL_CAUTION = {"en": "Do not stop drinking suddenly. Ask a doctor how to cut down safely.",
                    "ms": "Jangan berhenti minum alkohol secara mengejut. Tanya doktor cara mengurangkannya dengan selamat."}
+# An instruction to smoke. A real plan said "Langsaikan satu batang rokok" (finish one) where it meant "skip one".
+SMOKE_ONE = re.compile(r"\s*(?:langsaikan|habiskan|nyalakan|hisap|smoke|light)\b(?!.*(?:kurang|fewer|less)).*(?:rokok|cigarette|smok)", re.IGNORECASE)
 SMOKING = re.compile(r"\bsmok|cigarette|rokok|\bhisap", re.IGNORECASE)  # once the AI's own warning said "smoke slowly as usual"
 ALCOHOL = re.compile(r"alcohol|alkohol|\barak\b|\bdrinks\b|\b(?:your|my|less) drinking\b", re.IGNORECASE)
 
@@ -589,6 +603,7 @@ def _add_cautions(week, category, lifestyle, age, pressure, lang):
     urgent = pressure is not None and very_high_pressure(*pressure)
     heavy = (lifestyle.get("drinks_per_week") or 0) >= HEAVY_DRINKING
     for task in (task for day in week["days"] for tasks in day["blocks"].values() for task in tasks):
+        task["steps"] = [step for step in task["steps"] if not SMOKE_ONE.match(step)] or task["steps"]
         if light and task["type"] == "workout":
             task["caution"] = f"{DOCTOR_FIRST[lang]} {WORKOUT_CAUTION[lang]}" if urgent else WORKOUT_CAUTION[lang]
         elif heavy and ALCOHOL.search(" ".join([task["task"], *task["steps"]])):
@@ -632,6 +647,71 @@ def _plan_cautions(category, lifestyle, age, pressure, week):
     return "".join(f"{line}\n" for line in lines)
 
 
+PROOFREAD_SECONDS = 15  # measured: mostly 0.5 to 2 s, once 9 s
+# Words that carry the meaning or the safety of a sentence. A correction may not add or lose one.
+KEPT_WORDS = re.compile(r"\b(?:(?:pantas|santai|perlahan|ringan|jangan|tidak|tanpa|bukan|berhenti|lebih|sedikit|doktor|klinik"
+                        r"|dua|tiga|empat|lima|enam|tujuh|lapan|sembilan|sepuluh|setengah|separuh)\b|elak|kurang)", re.IGNORECASE)
+
+
+def _same_message(original, corrected):
+    """True when a correction can only have changed the wording."""
+    def kept(text):
+        return sorted(word.lower() for word in KEPT_WORDS.findall(text))
+    return (_same_numbers(original, corrected) and kept(original) == kept(corrected)
+            and len(corrected) <= max(len(original) * 1.8, 60))
+
+
+def _plan_texts(week):
+    """Every different text of a week, numbered: the theme, the day titles, the tasks, their steps and warnings."""
+    tasks = [task for day in week["days"] for block in PLAN_BLOCKS for task in day["blocks"][block]]
+    texts = [week["theme"], *(day["title"] for day in week["days"]),
+             *(text for task in tasks for text in (task["task"], *task["steps"], *filter(None, [task.get("caution")])))]
+    return {str(i): text for i, text in enumerate(dict.fromkeys(texts))}
+
+
+def _with_words(week, words):
+    """The week with some texts replaced: words = {old text: new text}. Days, tasks and their order stay the same."""
+    def say(text):
+        return words.get(text, text)
+    return {"theme": say(week["theme"]), "days": [
+        {"title": say(day["title"]), "blocks": {block: [
+            {**task, "task": say(task["task"]), "steps": [say(step) for step in task["steps"]],
+             **({"caution": say(task["caution"])} if task.get("caution") else {})}
+            for task in day["blocks"][block]] for block in PLAN_BLOCKS}} for day in week["days"]]}
+
+
+def _proofread(week, seconds):
+    """A Malay week with its spelling and unnatural phrases corrected (CHANGES.md #119).
+
+    The AI sometimes misspells a Malay word ("Langau" for "Langkau"), and no rule can list every mistake. It returns only
+    the sentences that need a correction. One that changes a number, the exercise intensity, a "do not" or a doctor's visit
+    is refused. When there is no time or no usable answer, the week stays as it was written.
+    """
+    if seconds < PROOFREAD_SECONDS / 3:
+        return week
+    numbered = _plan_texts(week)
+    system = ("You proofread a health plan written in Malaysian Bahasa Melayu. The user sends a JSON object with numbered "
+              "sentences. Look for misspelled or non-existing words, Indonesian words, missing small words and phrases translated "
+              "word by word that a Malaysian would not say. Correct only those, keep the correction short, and keep every "
+              "number, amount, food, time and warning. The plan helps people smoke and drink less, so a word that says the opposite is a "
+              "mistake too: 'langsaikan' or 'habiskan satu rokok' (finish it) must be 'tinggalkan satu rokok' (skip it). "
+              "'Berjalan santai' (easy) and 'berjalan pantas' (brisk) must stay as they are. "
+              "Reply with JSON only, on one line: the keys of the sentences you changed, each with its corrected sentence. "
+              "Leave out every sentence that is already correct. Reply {} when all are correct.")
+    try:
+        fixed = json.loads(chat(system, [{"role": "user", "content": json.dumps(numbered, ensure_ascii=False)}],
+                                long_reply=True, deadline=min(seconds, PROOFREAD_SECONDS)))
+    except (LLMUnavailable, ValueError):
+        return week
+    if not isinstance(fixed, dict):
+        return week
+    def same_ending(old, new):  # titles have no full stop, and the AI sometimes adds one to a few of them
+        return new.strip().rstrip(".") + ("." if old.endswith(".") else "")
+    return _with_words(week, {numbered[key]: same_ending(numbered[key], text) for key, text in fixed.items()
+                              if key in numbered and isinstance(text, str) and text.strip()
+                              and is_safe(text) and _same_message(numbered[key], text)})
+
+
 def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in_week, previous_themes=(), lang="en",
                 estimated=(), age=None, pressure=None, focus=()):
     """One week of the day-by-day calendar plan (UC-1000 steps 3-5).
@@ -670,8 +750,7 @@ def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in
           "Do not write amounts in mg; use grams, teaspoons, glasses or plain words "
           "(e.g. 'less than 1 teaspoon of salt a day'). Give at least one task in every block.\n"
         + TASK_STYLE + WEEK_FORMAT
-        + (" Keep the JSON keys and the type values in English; write only theme, title, task, steps and caution in Bahasa Melayu. "
-           "Easy walking is 'berjalan santai'; 'berjalan pantas' is brisk walking." if lang == "ms" else "")
+        + (MALAY_TASKS if lang == "ms" else "")
     )
     # Now and then the AI stops after a day or two. It is asked once more, when enough of the promised time is left.
     end = time.monotonic() + current_app.config["LLM_PLAN_TIMEOUT_SECONDS"]
@@ -686,6 +765,8 @@ def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in
     if not is_safe(json.dumps(week_data, ensure_ascii=False)):  # as written, so an unusual space cannot hide a dose
         log_event("LLM_UNSAFE", "health plan rejected")
         raise UnsafeReply("unsafe plan")
+    if lang == "ms":
+        week_data = _proofread(week_data, end - time.monotonic())
     _add_cautions(week_data, category, lifestyle, age, pressure, lang)
     return week_data
 
@@ -785,12 +866,12 @@ def translate_week(week, lang):
 
     A sentence that comes back missing or with another number keeps its original wording.
     """
-    tasks = [task for day in week["days"] for block in PLAN_BLOCKS for task in day["blocks"][block]]
-    texts = [week["theme"], *(day["title"] for day in week["days"]),
-             *(text for task in tasks for text in (task["task"], *task["steps"], *filter(None, [task.get("caution")])))]
-    numbered = {str(i): text for i, text in enumerate(dict.fromkeys(texts))}  # each different sentence once
+    numbered = _plan_texts(week)
+    end = time.monotonic() + current_app.config["LLM_PLAN_TIMEOUT_SECONDS"]
     system = (_translator(lang) + "\nThe user sends a JSON object. Reply with JSON only, on one line: the same keys, with each "
-              "value translated.")
+              "value translated."
+              + (" These are healthy-habit tasks: 'steps for smoking' or 'for alcohol' means cutting down ('mengurangkan merokok', "
+                 "'mengurangkan alkohol')." if lang == "ms" else ""))
     if len(numbered) < 40:
         replies = [chat(system, [{"role": "user", "content": json.dumps(numbered, ensure_ascii=False)}], long_reply=True)]
     else:  # a full week takes about 13 s, so its two halves are translated at the same time
@@ -816,10 +897,5 @@ def translate_week(week, lang):
         log_event("LLM_BAD_PLAN", "plan translation was incomplete")
         raise LLMUnavailable("incomplete translation")
 
-    def say(text):
-        return words.get(text, text)
-    return {"theme": say(week["theme"]), "days": [
-        {"title": say(day["title"]), "blocks": {block: [
-            {**task, "task": say(task["task"]), "steps": [say(step) for step in task["steps"]],
-             **({"caution": say(task["caution"])} if task.get("caution") else {})}
-            for task in day["blocks"][block]] for block in PLAN_BLOCKS}} for day in week["days"]]}
+    translated_week = _with_words(week, words)
+    return _proofread(translated_week, end - time.monotonic()) if lang == "ms" else translated_week

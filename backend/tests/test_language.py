@@ -127,6 +127,8 @@ def test_plan_week_keeps_its_shape_and_its_numbers(monkeypatch):
     week = llm_service.parse_week(calendar_week(), 7)
 
     def one_wrong(system, messages, **options):
+        if "proofread" in system:
+            return "{}"
         texts = json.loads(messages[0]["content"])
         return json.dumps({k: "Jalan 50 minit" if v == "15-minute brisk walk" else "MS " + v for k, v in texts.items()})
     monkeypatch.setattr(llm_service, "chat", one_wrong)
@@ -164,4 +166,5 @@ def test_malay_week_prompt(fake_llm):
     fake_llm.reply = calendar_week()
     v = {"smoke": 0, "alco": 0, "active": 0, "weight": 80, "bmi": 27, "activity_minutes": 0}
     health_week("Low", .2, [], v, 1, 1, 7, lang="ms")
-    assert "Keep the JSON keys" in fake_llm.calls[-1]["messages"][0]["content"]
+    write, proofread = fake_llm.calls  # the plan, then its spelling
+    assert "Keep the JSON keys" in write["messages"][0]["content"] and "proofread" in proofread["system"]

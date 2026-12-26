@@ -289,7 +289,7 @@ export default function SimulatorPage() {
         </ol>
       )}
       {form && desktop && (
-        <form className="sim-wide sim-controls" onSubmit={simulate} aria-busy={busy} noValidate>
+        <form className="sim-wide sim-controls" data-unsaved={changed > 0 || Boolean(simulation) || undefined} onSubmit={simulate} aria-busy={busy} noValidate>
           <section className="card" aria-labelledby="fixed-heading">
             <div className="card-head">
               <h2 id="fixed-heading">{t("Your fixed values")}</h2>
@@ -330,7 +330,7 @@ export default function SimulatorPage() {
       )}
 
       {form && !desktop && (
-        <form className="sim-form" onSubmit={simulate} noValidate>
+        <form className="sim-form" data-unsaved={changed > 0 || Boolean(simulation) || undefined} onSubmit={simulate} noValidate>
           <section className="card" aria-labelledby="fixed-heading">
             <h2 id="fixed-heading">{t("Your fixed values")}</h2>
             <p className="help">{t("From your assessment. The simulator does not change these.")}</p>

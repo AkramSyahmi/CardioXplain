@@ -7,6 +7,7 @@ import { useAuth } from "../auth.jsx";
 import ActionCards from "../components/ActionCards.jsx";
 import HistoryTable from "../components/HistoryTable.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import GuidedTour from "../components/GuidedTour.jsx";
 import Icon from "../components/Icon.jsx";
 import { categoryClass } from "../components/RiskGauge.jsx";
 import RiskDrivers from "../components/RiskDrivers.jsx";
@@ -14,6 +15,7 @@ import RiskTrend, { trendSentence } from "../components/RiskTrend.jsx";
 import StatTile from "../components/StatTile.jsx";
 import TodayPlan from "../components/TodayPlan.jsx";
 import { averagePercent, estimatedNames, formatDate, pointsVersus, timeBetween } from "../format.js";
+import { useTour } from "../tour.jsx";
 import "./DashboardPage.css";
 import Skeleton from "../components/Skeleton.jsx";
 
@@ -33,7 +35,7 @@ const FIRST_STEPS = [
 const OLDER_MODEL = "Some results were saved before the effect of smoking was added to the model. Their scores are kept as they were, so do not compare them directly with newer ones.";
 
 /** For a new user, in place of the empty cards. It is gone after the first result. */
-function FirstSteps() {
+function FirstSteps({ onTour }) {
   return (
     <section className="card first-steps" aria-labelledby="first-heading">
       <div>
@@ -45,7 +47,10 @@ function FirstSteps() {
           <li key={name}><span className="step-num" aria-hidden="true">{i + 1}</span><h3>{t(name)}</h3><p>{t(about)}</p></li>
         ))}
       </ol>
-      <Link className="btn btn-primary" to="/assessment">{t("Start My First Assessment")}</Link>
+      <div className="first-buttons">
+        <Link className="btn btn-primary" to="/assessment">{t("Start My First Assessment")}</Link>
+        <button type="button" id="tour-first" className="btn btn-light" onClick={onTour}>{t("Take a Quick Tour")}</button>
+      </div>
     </section>
   );
 }
@@ -132,6 +137,7 @@ function LatestRisk({ latest, previous, estimated }) {
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const tour = useTour();
   const [history, setHistory] = useState(null);
   const [error, setError] = useState("");
   const [detail, setDetail] = useState({}); // the latest result in full: { result } or { failed: true }
@@ -176,7 +182,7 @@ export default function DashboardPage() {
       {/* Desktop reads top to bottom: the score and why, the trend beside today's plan, recent results, then what to do next.
           Phones show the same parts one under another (DashboardPage.css). */}
       <div className="dash">
-        {isNew && <FirstSteps />}
+        {isNew && <FirstSteps onTour={() => tour.start("tour-first")} />}
         {latest && (
           <ul className="stats" aria-label={t("Summary")}>
             <LatestRisk latest={latest} previous={many ? previous : null} estimated={detail.result?.estimated_fields ?? []} />
@@ -213,6 +219,7 @@ export default function DashboardPage() {
           </section>
         )}
       </div>
+      {tour.open && (history || error) && <GuidedTour hasResults={predictions.length > 0} returnTo={tour.from} onClose={tour.stop} />}
     </>
   );
 }

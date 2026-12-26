@@ -114,7 +114,7 @@ What shows depends on the number of results:
 
 | Results | Below the navy panel |
 |---|---|
-| 0 | No panel: three steps and *Start My First Assessment* |
+| 0 | No panel: three steps, *Start My First Assessment* (blue) and *Take a Quick Tour* (`btn-light`) |
 | 1 | *Your starting point* (`.early`, 5/12) beside Today's plan (7/12) |
 | 2 | *First and latest* (`.early`) beside Today's plan. No chart, totals or table, and no "above previous" in the panel, because the card says it |
 | 3 or more | The full layout below |
@@ -229,7 +229,8 @@ Order with three or more results: the score and why (navy panel), the trend besi
 - Changes to your own account say what will happen: a new password signs you out, and giving up the role closes the administrator pages.
 - A long name or email ends in dots; the tooltip and the dialogs show all of it.
 - The result of a change shows at the bottom of the window for 6 seconds.
-- `<Modal>` (`Modal.css`) is the shared dialog, also used by New Assessment before it hides an unfinished plan: it keeps the keyboard focus inside and gives it back when it closes.
+- `<GuidedTour>`: a white card (348px) beside the menu item it explains, on a 50% dark shade. The shade is the shadow of the bright spot, so both move as one (280ms, no bounce; none with reduced motion). *Next* is blue, *Back* is `btn-light`, *Skip Tour* is plain text. Arrow keys move, Escape closes, a click on the shade does nothing. If the menu item cannot be seen, the card stands in the middle.
+- `<Modal>` (`Modal.css`) is the shared dialog, also used by New Assessment before it hides an unfinished plan and by Quick Tour before it leaves a page with input. The main button names what it does (*Submit Assessment*). The dialog keeps the keyboard focus inside and gives it back when it closes.
 
 ## Messages and empty pages
 
@@ -280,6 +281,7 @@ Everything is in `styles/motion.css`. Use a token and a shared animation before 
 
 Every page after login is: sidebar, page header, content, footer. `Layout.jsx` draws the sidebar and footer, so pages never add their own.
 
+- **Sidebar account area:** account, Quick Tour (general users), language, Sign Out. All are 44px rows with a line icon. On phones Quick Tour is an icon button in the top bar.
 - **Sidebar:** 248px, or 80px with icons only (user's choice, and always at 1101-1279px). The menu icons, avatar and Sign Out icon share one vertical line 40px from the left. That line is also the middle of the narrow sidebar, so nothing moves sideways when it narrows.
 - **Logo:** centred in the sidebar at both widths. It grows to 105% on hover (0.2s), except with reduced motion.
 - **Surface:** off-white `#fbfbfd`, between the grey page and the white cards. Hover uses `--quiet`, a see-through grey.

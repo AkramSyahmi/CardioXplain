@@ -164,7 +164,7 @@ export default function AssessmentPage() {
         </div>
       )}
 
-      <form className="assessment-form" onSubmit={(event) => { event.preventDefault(); submit(false); }} noValidate>
+      <form className="assessment-form" data-unsaved={Object.values(form).some(Boolean) || undefined} onSubmit={(event) => { event.preventDefault(); submit(false); }} noValidate>
         <section className="card form-section" aria-labelledby="about-heading">
           <h2 id="about-heading"><span className="step-num" aria-hidden="true">1</span>{t("About you")}</h2>
           <div className="field-grid">
@@ -243,14 +243,14 @@ export default function AssessmentPage() {
 
       {asking && (
         <Modal labelledBy="leave-plan" returnTo="predict" onClose={() => setAsking(false)} className="modal-small">
-          <h2 id="leave-plan">{t("Leave your current plan?")}</h2>
+          <h2 id="leave-plan">{t("Start a new assessment?")}</h2>
           <p>
             {openPlan.last && <>{t("Your health plan runs until {date}.", { date: formatDay(openPlan.last) })}{" "}</>}
             {t("After this assessment you can no longer open it or the tasks you ticked. Its record is not deleted.")}
           </p>
           <div className="modal-actions">
-            <button type="button" className="btn btn-light" data-first onClick={() => setAsking(false)}>{t("Cancel")}</button>
-            <button type="button" onClick={() => submit(true)}>{t("Predict Risk")}</button>
+            <button type="button" className="btn btn-light" data-first onClick={() => setAsking(false)}>{t("Keep Current Plan")}</button>
+            <button type="button" onClick={() => submit(true)}>{t("Submit Assessment")}</button>
           </div>
         </Modal>
       )}

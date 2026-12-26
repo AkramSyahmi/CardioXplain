@@ -74,7 +74,7 @@ export default function TodayPlan() {
   const done = tasks.filter((task) => ticks.has(task.id)).length;
   // Short view: the next tasks still to do, in the order of the day.
   const next = [...tasks.filter((t) => !doneAtStart.has(t.id)), ...tasks.filter((t) => doneAtStart.has(t.id))].slice(0, PREVIEW);
-  const hiddenToDo = showAll ? 0 : tasks.filter((task) => !next.includes(task) && !ticks.has(task.id)).length;
+  const left = tasks.length - done;
 
   function toggle(id) {
     const next = new Set(ticks);
@@ -131,7 +131,7 @@ export default function TodayPlan() {
             })}
           </ul>
           <div className="today-foot">
-            {hiddenToDo > 0 && <span className="help">{t("{n} more to do", { n: hiddenToDo })}</span>}
+            {left > 0 && <span className="help">{left === 1 ? t("1 task remaining") : t("{n} tasks remaining", { n: left })}</span>}
             {tasks.length > PREVIEW && (
               <button type="button" className="today-more" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
                 {showAll ? t("Show Fewer") : t("Show All {n}", { n: tasks.length })}

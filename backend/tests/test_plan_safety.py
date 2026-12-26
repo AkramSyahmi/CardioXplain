@@ -277,7 +277,7 @@ def test_a_warning_is_translated_and_an_old_week_has_none(monkeypatch):
     from app.services import llm_service as llm
     week = llm.parse_week(calendar_week(), 7)
     week["days"][0]["blocks"]["afternoon"][0]["caution"] = "Keep it easy."
-    monkeypatch.setattr(llm, "chat", lambda system, messages, **_: json.dumps({k: "MS " + v for k, v in json.loads(messages[0]["content"]).items()}))
+    monkeypatch.setattr(llm, "chat", lambda system, messages, **_: "{}" if "proofread" in system else json.dumps({k: "MS " + v for k, v in json.loads(messages[0]["content"]).items()}))
     days = llm.translate_week(week, "ms")["days"]
     assert days[0]["blocks"]["afternoon"][0]["caution"] == "MS Keep it easy."
     assert "caution" not in days[1]["blocks"]["afternoon"][0]
@@ -290,3 +290,80 @@ def test_the_form_can_be_checked_without_saving_anything(client, user_headers, f
     assert Prediction.query.count() == 0 and len(fake_llm.calls) == calls
     wrong = client.post("/api/predict?check=1", json={**valid_input, "age": 5}, headers=user_headers)
     assert wrong.status_code == 400 and "age" in wrong.get_json()["fields"]
+
+
+# ---- Malay wording (CHANGES.md #119) ----
+
+def malay_week():
+    week = json.loads(calendar_week(theme="Kurang rokok, lebih bergerak"))
+    for day in week["days"]:
+        day["blocks"]["morning"][0].update(task="Langau satu rokok malam", steps=["Jangan minum lebih daripada 1 gelas."])
+        day["blocks"]["afternoon"][0].update(task="Berjalan santai 10 minit", steps=["Berjalan perlahan-lahan."])
+    return week
+
+
+def proofread(monkeypatch, corrections, seconds=30):
+    """_proofread on the week above. corrections: {old text: new text}, or the raw reply, or an error."""
+    from app.services import llm_service as llm
+
+    def chat(system, messages, **options):
+        if isinstance(corrections, Exception):
+            raise corrections
+        if isinstance(corrections, str):
+            return corrections
+        numbered = json.loads(messages[0]["content"])
+        return json.dumps({key: corrections[text] for key, text in numbered.items() if text in corrections})
+    monkeypatch.setattr(llm, "chat", chat)
+    return llm._proofread(malay_week(), seconds)
+
+
+def test_a_misspelled_malay_title_is_corrected(monkeypatch):
+    week = proofread(monkeypatch, {"Langau satu rokok malam": "Tinggalkan satu rokok pada waktu malam",
+                                   "Kurang rokok, lebih bergerak": "Kurangkan merokok dan lebih banyak bergerak"})
+    assert week["theme"] == "Kurangkan merokok dan lebih banyak bergerak"
+    assert {day["blocks"]["morning"][0]["task"] for day in week["days"]} == {"Tinggalkan satu rokok pada waktu malam"}
+    assert week["days"][0]["blocks"]["afternoon"][0]["task"] == "Berjalan santai 10 minit"
+
+
+@pytest.mark.parametrize("old, new", [
+    ("Berjalan santai 10 minit", "Berjalan pantas selama 10 minit"),               # another intensity
+    ("Berjalan santai 10 minit", "Berjalan santai selama 20 minit"),               # another amount
+    ("Jangan minum lebih daripada 1 gelas.", "Minum lebih daripada 1 gelas."),     # a lost "do not"
+    ("Langau satu rokok malam", "Tinggalkan satu rokok. " * 10),                   # extra text
+    ("Langau satu rokok malam", "Ambil dos ubat anda, 500 mg"),                    # unsafe
+    ("Berjalan perlahan-lahan.", "Berjalan perlahan-lahan sedikit."),              # more or less than before
+])
+def test_a_correction_that_changes_the_advice_is_refused(monkeypatch, old, new):
+    assert proofread(monkeypatch, {old: new}) == proofread(monkeypatch, {})
+
+
+@pytest.mark.parametrize("reply", ["not json", "[]", '{"999": "x", "0": 5, "1": ""}', None])
+def test_the_plan_stays_as_written_when_proofreading_fails(monkeypatch, reply):
+    from app.services.llm_service import LLMUnavailable
+    assert proofread(monkeypatch, LLMUnavailable("timeout") if reply is None else reply)["days"][0]["blocks"]["morning"][0]["task"] == "Langau satu rokok malam"
+
+
+def test_there_is_no_proofreading_without_time_or_in_english(monkeypatch, client, user_headers, fake_llm, assess):
+    assess(USUAL)
+    fake_llm.reply = calendar_week()
+    for lang, calls in (("en", 1), ("ms", 2)):
+        before = len(fake_llm.calls)
+        assert client.post("/api/action-plan", json={"length": 7}, headers={**user_headers, "Accept-Language": lang}).status_code == 201
+        assert len(fake_llm.calls) - before == calls
+    assert proofread(monkeypatch, {"Langau satu rokok malam": "Tinggalkan satu rokok"}, seconds=1)["days"][0]["blocks"]["morning"][0]["task"] == "Langau satu rokok malam"
+
+
+def test_a_correction_does_not_change_the_full_stops(monkeypatch):
+    week = proofread(monkeypatch, {"Langau satu rokok malam": "Langkau satu rokok malam.", "Jangan minum lebih daripada 1 gelas.": "Jangan minum lebih daripada 1 gelas"})
+    task = week["days"][0]["blocks"]["morning"][0]
+    assert (task["task"], task["steps"]) == ("Langkau satu rokok malam", ["Jangan minum lebih daripada 1 gelas."])
+
+
+def test_a_step_never_tells_the_user_to_smoke(client, user_headers, fake_llm, assess):
+    def change(task):
+        task.update(steps=[
+            "Langsaikan satu batang rokok malam ini.", "Smoke one cigarette slowly.", "Smoke one fewer cigarette than yesterday.",
+            "Tulis perasaan anda sebelum hisap rokok."])
+    assess(USUAL)
+    week = week_of(client, user_headers, fake_llm, change)
+    assert week["days"][0]["blocks"]["morning"][0]["steps"] == ["Smoke one fewer cigarette than yesterday.", "Tulis perasaan anda sebelum hisap rokok."]

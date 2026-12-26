@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { t, useLanguage } from "./i18n.jsx";
 import { AuthProvider, ProtectedRoute, homeFor, useAuth } from "./auth.jsx";
+import { TourProvider } from "./tour.jsx";
 import AdminDashboardPage from "./pages/AdminDashboardPage.jsx";
 import AdminUsersPage from "./pages/AdminUsersPage.jsx";
 import AssessmentPage from "./pages/AssessmentPage.jsx";
@@ -43,6 +44,7 @@ export function AppRoutes() {
   // Every text on the site is read while drawing, so a new language draws the open page again. Forms keep their values.
   useLanguage();
   return (
+    <TourProvider>
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<LoginPage />} />
@@ -55,6 +57,7 @@ export function AppRoutes() {
       ))}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
+    </TourProvider>
   );
 }
 

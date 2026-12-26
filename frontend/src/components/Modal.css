@@ -8,6 +8,6 @@
   .modal-small { width: min(460px, 100%); }
   .page > main .modal-small h2 { margin-bottom: 20px; }
   .modal-small .modal-actions { margin-top: 24px; }
-  .modal-small .modal-actions button { min-height: var(--h-lg); }
+  .modal-small .modal-actions button { min-height: var(--h-lg); padding: 0 20px; white-space: nowrap; }
 }
 @keyframes modal-in { from { opacity: 0; transform: scale(0.97); } }
