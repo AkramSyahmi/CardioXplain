@@ -240,3 +240,41 @@ def test_parse_week_accepts_flat_days(app):
     week = parse_week(json.dumps(flat), 2)
     assert week["days"][1]["blocks"]["evening"] == [task]
     assert '"blocks"' not in WEEK_FORMAT
+
+
+# Low, moderate and high estimates, and one where a single factor outweighs the others (CHANGES.md #115).
+@pytest.mark.parametrize("change, category", [
+    ({"age": 32, "weight": 60, "ap_hi": 105, "ap_lo": 68, "cholesterol": 1, "gluc": 1, "smoke": 0}, "Low"),
+    ({"age": 55, "ap_hi": 130, "ap_lo": 80, "cholesterol": 1, "gluc": 1, "smoke": 0}, "Moderate"),
+    ({"age": 64, "ap_hi": 170, "ap_lo": 100, "cholesterol": 3, "smoke": 1, "cigarettes_per_day": 20}, "High"),
+    ({"age": 35, "ap_hi": 200, "ap_lo": 70, "cholesterol": 1, "gluc": 3, "smoke": 1, "cigarettes_per_day": 40}, None),
+])
+def test_saved_factors_add_up_to_the_saved_score(client, user_headers, valid_input, fake_llm, change, category):
+    from app.services.shap_service import baseline
+    result = client.post("/api/predict", json={**valid_input, **change}, headers=user_headers).get_json()
+    assert category in (None, result["risk_category"])
+    assert len(result["shap"]) == 12
+    assert baseline() + sum(item["shap"] for item in result["shap"]) == pytest.approx(result["risk_score"], abs=1e-3)
+
+
+def test_new_explanations_are_asked_to_be_short_and_plain(app, fake_llm):
+    from app.services import llm_service
+    llm_service.risk_narrative(0.62, "Moderate", [{"feature": "age", "label": "Age", "value": 60, "shap": 0.1}])
+    prompt = fake_llm.calls[-1]["messages"][-1]["content"]
+    assert "50 to 80 words" in prompt and "never that the factor causes disease" in prompt and "Do not write percentage points" in prompt
+
+
+def test_an_explanation_only_gets_the_other_habits_that_raised_the_estimate(app, fake_llm, valid_input):
+    """The AI wrote "physical activity raised the estimate" for somebody who does too little."""
+    from app.services.llm_service import risk_narrative
+    main = [{"feature": name, "label": name, "value": 1, "shap": 0.2} for name in ("ap_hi", "cholesterol", "age")]
+    habit = lambda name, value, shap: {"feature": name, "label": name, "value": value, "shap": shap}
+
+    def prompt(smoke, alco, active):
+        values = {**valid_input, "bmi": 27.7, "smoke": smoke[0], "alco": alco[0], "active": active[0]}
+        risk_narrative(0.62, "Moderate", [*main, habit("smoke", *smoke), habit("alco", *alco), habit("active", *active)], (), values)
+        return fake_llm.calls[-1]["messages"][-1]["content"]
+
+    text = prompt((1, 0.02), (0, -0.001), (0, 0.03))
+    assert "- Smoking: Yes (raises" in text and "too little exercise raises the estimate by 3.0" in text and "Alcohol intake" not in text
+    assert "Habits that also raised" not in prompt((0, 0.001), (1, -0.01), (1, -0.009))

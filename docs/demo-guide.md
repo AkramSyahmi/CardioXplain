@@ -40,7 +40,7 @@ Quick login needs `frontend/.env.local` (see README). Without it, use `user@demo
 2. **Dashboard.** Quick login as Test user. Farid went from 91% to 69%. Show the three biggest pushes.
 3. **Health Action Plan.** Show it now, before the new assessment. Tick a task, then show the same tick on the Dashboard.
 4. **New Assessment.** Enter: age 48, male, 172 cm, 82 kg, blood pressure 138/88, cholesterol *Above normal*, glucose *Normal*, 10 cigarettes a day, 0 drinks, 30 minutes of exercise. The result is **75%, High**.
-5. **Result.** Show the SHAP chart: it starts at the baseline, and the effects add up to the score. Then read the explanation in plain words.
+5. **Result.** Show the main factors. Then open "Explore detailed AI explanation" and show the SHAP chart: it starts at the baseline, and the effects add up to the score. Then read the explanation in plain words.
 6. **My History.** Three results, newest first. Open an old one.
 7. **What-If Simulator.** Set 76 kg, 0 cigarettes, 150 minutes. The estimate falls to **68%, Moderate**. Say that this shows how the model reacts, not what would happen in real life.
 8. **Care Navigator.** Ask "Which factors affected my result?", then "Do I have heart disease?" to show that it does not diagnose.

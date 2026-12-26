@@ -3,14 +3,14 @@ import { useRef } from "react";
 import { rich, t } from "../i18n.jsx";
 import Markdown from "react-markdown";
 import { Link } from "react-router";
-import { effectText, effectTone, effectWord, groupNarrative, valueWithUnit } from "../format.js";
+import { groupNarrative } from "../format.js";
 import useGrowingBars from "../useGrowingBars.js";
 import useMedia from "../useMedia.js";
 import ActionCards from "./ActionCards.jsx";
+import FactorExplanation from "./FactorExplanation.jsx";
 import Icon from "./Icon.jsx";
 import NextStep from "./NextStep.jsx";
 import RiskGauge from "./RiskGauge.jsx";
-import ShapLedger from "./ShapLedger.jsx";
 import TranslationNote from "./TranslationNote.jsx";
 import "./ResultView.css";
 
@@ -64,51 +64,6 @@ function LifestyleNote({ inputs }) {
       {inputs.drinks_per_week != null && <>{t("Alcohol: {n} drinks per week.", { n: inputs.drinks_per_week })}<br /></>}
       <small>{t("Cigarettes per day change the score. For alcohol the model uses only Yes or No, and for exercise only whether you reach 150 minutes a week. Your amounts also personalise the written advice.")}</small>
     </p>
-  );
-}
-
-/** The biggest push each way, before the full chart. Only from the saved SHAP values. */
-function MainPushes({ shap, estimated }) {
-  const biggest = (sign) => shap.filter((item) => item.shap * sign > 0 && effectTone(item.shap) !== "none")
-    .sort((a, b) => Math.abs(b.shap) - Math.abs(a.shap))[0];
-  const line = (name, item) => item && (
-    <li>
-      {name}: <b>{t(item.label)}</b> ({valueWithUnit(item.feature, item.value)}
-      {estimated.includes(item.feature) && <>, <span className="est">{t("estimated")}</span></>}), {effectText(item.shap)}
-    </li>
-  );
-  return <ul className="main-pushes">{line(t("Biggest push up"), biggest(1))}{line(t("Biggest push down"), biggest(-1))}</ul>;
-}
-
-/** Table of every factor's SHAP contribution (also used by the What-If simulator). */
-export function ShapTable({ shap, estimated = [] }) {
-  return (
-    // Scrolls inside its box on phones, like the other tables.
-    <div className="table-scroll">
-    <table aria-label={t("Factor contributions")}>
-      <thead>
-        <tr>
-          <th>{t("Factor")}</th>
-          <th>{t("Your value")}</th>
-          <th>{t("Effect on estimate")}</th>
-          <th>{t("Direction")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {shap.map((item) => (
-          <tr key={item.feature}>
-            <td>{t(item.label)}</td>
-            <td>
-              {valueWithUnit(item.feature, item.value)}
-              {estimated.includes(item.feature) && <span className="est"> ({t("estimated")})</span>}
-            </td>
-            <td>{effectText(item.shap)}</td>
-            <td>{effectWord(item.shap)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-    </div>
   );
 }
 
@@ -212,19 +167,9 @@ export default function ResultView({ result, translation }) {
   );
   const factors = (
     <section className="card factors" aria-labelledby="shap-heading">
-      <div className="card-head">
-        <h2 id="shap-heading" className="card-title"><span className="title-icon"><Icon name="list" /></span>{t("What moved your risk")}</h2>
-        <span className="chip">{t("SHAP explanation")}</span>
-      </div>
+      <h2 id="shap-heading" className="card-title"><span className="title-icon"><Icon name="list" /></span>{t("What moved your risk")}</h2>
       {result.shap ? (
-        <>
-          <MainPushes shap={result.shap} estimated={estimated} />
-          <ShapLedger shap={result.shap} riskScore={result.risk_score} riskPercent={result.risk_percent} estimated={estimated} />
-          <details className="exact">
-            <summary>{t("Show exact numbers")}</summary>
-            <ShapTable shap={result.shap} estimated={estimated} />
-          </details>
-        </>
+        <FactorExplanation shap={result.shap} riskScore={result.risk_score} riskPercent={result.risk_percent} estimated={estimated} />
       ) : (
         <p role="alert">{t(result.shap_error ?? "No explanation was saved for this result.")}</p>
       )}

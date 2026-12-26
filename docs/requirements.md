@@ -11,7 +11,7 @@ Date: 2026-12-25. This updates Tables 3.13, 3.14 and 3.15 of the EV1 report. "Ch
 | FR01 | Registration and login. The system shall let the public register with a name, email and password after accepting the Privacy Notice, sign in and sign out. Administrator accounts are created by an administrator. Access depends on the role. | All | Built | Changed: consent and sign-out |
 | FR02 | Risk factor form. The system shall accept age, gender, height, weight, blood pressure, cholesterol, glucose, cigarettes per day, drinks per week and exercise minutes per week, and calculate BMI. "I don't know" is allowed for blood pressure, cholesterol and glucose, and the result is marked as estimated. | General user | Built | Same |
 | FR03 | Risk prediction. The system shall show a percentage and a category (Low, Moderate, High) from the XGBoost model with the Framingham smoking adjustment. | General user | Built | Changed: smoking adjustment |
-| FR04 | SHAP explanation. The system shall show the effect of all 12 features, largest first, starting at the model baseline. | General user | Built | Changed: baseline |
+| FR04 | SHAP explanation. The system shall show the main factors in each direction, and the effect of all 12 features, largest first, starting at the model baseline. | General user | Built | Changed: baseline, main factors first |
 | FR05 | Plain-language explanation. The system shall show an AI explanation based on the result and the main factors. It shall check the text, and show a ready-made text when the AI fails or the check fails. | General user | Built | Changed: check and fallback |
 | FR06 | What-If simulator. The system shall let the user change cigarettes, drinks, exercise and weight, and compare both estimates with an explanation. | General user | Built | Same |
 | FR07 | Prediction history. The system shall save each result and show the results and their trend. | General user | Built | Same |
@@ -31,7 +31,7 @@ Date: 2026-12-25. This updates Tables 3.13, 3.14 and 3.15 of the EV1 report. "Ch
 | NFR02 | Performance | Explanation within 10 seconds, or the ready-made text. **Add:** a plan week within 45 seconds, or a clear message | Results with a real AI explanation took 1.3 to 1.6 s. A new plan took about 16 s | Met on this laptop |
 | NFR03 | Usability | A general user finishes an assessment within 5 minutes without help | Needs UAT | **Not tested** |
 | NFR04 | Security | Signed tokens and roles. **Add:** scrypt password hashes, attempt limits, sessions ended at sign-out, consent check on the server | `security-audit.md`, 31 security and 14 consent tests | Met in tests. Not an independent penetration test |
-| NFR05 | Reliability | No crash during testing, and errors shown as messages. **Add:** the score still works when the AI is down | 425 backend and 223 frontend tests | Met in tests |
+| NFR05 | Reliability | No crash during testing, and errors shown as messages. **Add:** the score still works when the AI is down | 431 backend and 227 frontend tests | Met in tests |
 | NFR06 | Scalability | New modules can be added with small changes | Separate route and service files | Design argument, not measured |
 | NFR07 | Maintainability | Model, SHAP, AI, server and website are separate and documented | Folder structure, tests, this documentation | Met by design |
 | NFR08 | Compatibility | Chrome, Firefox and Edge on desktop | The same 16 automated steps passed in all three on 2026-12-25 (`evaluation-summary.md`, part 1) | Met at 1440 x 900 on this laptop |

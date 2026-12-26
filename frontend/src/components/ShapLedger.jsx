@@ -1,6 +1,6 @@
 // SHAP waterfall (UC-300): it starts at the model's baseline, each factor pushes up or down, and the pushes
 // add up to the user's estimate. SHAP values are in probability terms, so they sum exactly (in percentage points).
-import { useId, useState } from "react";
+import { useId } from "react";
 import { effectText, effectTone, effectWord, valueWithUnit } from "../format.js";
 import { t } from "../i18n.jsx";
 import Icon from "./Icon.jsx";
@@ -10,8 +10,6 @@ const ICONS = {
   ap_hi: "pulse", ap_lo: "pulse", cholesterol: "drop", age: "clock", active: "run", bmi: "body",
   weight: "weight", height: "ruler", gluc: "tube", smoke: "smoke", alco: "wine", gender: "user",
 };
-
-const SHOWN = 5; // the biggest factors; the others share one row until "Show All"
 
 const round2 = (x) => Math.round(x * 100) / 100;
 const percent = (x) => Math.round(x * 100);
@@ -31,14 +29,6 @@ export function ledgerRows(shap, riskScore) {
   return { baseline, rows, scale: { lo, hi } };
 }
 
-/** The biggest factors first, then one row for the others. Its push is their sum, so the chart still adds up. */
-function joinSmall(shap, estimated) {
-  const sorted = [...shap].sort((a, b) => Math.abs(b.shap) - Math.abs(a.shap));
-  const rest = sorted.slice(SHOWN);
-  return [...sorted.slice(0, SHOWN), { feature: "rest", rest, shap: rest.reduce((sum, item) => sum + item.shap, 0),
-    estimated: rest.some((item) => estimated.includes(item.feature)) }];
-}
-
 /** Axis labels on round numbers: every 5, 10 or 20 points, so they never touch on a wide scale. */
 function axisTicks({ lo, hi }) {
   const step = hi - lo > 0.45 ? 0.2 : hi - lo > 0.25 ? 0.1 : 0.05;
@@ -50,10 +40,8 @@ function axisTicks({ lo, hi }) {
 // simulated: the values are a What-If scenario, not the user's own result.
 // riskPercent: the backend's whole percent (rounded down), so the total always matches the gauge.
 export default function ShapLedger({ shap, riskScore, riskPercent = percent(riskScore), estimated = [], simulated = false }) {
-  const [all, setAll] = useState(false);
-  const long = shap.length > SHOWN + 1; // one factor is never hidden behind a row of its own
-  const { baseline, scale } = ledgerRows(shap, riskScore); // from every factor, so the scale stays put when the list opens
-  const { rows } = ledgerRows(long && !all ? joinSmall(shap, estimated) : shap, riskScore);
+  const sorted = [...shap].sort((a, b) => Math.abs(b.shap) - Math.abs(a.shap));
+  const { baseline, scale, rows } = ledgerRows(sorted, riskScore);
   const pos = (x) => ((x - scale.lo) / (scale.hi - scale.lo)) * 100;
   const axis = axisTicks(scale);
   const grid = { "--grid-from": `${pos(axis[0])}%`, "--grid-step": `${pos(axis[1]) - pos(axis[0])}%` };
@@ -71,20 +59,21 @@ export default function ShapLedger({ shap, riskScore, riskPercent = percent(risk
           <li><i className="down" /><span>{t("Green lowers the estimate.")}</span></li>
         </ul>
         <p>{t("A longer bar has a bigger effect, in percentage points (pts). The last row is the final estimate.")}</p>
+        {smokingAdjusted && <p>{t("The Smoking row is the model's own effect plus an added smoking effect. The other rows come from the model only.")}</p>}
       </div>
       <ol className="ledger-rows">
         {rows.map((row) => {
           const word = effectWord(row.shap);
           const tone = effectTone(row.shap);
           return (
-            <li key={row.feature} className={row.estimated || estimated.includes(row.feature) ? "ledger-row ledger-estimated" : "ledger-row"}>
+            <li key={row.feature} className={estimated.includes(row.feature) ? "ledger-row ledger-estimated" : "ledger-row"}>
               <span className="ledger-icon"><Icon name={ICONS[row.feature] ?? "dots"} /></span>
               <span className="ledger-name">
-                {row.rest ? t("{n} smaller factors", { n: row.rest.length }) : t(row.label)}
+                {t(row.label)}
                 <small>
-                  {row.rest ? t("Added together") : valueWithUnit(row.feature, row.value)}
+                  {valueWithUnit(row.feature, row.value)}
                   {estimated.includes(row.feature) && <span className="est"> ({t("estimated")})</span>}
-                  {row.estimated && <span className="est"> ({t("includes estimated values")})</span>}
+                  {row.adjusted && <> · {t("model + added effect")}</>}
                 </small>
               </span>
               <span className="ledger-bar" aria-hidden="true">
@@ -117,16 +106,6 @@ export default function ShapLedger({ shap, riskScore, riskPercent = percent(risk
           {axis.map((x) => <span key={x} style={{ left: `${pos(x)}%` }}>{percent(x)}%</span>)}
         </span>
       </div>
-      {long && (
-        <button type="button" className="btn-light ledger-more" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? t("Show Fewer Factors") : t("Show All {n} Factors", { n: shap.length })}
-        </button>
-      )}
-      {smokingAdjusted && (
-        <p className="ledger-note">
-          {t("Smoking includes an extra effect measured in the Framingham Heart Study, because the main training data could not measure smoking well. Research shows smoking raises heart disease risk, more with each cigarette.")}
-        </p>
-      )}
     </div>
   );
 }

@@ -159,9 +159,20 @@ def _effect(name, shap):
     if f"{abs(points):.1f}" == "0.0":
         return " (no effect on this estimate)"
     # "Smoking lowers the estimate" would be a harmful sentence, so a habit the user does not have is named as such.
-    absent = next(({"smoke": "not smoking ", "alco": "not drinking "}.get(name, "") for item in shap
+    absent = next(({"smoke": "not smoking ", "alco": "not drinking ", "active": "too little exercise "}.get(name, "") for item in shap
                    if item["feature"] == name and item["value"] == 0), "")
     return f" ({absent}{'raises' if points > 0 else 'lowers'} the estimate by {abs(points):.1f} percentage points)"
+
+
+def _raising_habits(values, shap):
+    """The habits an explanation may name besides the main factors: only those that raised the estimate (CHANGES.md #115).
+
+    Given every habit, the AI wrote "physical activity raised the estimate" when the lack of it did.
+    """
+    effects = {item["feature"]: item for item in shap[3:]}
+    lines = zip(("smoke", "alco", "active"), _lifestyle_lines(values, shap))
+    return [line for name, line in lines if name in effects and effects[name]["shap"] >= 0.0005
+            and effects[name]["value"] == (0 if name == "active" else 1)]
 
 
 def _lifestyle_lines(v, shap=()):
@@ -230,6 +241,12 @@ def _points(shap):
     return points + [abs(sum(signed[i:j])) for i in range(3) for j in range(i + 2, 4)] + [abs(sum(signed[::2]))]
 
 
+# For new explanations (CHANGES.md #115). The numbers and the chart are on the page, so the text only has to explain.
+PLAIN_WORDS = ("Write for somebody who has never studied health or statistics. Use short sentences and everyday words. "
+               "Do not use the words SHAP, contribution, probability, baseline or percentile. "
+               "Say what the model did with a factor, never that the factor causes disease.\n")
+
+
 def risk_narrative(risk_score, category, shap, estimated=(), values=None, lang="en"):
     """Plain-language explanation of a risk result (UC-400). Returns (text, source).
 
@@ -239,23 +256,32 @@ def risk_narrative(risk_score, category, shap, estimated=(), values=None, lang="
     notes = "".join(f"\n\n{note}" for note in (reading_notes(values, estimated, lang) if values else []))
     top = shap[:3]
     age = values["age"] if values else None
+    habits = _raising_habits(values, shap) if values else []
+    # A main factor that is a habit is told with its amount: "20 cigarettes per day", not "Yes".
+    amounts = dict(zip(("smoke", "alco", "active"), (line.split(": ", 1)[1] for line in _lifestyle_lines(values)))) if values else {}
+    main = [{**_in_words(item), **({"value": amounts[item["feature"]]} if item["feature"] in amounts else {})} for item in top]
     system = ("You are a health assistant that explains cardiovascular disease risk results "
               "to a general audience with no medical training. " + RISK_MEANING + SAFETY_RULES + LANGUAGE_RULES[lang])
     prompt = (
         f"Predicted risk category: {category}\n"
         f"Model's estimate that cardiovascular disease is present now: {_percent(risk_score)}%\n"
-        + (f"Top contributing factors (from SHAP):\n{_factor_lines([_in_words(item) for item in top], estimated)}\n" if top else "")
-        + ("Lifestyle (cigarettes per day change the score; for alcohol the model only uses Yes/No, and for exercise "
-           "only whether it reaches 150 minutes a week):\n"
-           + "\n".join(_lifestyle_lines(values, shap)) + "\n"
-           "Never say that a habit helped, protected or hurt this result unless its effect is given above.\n" if values else "")
+        + (f"Top contributing factors (from SHAP):\n{_factor_lines(main, estimated)}\n" if top else "")
+        + ("Habits that also raised the estimate:\n" + "\n".join(habits) + "\n" if habits else "")
+        + ("Cigarettes per day change the score. For alcohol the model only uses Yes/No, and for exercise only whether it "
+           "reaches 150 minutes a week.\n" if habits or any(item["feature"] in amounts for item in top) else "")
+        + "Never name a habit that is not listed above. Too little exercise is what raises an estimate, never exercise itself.\n"
         + (f"The model learned from people aged {TRAINED_AGES[0]} to {TRAINED_AGES[1]} and this user is {age}. Say that the "
            "estimate is less reliable at this age.\n" if age and not TRAINED_AGES[0] <= age <= TRAINED_AGES[1] else "")
         + (_estimated_rule(estimated) +
            "Say that the result is an estimate and suggest getting these values measured.\n" if estimated else "")
-        + "Write one short paragraph (about 80-120 words) in simple, non-technical language that "
-          "explains what this result means and which factors affected it most. "
-          "End by recommending the user consult a healthcare professional."
+        + PLAIN_WORDS +
+          "Write one paragraph of 50 to 80 words, in this order:\n"
+          "1. One sentence with the risk category and the estimate. Give this percentage only once.\n"
+          "2. One or two sentences that name the main factors and say whether each one raised or lowered the estimate. "
+          + ("Then name the habits above in one short sentence.\n" if habits else "\n") +
+          "3. One last sentence that says this is not a diagnosis and recommends talking to a healthcare professional.\n"
+          "Add the other points asked for above, if any, in one short sentence each. "
+          "Do not write percentage points, because the page shows them beside your text."
     )
     try:
         text = chat(system, [{"role": "user", "content": prompt}], max_tokens=SHORT_REPLY[lang])
@@ -366,8 +392,10 @@ def simulation_narrative(original, simulated, changes, points, lang="en", estima
         "further apart. The exact difference is the correct one.\n"
         f"Lifestyle changes simulated:\n{_describe_changes(changes)}\n"
         "What the model did with them:\n" + "\n".join(f"- {line}" for line in used + ignored) + "\n"
-        "Write 60-110 words of plain text in simple language, in this order:\n"
-        "1. One sentence with the result, using the exact difference. Name the risk category once if it did not change.\n"
+        + PLAIN_WORDS +
+        "Write 50 to 90 words of plain text, in this order, with one short sentence for each point where possible:\n"
+        "1. One sentence with the result, using the exact difference. Name the risk category once if it did not change. "
+        "Do not repeat the two percentages, because the page shows them.\n"
         "2. What the model did with each change, using only the facts above. "
         + ("Say which change had no effect and why. " if ignored else "")
         + ("Do not say or guess which change mattered most, because that was not measured. " if len(used) > 1 else "")

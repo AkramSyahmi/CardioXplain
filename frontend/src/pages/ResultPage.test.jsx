@@ -25,8 +25,9 @@ test("result view shows score, factors and narrative", async () => {
   expect(screen.getByText(RESULT.narrative.text)).toBeInTheDocument();
   expect(screen.getByText(RESULT.disclaimer)).toBeInTheDocument();
   expect(screen.getByText(/present now, not a forecast/)).toBeInTheDocument();
-  expect(screen.getByText(/^Biggest push up/)).toHaveTextContent("Systolic blood pressure (140 mmHg), +15.2 pts");
-  expect(screen.getByText(/^Biggest push down/)).toHaveTextContent("Physical activity (Yes), −3.1 pts");
+  expect(within(screen.getByRole("list", { name: "Raise the estimate most" })).getAllByRole("listitem")[0]).toHaveTextContent("Systolic blood pressure140 mmHg+15.2 pts");
+  expect(screen.getByRole("list", { name: "Lower the estimate most" })).toHaveTextContent("Physical activityYes−3.1 pts");
+  expect(screen.getByText("Explore detailed AI explanation").closest("details")).not.toHaveAttribute("open");
   expect(screen.queryByText(/Less reliable at your age/)).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Open What-If Simulator" })).toHaveAttribute("href", "/simulator");
 });

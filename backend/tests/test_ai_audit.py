@@ -70,11 +70,11 @@ def test_an_assumed_value_told_as_a_reading_is_replaced(app, fake_llm):
     assert llm.risk_narrative(0.27, "Low", top, ["ap_hi", "ap_lo"])[1] == "llm"
 
 
-def test_the_prompt_gives_the_effect_of_every_habit_and_the_limits(client, user_headers, fake_llm, valid_input):
+def test_the_prompt_leaves_out_habits_without_effect_and_gives_the_limits(client, user_headers, fake_llm, valid_input):
     client.post("/api/predict", json={**valid_input, "age": 90}, headers=user_headers)
     call = fake_llm.calls[-1]
     prompt = call["messages"][0]["content"]
-    assert "- Smoking: No (no effect on this estimate)" in prompt  # else the AI says it "helped the score"
+    assert "Smoking" not in prompt and "Never name a habit that is not listed" in prompt  # else the AI says it "helped the score"
     assert "aged 30 to 65" in prompt and "less reliable" in prompt
     assert "not clinical" in call["system"] and "not causes" in call["system"]
 

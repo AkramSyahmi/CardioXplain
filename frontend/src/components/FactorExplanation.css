@@ -1,0 +1,35 @@
+.main-factors { display: grid; gap: 28px; }
+.main-title { margin: 0 0 14px; font-weight: 700; }
+.main-side.up .main-title, .main-side.up .main-effect { color: var(--xai-up-ink); }
+.main-side.down .main-title, .main-side.down .main-effect { color: var(--xai-down-ink); }
+.main-side ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.main-side li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: baseline; }
+.main-side .help { margin: 0; }
+.main-name { font-weight: 600; overflow-wrap: anywhere; }
+.main-name small { display: block; margin-top: 2px; font-size: var(--text-sm); font-weight: 500; color: var(--ink-2); }
+.main-effect { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.main-bar { grid-column: 1 / -1; height: 10px; border-radius: var(--pill); background: var(--panel); overflow: hidden; }
+.main-bar span { display: block; height: 100%; min-width: 4px; border-radius: var(--pill); }
+.up .main-bar span { background: var(--xai-up); }
+.down .main-bar span { background: var(--xai-down); }
+.main-note { margin: 20px 0 0; max-width: 90ch; font-size: var(--text-md); line-height: 1.5; color: var(--ink-2); }
+.main-note + .main-note { margin-top: 10px; }
+.main-note strong { display: block; color: var(--ink); font-weight: 600; }
+
+/* The way to the full chart: one quiet row across the card. */
+.explore-ai { margin-top: 24px; border-top: 1px solid var(--line); }
+.explore-ai > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding-top: 16px; list-style: none; cursor: pointer; font-size: 1.0625rem; font-weight: 700; color: var(--blue); }
+.explore-ai > summary::-webkit-details-marker { display: none; }
+.explore-ai > summary:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.explore-ai > summary small { display: block; margin-top: 2px; font-size: var(--text-md); font-weight: 500; color: var(--ink-2); }
+.explore-ai > summary .icon { flex: none; transform: rotate(90deg); }
+.explore-ai[open] > summary .icon { transform: rotate(-90deg); }
+.explore-ai > .ledger { margin-top: 24px; }
+
+@media (min-width: 1101px) {
+  .main-factors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; }
+}
+@media (min-width: 1101px) and (prefers-reduced-motion: no-preference) {
+  .main-bar span { animation: grow-in var(--arrive) 0.1s backwards; }
+  .explore-ai > summary .icon { transition: transform var(--move); }
+}

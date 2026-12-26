@@ -142,8 +142,9 @@ Order: the score and why (navy panel), the trend beside today's plan, recent res
 
 ### Assessment Result
 
-- Desktop order: score beside "In plain words", four number tiles, SHAP chart, next step, three smaller action cards. `ResultView` builds the page in that order, so the Tab key follows the screen. Phones keep their own order.
-- Desktop styles are under `.result-wide` in `ResultView.css`. The simulator's chart and gauges do not use them.
+- Desktop order: score beside "In plain words", four number tiles, main factors with the SHAP chart folded under them, next step, three smaller action cards. `ResultView` builds the page in that order, so the Tab key follows the screen. Phones keep their own order.
+- Desktop styles are under `.result-wide` in `ResultView.css`. The simulator (`.sim-wide`) shares the chart styles.
+- `<FactorExplanation>` is the same on the result page and in the simulator: main factors as bars, then one `<details>` with the full chart. Both sides use one scale (`barScale`), and the direction is always in words and signs, not only in colour.
 - `<RiskGauge detailed>` marks 40 and 70 outside the arc and shows the score as a white bar. One CSS number, `--sweep`, moves the bar and lights the segments together.
 - `groupNarrative` in `format.js` groups the saved explanation by sentence and keeps every word. A short text, or one with its own headings or lists, is shown as it is.
 - `<ActionCards>` inside a `.dash-actions` section gives the same large links as the dashboard.

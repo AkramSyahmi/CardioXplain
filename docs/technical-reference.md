@@ -234,7 +234,8 @@ The estimate means "cardiovascular disease is present now, according to the mode
 - `TreeExplainer` with 100 background rows from the training data, in probability mode.
 - The baseline is 0.4678 (46.8%). Baseline plus all 12 effects equals the score.
 - The smoking row includes the smoking adjustment, so the sum stays correct.
-- The chart starts at the baseline and shows the 5 largest factors. The other 7 share one row with their sum, so the total is still exact. "Show All 12 Factors" opens every row. The three largest go to the AI.
+- The page first shows up to 3 factors that raise and 3 that lower the estimate, on one scale (`FactorExplanation.jsx`). An effect that rounds to 0.0 points is left out.
+- "Explore detailed AI explanation" opens the full chart (`ShapLedger.jsx`): the baseline, all 12 factors and the final estimate. The three largest factors go to the AI.
 - SHAP shows how the model used each answer. It does not show causes.
 
 ### 4.6 What-If simulation

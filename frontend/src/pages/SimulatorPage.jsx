@@ -11,9 +11,8 @@ import Icon from "../components/Icon.jsx";
 import NextStep from "../components/NextStep.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import { described, displayValue, formatDate, groupNarrative } from "../format.js";
-import { ShapTable } from "../components/ResultView.jsx";
+import FactorExplanation from "../components/FactorExplanation.jsx";
 import RiskGauge, { useMovingNumber } from "../components/RiskGauge.jsx";
-import ShapLedger from "../components/ShapLedger.jsx";
 import SliderField from "../components/SliderField.jsx";
 import YesNoField from "../components/YesNoField.jsx";
 import useGrowingBars from "../useGrowingBars.js";
@@ -230,12 +229,8 @@ export default function SimulatorPage() {
           <p className="help">
             {t("This explains the simulated estimate, not the difference between the two. One change can also move the effect of other factors.")}
           </p>
-          <ShapLedger shap={simulation.simulated.shap} riskScore={simulation.simulated.risk_score}
+          <FactorExplanation shap={simulation.simulated.shap} riskScore={simulation.simulated.risk_score}
             riskPercent={simulation.simulated.risk_percent} estimated={estimated} simulated />
-          <details className="exact">
-            <summary>{t("Show exact numbers")}</summary>
-            <ShapTable shap={simulation.simulated.shap} estimated={estimated} />
-          </details>
         </>
       ) : <p role="alert">{t(simulation.simulated.shap_error)}</p>}
     </section>
@@ -406,7 +401,7 @@ export default function SimulatorPage() {
           </div>
 
           <div className="sim-explain">
-            {desktop ? <>{meaning}{next}{factors}</> : <>{factors}{meaning}{next}</>}
+            {desktop ? <>{meaning}{factors}{next}</> : <>{factors}{meaning}{next}</>}
           </div>
 
         </section>
