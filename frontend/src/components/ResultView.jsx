@@ -116,6 +116,15 @@ const EXPLORE = [
   ["/history", "View All History", "list", "sky", "Every assessment you have done"],
 ];
 
+/** The page shows any saved result, but the plan page follows the latest one. So an older result leads to its own plan. */
+function exploreFor(result) {
+  if (result.is_latest !== false) return EXPLORE;
+  const plan = result.plan_generated_at
+    ? [`/plan/${result.prediction_id}`, "View This Plan", "calendar", "butter", "The plan made for this result, read-only"]
+    : ["/plan", "View Health Action Plan", "calendar", "butter", "Your current plan, for your latest result"];
+  return [plan, ...EXPLORE.slice(1)];
+}
+
 /** LLM replies may use **bold**; only paragraphs and emphasis are shown, never raw HTML. */
 function Prose({ children }) {
   return <Markdown allowedElements={["p", "strong", "em"]} unwrapDisallowed>{children}</Markdown>;
@@ -206,7 +215,7 @@ export default function ResultView({ result, translation }) {
         {next}
         <section className="dash-actions" aria-labelledby="explore-heading">
           <h2 id="explore-heading">{t("More to explore")}</h2>
-          <ActionCards items={EXPLORE} />
+          <ActionCards items={exploreFor(result)} />
         </section>
       </div>
     );
@@ -224,7 +233,7 @@ export default function ResultView({ result, translation }) {
         <section aria-labelledby="explore-heading">
           <h2 id="explore-heading" className="visually-hidden">{t("More to explore")}</h2>
           <ul className="explore">
-            {EXPLORE.map(([to, label, , , about]) => (
+            {exploreFor(result).map(([to, label, , , about]) => (
               <li key={to}><Link className="btn btn-light" to={to}><span>{t(label)} <small>{t(about)}</small></span></Link></li>
             ))}
           </ul>

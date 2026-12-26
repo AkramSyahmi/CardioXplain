@@ -296,7 +296,13 @@ No clinician has checked these limits or the warning texts.
 
 **Guided tour:** `TourProvider` in `tour.jsx` stands above the pages and knows who may see the tour (`general_user` with `privacy_accepted`) and which button started it. `DashboardPage` shows `components/GuidedTour.jsx` when it is open. Another page, another account or signing out closes it. Pages with input that would be lost mark it with `data-unsaved`, and `Layout` asks before it leaves them. Nothing is written to the browser or the database.
 
-**One plan per result:** `GET /action-plan` returns the plan of the latest result only. After a new assessment the old plan stays in `health_plans`, but no page or endpoint shows it. The ticks stay in the browser. `planStatus` in `PlanCalendar.jsx` works out the state from the dates and ticks: active, waiting (next week not generated), upcoming, ended or text (an old plan without days). The dashboard, the plan page and the warning on New Assessment all use it.
+**One plan per result:** `GET /action-plan` returns the plan of the latest result only. After a new assessment the old plan stays in `health_plans` and becomes read-only.
+
+**Plan History:** `GET /action-plan/{id}` returns the plan of one result of the signed-in person, with the assessment it was made from. A result of another person gives the same 404 as a missing one. Only the translation can be saved for an older plan, beside the original text. Generating a plan or a next week always uses the latest result. In the website, `/plan/history` lists all plans and `/plan/{id}` shows one. The latest plan opens on `/plan` instead. My History and an older Assessment Result link to the plan too. The page adds the same fixed warnings as the active plan.
+
+**Ticks** stay in `localStorage` of the browser. A plan generated in this browser starts with a saved empty list, so 0 ticks is a known fact. No saved list means "Not available": the page then shows tasks without boxes and never a zero. If a person makes a new plan for the same result, it replaces the old plan for good.
+
+ `planStatus` in `PlanCalendar.jsx` works out the state from the dates and ticks: active, waiting (next week not generated), upcoming, ended or text (an old plan without days). The dashboard, the plan page and the warning on New Assessment all use it.
 
 **Care Navigator:** the conversation is not saved by CardioXplain.
 
@@ -325,6 +331,8 @@ All addresses start with `/api`. "Consent" means that the Privacy Notice must be
 | POST | /history/{id}/translate | General user | Yes |
 | POST | /navigator | General user | Yes |
 | GET | /action-plan | General user | |
+| GET | /action-plan/{id} | General user, own result | |
+| POST | /action-plan/{id}/translate | General user, own result | Yes |
 | POST | /action-plan | General user | Yes |
 | POST | /action-plan/next-week | General user | Yes |
 | POST | /action-plan/translate | General user | Yes |

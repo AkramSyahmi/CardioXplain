@@ -7,6 +7,11 @@
   .history-overview .stat-value .chip { align-self: center; margin-left: 12px; padding: 6px 14px; }
   .history-list { margin-top: var(--card-gap); }
 }
+.history-table .plan-link { margin-right: 8px; }
+.history-list td:last-child { white-space: nowrap; } /* View Plan and View side by side */
+@media (min-width: 1101px) {
+  .history-list .history-table:has(.plan-link) th:not(:last-child) { width: 24%; }
+}
 @media (min-width: 1101px) and (max-width: 1365px) {
   .history-overview .stat-value .chip { margin-left: 8px; padding: 4px 10px; font-size: 0.9rem; } /* "Moderate" stays beside its number */
 }

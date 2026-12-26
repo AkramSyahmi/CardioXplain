@@ -18,9 +18,9 @@ export function translateSaved(path, body) {
 
 /**
  * Weeks saved in the other language are translated one at a time, the current week first. The plan stays readable and
- * its ticks stay. day: only the week with this date (the dashboard). Returns { state: "" | "working" | "failed", retry }.
+ * its ticks stay. day: only the week with this date (the dashboard). path: where this plan lives in the API. Returns { state: "" | "working" | "failed", retry }.
  */
-export default function usePlanTranslation(plan, setPlan, day) {
+export default function usePlanTranslation(plan, setPlan, day, path = "/action-plan") {
   const lang = useLanguage();
   const [failed, setFailed] = useState(""); // the language that did not work
   const today = day ?? new Date().toLocaleDateString("en-CA"); // 2026-12-24
@@ -32,7 +32,7 @@ export default function usePlanTranslation(plan, setPlan, day) {
   useEffect(() => {
     if (!next || failed === lang) return undefined;
     let wanted = true;
-    translateSaved("/action-plan/translate", { week: next })
+    translateSaved(`${path}/translate`, { week: next })
       .then((data) => {
         if (!wanted) return;
         // Only the words change. A week that was added while waiting is kept.
@@ -42,7 +42,7 @@ export default function usePlanTranslation(plan, setPlan, day) {
       })
       .catch(() => wanted && setFailed(lang));
     return () => { wanted = false; };
-  }, [next, lang, failed, id, setPlan]);
+  }, [next, lang, failed, id, setPlan, path]);
 
   return { state: !next ? "" : failed === lang ? "failed" : "working", retry: () => setFailed("") };
 }

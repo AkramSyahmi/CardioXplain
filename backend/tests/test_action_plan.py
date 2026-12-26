@@ -182,13 +182,89 @@ def test_plan_prompt_avoids_mg_and_empty_blocks(client, user_headers, assessed, 
     assert "at least one task in every block" in prompt
 
 
-def test_a_new_assessment_hides_the_old_plan_but_keeps_its_record(client, user_headers, assessed):
-    """What the New Assessment page tells the user (CHANGES.md #117)."""
+def test_an_old_plan_stays_readable_after_a_new_assessment(client, user_headers, assessed):
+    """What the New Assessment page tells the user (CHANGES.md #122)."""
     old = make_plan(client, user_headers).get_json()["plan"]
-    assert client.post("/api/predict", json=assessed, headers=user_headers).status_code == 201
-    response = client.get("/api/action-plan", headers=user_headers)
+    path = f"/api/action-plan/{old['prediction_id']}"
+    assert client.get(path, headers=user_headers).get_json()["is_latest"] is True
+    newer = {**assessed, "ap_hi": 170, "weight": 95}
+    assert client.post("/api/predict", json=newer, headers=user_headers).status_code == 201
+    response = client.get("/api/action-plan", headers=user_headers)  # the active plan follows the latest result
     assert response.status_code == 404 and response.get_json()["error"] == "No health action plan yet."
-    result = client.get(f"/api/history/{old['prediction_id']}", headers=user_headers).get_json()
-    assert not any("plan" in key for key in result)  # the old result does not lead to it either
-    kept = HealthPlan.query.one()
-    assert kept.prediction_id == old["prediction_id"] and json.loads(kept.plan_text)["weeks"]
+    data = client.get(path, headers=user_headers).get_json()
+    assert data["plan"] == old and data["is_latest"] is False and data["disclaimer"]
+    assert data["assessment"]["inputs"]["ap_hi"] == assessed["ap_hi"]  # its own assessment, not the new one
+    items = client.get("/api/history", headers=user_headers).get_json()["predictions"]
+    assert [p["plan_generated_at"] for p in items] == [None, old["generated_at"]]
+    assert [client.get(f"/api/history/{p['prediction_id']}", headers=user_headers).get_json()["is_latest"] for p in items] == [True, False]
+
+
+def test_an_old_plan_cannot_be_changed(client, user_headers, assessed):
+    old = make_plan(client, user_headers, {"length": 30}).get_json()["plan"]
+    path, saved = f"/api/action-plan/{old['prediction_id']}", HealthPlan.query.one().plan_text
+    assert client.post("/api/predict", json=assessed, headers=user_headers).status_code == 201
+    for method in ("POST", "PUT", "PATCH", "DELETE"):
+        assert client.open(path, method=method, json={"length": 7}, headers=user_headers).status_code == 405
+    assert client.post(f"{path}/next-week", json={}, headers=user_headers).status_code in (404, 405)
+    assert client.post("/api/action-plan/next-week", json={}, headers=user_headers).status_code == 404
+    new = make_plan(client, user_headers).get_json()["plan"]  # goes to the latest result only
+    assert new["prediction_id"] != old["prediction_id"]
+    db.session.expire_all()
+    assert HealthPlan.query.filter_by(prediction_id=old["prediction_id"]).one().plan_text == saved
+
+
+def test_an_old_plan_is_translated_beside_the_original(client, user_headers, assessed, monkeypatch):
+    from app.services import llm_service
+    old = make_plan(client, user_headers).get_json()["plan"]
+    saved = HealthPlan.query.one().plan_text
+    assert client.post("/api/predict", json=assessed, headers=user_headers).status_code == 201
+    monkeypatch.setattr(llm_service, "chat", lambda system, messages, **options: json.dumps(
+        {key: "MS " + text for key, text in json.loads(messages[0]["content"]).items()}))
+    malay = {**user_headers, "Accept-Language": "ms"}
+    path = f"/api/action-plan/{old['prediction_id']}"
+    reply = client.post(f"{path}/translate", json={"week": 1}, headers=malay)
+    assert reply.status_code == 200 and reply.get_json()["plan"]["calendar"]["weeks"][0]["theme"].endswith("MS Start gently")
+    assert client.get(path, headers=user_headers).get_json()["plan"] == old
+    db.session.expire_all()
+    assert HealthPlan.query.one().plan_text == saved
+
+
+def test_old_plans_keep_their_warnings_and_notes(client, user_headers, assessed):
+    make_plan(client, user_headers)
+    plan = HealthPlan.query.one()
+    calendar = json.loads(plan.plan_text)
+    for day in calendar["weeks"][0]["days"]:  # as saved by a version without fixed warnings, from simulated values
+        for tasks in day["blocks"].values():
+            for task in tasks:
+                task.pop("caution", None)
+    calendar["lifestyle"]["smoke"] = 0
+    plan.plan_text, number = json.dumps(calendar), plan.prediction_id
+    urgent = db.session.get(Prediction, number)
+    urgent.risk_category = "High"
+    db.session.commit()
+    assert client.post("/api/predict", json=assessed, headers=user_headers).status_code == 201
+    shown = client.get(f"/api/action-plan/{number}", headers=user_headers).get_json()["plan"]
+    workouts = [t for d in shown["calendar"]["weeks"][0]["days"] for b in d["blocks"].values() for t in b if t["type"] == "workout"]
+    assert shown["from_simulation"] is True and workouts and all(t.get("caution") for t in workouts)
+
+
+def test_a_result_without_a_plan_says_so(client, user_headers, assessed):
+    number = Prediction.query.one().prediction_id
+    response = client.get(f"/api/action-plan/{number}", headers=user_headers)
+    assert response.status_code == 404 and response.get_json()["error"] == "No health plan was made for this result."
+
+
+def test_the_history_list_does_not_load_plan_texts(client, user_headers, assessed):
+    from sqlalchemy import event
+    for _ in range(3):
+        make_plan(client, user_headers)
+        client.post("/api/predict", json=assessed, headers=user_headers)
+    db.session.expire_all()
+    sql = []
+    listen = lambda conn, cursor, statement, *rest: sql.append(statement)
+    event.listen(db.engine, "before_cursor_execute", listen)
+    try:
+        assert len(client.get("/api/history", headers=user_headers).get_json()["predictions"]) == 4
+    finally:
+        event.remove(db.engine, "before_cursor_execute", listen)
+    assert not any("plan_text" in s for s in sql) and sum("health_plans" in s for s in sql) == 1

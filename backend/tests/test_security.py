@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from app import create_app, db
-from app.models import PRIVACY_VERSION, Prediction, SecurityEvent, SystemLog, User
+from app.models import PRIVACY_VERSION, HealthPlan, Prediction, SecurityEvent, SystemLog, User
 from tests.conftest import TEST_PASSWORD, _headers_for, calendar_week
 
 BACKEND = Path(__file__).parent.parent
@@ -126,6 +126,12 @@ def test_another_persons_results_do_not_exist_for_you(client, user_headers, make
     assert client.get("/api/history", headers=other).get_json()["predictions"] == []
     assert client.get("/api/simulation", headers=other).status_code == 404
     assert client.get("/api/action-plan", headers=other).status_code == 404
+    db.session.add(HealthPlan(prediction_id=mine, plan_text="Walk every day."))
+    db.session.commit()
+    assert client.get(f"/api/action-plan/{mine}", headers=user_headers).status_code == 200
+    theirs, missing = (client.get(f"/api/action-plan/{n}", headers=other) for n in (mine, 999999))
+    assert theirs.status_code == missing.status_code == 404 and theirs.get_json() == missing.get_json()
+    assert client.post(f"/api/action-plan/{mine}/translate", json={"week": 1}, headers=other).status_code == 404
     client.post("/api/navigator", json={"message": "Hi"}, headers=other)
     assert "latest risk category" not in fake_llm.calls[calls]["system"]
 

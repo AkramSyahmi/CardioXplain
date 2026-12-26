@@ -44,6 +44,9 @@
 .task { background: var(--panel); border-radius: var(--r-md); padding: 12px 14px; box-shadow: inset 3px 0 0 var(--time-line, transparent); } /* thin time-of-day line on the left */
 .task label { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; cursor: pointer; }
 .task input { width: 22px; height: 22px; margin: 1px 0 0; }
+/* A previous plan: ticks are locked, and without a record in this browser there are none. */
+.task label:has(:disabled) { cursor: default; }
+.task:has(.task-plain) :is(.task-caution, .steps) { margin-left: 0; }
 .task-text { max-width: 84ch; font-weight: 700; overflow-wrap: anywhere; }
 .tag {
   display: inline-block;
@@ -95,6 +98,8 @@
   /* The week */
   .plan .plan-week-head { display: grid; position: relative; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 1fr auto 1fr; gap: 0 24px; margin: 0; }
   .plan-week-head .ring { --ring-line: 11; grid-row: 1 / 4; align-self: center; width: 104px; height: 104px; }
+  .plan-week-head .ring-unknown { border-radius: 50%; background: var(--panel); color: var(--ink-2); }
+  .plan-week-head .ring-unknown .icon { width: 28px; height: 28px; transform: none; }
   .plan-week-head .ring b { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
   .plan-week-head .ring small { color: var(--ink-2); font-size: 0.6em; font-weight: 700; }
   .plan .week-dates { grid-area: 1 / 2; align-self: end; margin: 0; color: var(--ink-2); font-size: 1.05rem; font-weight: 500; }
@@ -155,14 +160,17 @@
   .plan .task label { grid-template-columns: 28px minmax(0, 1fr); gap: 16px; padding: 16px 0; }
   .plan .task:has(.steps, .task-caution) label { padding-bottom: 4px; }
   .plan .task-caution { margin: 2px 0 6px 44px; font-size: 1rem; }
+  .plan .task-plain { padding: 16px 0; }
+  .plan .task:has(.steps, .task-caution) .task-plain { padding-bottom: 4px; }
+  .plan .task:has(.task-plain) :is(.task-caution, .steps) { margin-left: 0; }
   .plan .task-text { max-width: 72ch; font-size: 1.125rem; font-weight: 600; line-height: 1.45; letter-spacing: -0.012em; text-wrap: pretty; transition: color var(--glide); }
   .plan .tag { display: block; margin: 0 0 2px; padding: 0; background: none; color: var(--time); font-size: var(--text-md); font-weight: 600; letter-spacing: 0; }
 
   /* Round tick, shared with Today's plan on the dashboard (--tick-size): the green grows from the middle, then the tick is drawn from left to right. */
   .page > main .round-tick { appearance: none; position: relative; width: var(--tick-size, 28px); height: var(--tick-size, 28px); padding: 0; margin: 0; border: 2px solid #8f949b; border-radius: 50%; background: none; cursor: pointer; transition: border-color var(--glide), transform var(--quick); }
   .plan .task .round-tick { margin-top: 3px; } /* level with the first line of text */
-  .page > main label:hover .round-tick:not(:checked) { border-color: var(--done); }
-  .page > main label:active .round-tick { transform: scale(0.88); }
+  .page > main label:hover .round-tick:enabled:not(:checked) { border-color: var(--done); }
+  .page > main label:active .round-tick:enabled { transform: scale(0.88); }
   .page > main .round-tick::before, .page > main .round-tick::after { content: ""; position: absolute; inset: -2px; }
   .page > main .round-tick::before { border-radius: 50%; background: var(--done); transform: scale(0); transition: transform var(--move); }
   .page > main .round-tick::after { background: #fff; mask: var(--tick); clip-path: inset(0 100% 0 0); transition: clip-path var(--quick); }

@@ -1,0 +1,30 @@
+/* Plan History and one previous plan. Tables, tiles and cards are the shared ones. */
+.plan-basis { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.plan-current { display: block; color: var(--blue); font-size: var(--text-md); font-weight: 600; }
+.plan-list-note { margin: 16px 0 0; text-wrap: pretty; }
+
+.plan-previous { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; margin: 0 0 var(--card-gap); padding: 18px 24px; border-radius: var(--r-lg); background: var(--blue-soft); }
+.plan-previous p { flex: 1 1 320px; margin: 0; }
+.plan-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.plan-facts .stat-value { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.plan-answers { margin-bottom: var(--card-gap); padding-block: 12px; }
+.plan-answers summary { cursor: pointer; min-height: var(--h-md); display: flex; align-items: center; font-weight: 700; color: var(--blue); }
+.plan-answers dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px 32px; margin: 8px 0 16px; }
+.plan-answers dt { color: var(--ink-2); font-size: var(--text-md); }
+.plan-answers dd { margin: 2px 0 0; font-weight: 700; }
+.plan-answers dd small { color: var(--estimated-ink); font-weight: 600; }
+
+@media (max-width: 720px) {
+  .plan-facts { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1101px) {
+  .plan-list .history-table { table-layout: fixed; }
+  .plan-list .history-table th:last-child { width: 16%; }
+  .plan-facts .stat { padding: 24px; min-height: 0; gap: 10px; align-content: start; }
+  .plan-facts .stat-label { color: var(--ink-2); font-weight: 500; }
+  .plan-facts .stat-value { font-size: 2.2rem; }
+  .plan-answers summary { justify-content: space-between; list-style: none; font-size: 1.05rem; }
+  .plan-answers summary::-webkit-details-marker { display: none; }
+  .plan-answers summary::after { content: ""; width: 8px; height: 8px; margin: -4px 4px 0 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--move); }
+  .plan-answers[open] summary::after { transform: translateY(3px) rotate(225deg); }
+}

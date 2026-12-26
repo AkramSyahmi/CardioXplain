@@ -32,7 +32,7 @@ def health_requests(app):
 def test_an_existing_account_is_stopped_everywhere_until_it_accepts(app, client, make_user, fake_llm, valid_input):
     headers = _headers_for(make_user("old@test.com", consent=False))
     paths = health_requests(app)
-    assert len(paths) == 7
+    assert len(paths) == 8
     for path in paths:
         reply = client.post(path, json=valid_input, headers=headers)
         assert (reply.status_code, reply.get_json()["error"]) == (403, MESSAGE), path

@@ -10,7 +10,9 @@ import HistoryPage from "./pages/HistoryPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import NavigatorPage from "./pages/NavigatorPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
+import PlanHistoryPage from "./pages/PlanHistoryPage.jsx";
 import PlanPage from "./pages/PlanPage.jsx";
+import PreviousPlanPage from "./pages/PreviousPlanPage.jsx";
 import PrivacyPage, { Notice } from "./pages/PrivacyPage.jsx";
 import ResultPage from "./pages/ResultPage.jsx";
 import SimulatorPage from "./pages/SimulatorPage.jsx";
@@ -28,6 +30,8 @@ const USER_PAGES = [
   ["/simulator", SimulatorPage],
   ["/history", HistoryPage],
   ["/plan", PlanPage],
+  ["/plan/history", PlanHistoryPage],
+  ["/plan/:id", PreviousPlanPage],
   ["/navigator", NavigatorPage],
 ];
 const ADMIN_PAGES = [

@@ -4,13 +4,13 @@ Date: 2026-12-25. One place for the final test, model and audit results. The det
 
 ## 1. Automated tests
 
-Run again on 2026-12-26 for Phase 20.7. All figures of that day are in `phase-20-7-release-readiness.md`. On 2026-12-25 the numbers were 401 backend tests, and 486 before the fixes of Phase 20.7:
+Run again on 2026-12-26 after Phase 20.8 (Plan History). Phase 20.7 had 514 backend and 259 frontend tests, and its figures are in `phase-20-7-release-readiness.md`. On 2026-12-25 the numbers were 401 backend tests, and 486 before the fixes of Phase 20.7:
 
 | Suite | Result | Evidence |
 |---|---|---|
-| Backend (pytest) | **514 passed, 0 failed, 0 skipped** (110 s) | `backend/tests/results.txt` |
-| Frontend (Vitest) | **259 passed, 0 failed**, 26 files | `npm test` |
-| Production build | Works, 614 KB of JavaScript (188 KB compressed) | `npm run build` |
+| Backend (pytest) | **519 passed, 0 failed, 0 skipped** | `backend/tests/results.txt` |
+| Frontend (Vitest) | **273 passed, 0 failed**, 27 files | `npm test` |
+| Production build | Works, 626 KB of JavaScript (191 KB compressed) | `npm run build` |
 | Lint | No errors, some warnings about live reload | `npm run lint` |
 | npm audit | 0 known vulnerabilities | `npm audit` |
 
@@ -22,11 +22,11 @@ Run again on 2026-12-26 for Phase 20.7. All figures of that day are in `phase-20
 | What-If (`test_simulation`) | 40 |
 | History and language (`test_history`, `test_language`) | 28 |
 | Care Navigator (`test_navigator`) | 13 |
-| Health plan (`test_action_plan`, `test_plan_reliability`, `test_plan_safety`) | 111 |
+| Health plan (`test_action_plan`, `test_plan_reliability`, `test_plan_safety`) | 116 |
 | Administration (`test_admin_users`, `test_admin_monitor`) | 20 |
 | Audits and performance (`test_audit`, `test_performance`, `test_review_phase5`) | 25 |
 | Online UAT server and daily AI limit (`test_uat`) | 11 |
-| **Total** | **514** |
+| **Total** | **519** |
 
 248 of 248 API checks also passed on a running server. That run was before the consent change (#109) and was not repeated. The consent change has its own 14 backend tests.
 

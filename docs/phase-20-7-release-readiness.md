@@ -244,3 +244,30 @@ Nothing has been pushed, tagged or deployed.
 3. Create the tag `uat-v4`.
 4. Build the pages and restart the UAT server.
 5. Test one invented account there before anybody else uses it.
+
+## 16. Addition: Phase 20.8, Plan History (2026-12-26)
+
+The parts above describe Phase 20.7 and were not changed. After that report, one approved feature was added: plans of older results can be read again (CHANGES #122).
+
+| Check | Result |
+|---|---|
+| Backend tests | 519 passed, 0 failed (`backend/tests/results.txt`) |
+| Frontend tests | 273 passed, 0 failed, 27 files |
+| Lint, `npm audit`, build | No lint errors, 0 known vulnerabilities, the build works |
+| Browser journey of 17 steps | 17 of 17 in Chrome (English) and in Edge (Malay) |
+| Firefox | A shorter journey: a plan without a record, another day, the result and back, the active plan. Passed |
+| Layout | 6 pages, 8 widths from 360 to 1920 pixels, 2 languages. No sideways scrolling. One defect was found and fixed: two buttons in My History broke onto two lines on laptops |
+| Keyboard | Every control on the two new pages can be reached and shows its focus ring |
+| Account isolation | The plan of another person gives the same 404 as a missing plan, for reading and translating. Without sign-in: 401 |
+| Read-only | An older plan cannot be ticked, extended or replaced. The server has no route for it |
+
+Screenshots: `RUBRIC\phase-20-8` (outside this repository).
+
+**Limits**
+
+- Ticks are kept only in the browser where they were made. In another browser the progress is "Not available", never zero.
+- A plan generated before this version and never ticked also shows "Not available", because no record exists.
+- A new plan for the same result still replaces the earlier plan for good. The page says so before.
+- While test data was made, one real plan request failed with the known "wrong reply" problem of part 12. Another wrong reply was repaired by the automatic second try.
+- The new Malay texts have not been read by a fluent speaker. They are in `frontend/src/locales/ms.js` under "Plan History", with the changed warnings on New Assessment and the plan page.
+- The UAT server still runs the older version. The release steps in part 15 have not been done.

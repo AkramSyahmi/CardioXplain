@@ -31,8 +31,8 @@ All of Figures 3.25 to 3.35 show the first prototype, not the current system. Ne
 | 3.28 Risk assessment | 172 | `06-new-assessment.png` |
 | 3.29 Results | 173 | `07-result.png` |
 | 3.30 What-If simulator | 173 | `08-what-if-simulator.png` |
-| 3.32 Prediction history | 174 | `09-history.png` |
-| 3.31 Health Action Plan | 174 | `10-health-action-plan.png` |
+| 3.32 Prediction history | 174 | `09-history.png`. Take the newer one: `RUBRIC\phase-20-8\english-07-my-history.png` |
+| 3.31 Health Action Plan | 174 | `10-health-action-plan.png`. Take the newer one: `RUBRIC\phase-20-8\english-11-active-plan.png`. Optional new figures: `english-12-plan-history-current.png` and `english-03-previous-plan.png` |
 | 3.33 Care Navigator | 175 | `11-care-navigator.png` |
 | New: Bahasa Melayu | | `12-dashboard-malay.png` |
 | New: Quick Tour | | Not taken yet |
@@ -80,7 +80,7 @@ Credit the 3D heart on the login page as written in the README credits.
 | Table 3.14 | 103-104 | Use the updated criteria | A |
 | Table 3.15 | 105 | CL02 must change. Add CL06 | A |
 | Table 3.17, UC-100 | 113 | The brief description says that administrators register themselves, but they cannot. Add the privacy box, consent for older accounts, the attempt limit and sign-out | A |
-| Table 3.18, UC-200 | 116 | Precondition: notice accepted. Give the ranges (age 18 to 100, height 120 to 250 cm). A1: the ready-made text is also used when the numbers or category in the AI text are wrong. Before the form, the page warns when a new result would hide an unfinished plan, and a dialog ("Start a new assessment?") asks again before the result is made. *Keep Current Plan* keeps the form | A |
+| Table 3.18, UC-200 | 116 | Precondition: notice accepted. Give the ranges (age 18 to 100, height 120 to 250 cm). A1: the ready-made text is also used when the numbers or category in the AI text are wrong. Before the form, the page warns when a new result would make an unfinished plan read-only, and a dialog ("Start a new assessment?") asks again before the result is made. *Keep Current Plan* keeps the form | A |
 | Table 3.19, UC-300 | 119 | When SHAP fails, the score is still shown. The page shows the main factors first, and the full chart opens on request | B |
 | Table 3.20, UC-400 E1 | 122 | A ready-made text is shown, not "currently unavailable" | A |
 | Table 3.21, UC-500 | 125 | Both estimates use the current model and show one decimal. Nothing is saved. The values are not used for a health plan. Shown numbers are rounded down, and the difference is shown minus shown, at most 0.09 points from the exact one | B |
@@ -88,7 +88,7 @@ Credit the 3D heart on the login page as written in the README credits.
 | Table 3.23, UC-700 | 130 | Add emergency and crisis answers and the blocked reply | A |
 | Table 3.24, UC-800 | 132 | The actions are now in a row menu. An administrator cannot deactivate their own account. The last active administrator cannot be deactivated or demoted | B |
 | Table 3.25, UC-900 | 135 | "Anonymous" fits the totals but not the activity log, which shows account numbers | A |
-| Table 3.26, UC-1000 | 137 | Each task has a category, a short title, steps under "How to do it" and, when needed, a warning that is always in view. One plan per result, and a new assessment starts without a plan. A1 must change: the plan uses the saved assessment only. The simulator may suggest a focus that the user can tick, never its values. After the last day, the page suggests a new assessment. The old plan stays in the database but can no longer be opened | A |
+| Table 3.26, UC-1000 | 137 | Each task has a category, a short title, steps under "How to do it" and, when needed, a warning that is always in view. One plan per result, and a new assessment starts without a plan. A1 must change: the plan uses the saved assessment only. The simulator may suggest a focus that the user can tick, never its values. After the last day, the page suggests a new assessment. Older plans stay readable in Plan History (from My History, Assessment Result and the plan page), but cannot be changed. Add this as an alternative flow. Progress is shown only in the browser where the tasks were ticked | A |
 
 ## 6. Chapter 3, data design
 

@@ -230,7 +230,7 @@ Order with three or more results: the score and why (navy panel), the trend besi
 - A long name or email ends in dots; the tooltip and the dialogs show all of it.
 - The result of a change shows at the bottom of the window for 6 seconds.
 - `<GuidedTour>`: a white card (348px) beside the menu item it explains, on a 50% dark shade. The shade is the shadow of the bright spot, so both move as one (280ms, no bounce; none with reduced motion). *Next* is blue, *Back* is `btn-light`, *Skip Tour* is plain text. Arrow keys move, Escape closes, a click on the shade does nothing. If the menu item cannot be seen, the card stands in the middle.
-- `<Modal>` (`Modal.css`) is the shared dialog, also used by New Assessment before it hides an unfinished plan and by Quick Tour before it leaves a page with input. The main button names what it does (*Submit Assessment*). The dialog keeps the keyboard focus inside and gives it back when it closes.
+- `<Modal>` (`Modal.css`) is the shared dialog, also used by New Assessment before an unfinished plan becomes read-only and by Quick Tour before it leaves a page with input. The main button names what it does (*Submit Assessment*). The dialog keeps the keyboard focus inside and gives it back when it closes.
 
 ## Messages and empty pages
 

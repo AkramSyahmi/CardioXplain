@@ -29,6 +29,15 @@ export function loadTicks(key) {
   }
 }
 
+/** False = this browser has no record for the plan, so nobody can say how much was done. An empty record means 0 done. */
+export function hasTicks(key) {
+  try {
+    return Array.isArray(JSON.parse(localStorage.getItem(key)));
+  } catch {
+    return false;
+  }
+}
+
 /** Returns false when the browser blocks storage (e.g. private mode), so the ticks will not be remembered. */
 export function saveTicks(key, ticks) {
   try {
@@ -85,6 +94,8 @@ function WeekRing({ done, total }) {
   return <Ring done={done} total={total}><b>{percent}<small>%</small></b></Ring>;
 }
 
+const taskCount = (n) => (n === 1 ? t("1 task") : t("{n} tasks", { n }));
+
 function encouragement(done, total) {
   if (done === total) return t("Everything is done. Well done!");
   if (done === 0) return t("Start with one small task.");
@@ -124,13 +135,18 @@ function Fold({ id, children }) {
   return <div className="week-fold" id={id}><div>{children}</div></div>;
 }
 
-/** fresh: desktop, the week that was just generated: { week, kind }. A new plan rises into place; a next week fills its placeholder. */
-export default function PlanCalendar({ plan, fresh }) {
+/**
+ * fresh: desktop, the week that was just generated: { week, kind }. A new plan rises into place; a next week fills its placeholder.
+ * readOnly: a previous plan. Its ticks are shown but locked. Without a record in this browser there are no ticks and no
+ * counts at all, because an empty box would say "not done".
+ */
+export default function PlanCalendar({ plan, fresh, readOnly = false }) {
   const storageKey = ticksKey(plan);
+  const [known] = useState(() => !readOnly || hasTicks(storageKey));
   const [ticks, setTicks] = useState(() => loadTicks(storageKey));
   // One day shown at a time (today, or day 1 if the plan has not started); the day buttons pick it.
   const allDays = plan.calendar.weeks.flatMap((week) => week.days);
-  const today = todayIso();
+  const today = readOnly ? "" : todayIso(); // a previous plan has no "today": it opens on its first day
   const [saved, setSaved] = useState(true);
   const countDone = (ids) => ids.filter((id) => ticks.has(id)).length;
   const desktop = useMedia("(min-width: 1101px)");
@@ -170,7 +186,8 @@ export default function PlanCalendar({ plan, fresh }) {
         const place = week.days.findIndex((day) => day.day === shown);
         const head = (
           <div className="plan-week-head">
-            {desktop && <WeekRing done={countDone(weekIds)} total={weekIds.length} />}
+            {desktop && known && <WeekRing done={countDone(weekIds)} total={weekIds.length} />}
+            {desktop && !known && <span className="ring ring-unknown" aria-hidden="true"><Icon name="calendar" size={28} /></span>}
             {desktop && <p className="week-dates">{dateRange(week.days)}{week.days.some((day) => day.date === today) && ` (${t("this week")})`}</p>}
             {desktop ? (
               <h2 tabIndex={-1}>
@@ -180,7 +197,7 @@ export default function PlanCalendar({ plan, fresh }) {
                 </button>
               </h2>
             ) : <h2>{t("Week {week}", { week: week.week })}: {week.theme}</h2>}
-            <span className="help">{t("Whole week: {done} of {total} tasks done", { done: countDone(weekIds), total: weekIds.length })}</span>
+            <span className="help">{known ? t("Whole week: {done} of {total} tasks done", { done: countDone(weekIds), total: weekIds.length }) : taskCount(weekIds.length)}</span>
             {desktop && <span className="week-chevron" aria-hidden="true" />}
           </div>
         );
@@ -196,7 +213,7 @@ export default function PlanCalendar({ plan, fresh }) {
                   className={`day-pill${countDone(ids) === ids.length ? " is-done" : ""}${day.date === today ? " is-today" : ""}`}
                   aria-label={[`${weekday} ${date}`, ...states].join(", ")} onClick={() => show(week, day.day)}>
                   {weekday}
-                  {desktop ? <Ring done={countDone(ids)} total={ids.length}><b>{date}</b></Ring> : <b>{date}</b>}
+                  {!desktop ? <b>{date}</b> : known ? <Ring done={countDone(ids)} total={ids.length}><b>{date}</b></Ring> : <span className="ring"><b>{date}</b></span>}
                   {/* An empty line keeps every button the same height. */}
                   <small>{states.join(", ") || "\u00a0"}</small>
                 </button>
@@ -216,11 +233,11 @@ export default function PlanCalendar({ plan, fresh }) {
                   <h3>{t("Day {day}", { day: day.day })}: {day.title}</h3>
                 </div>
                 <div className="today-status">
-                  <span className={desktop ? "day-count" : "chip"} role="status">{t("{done} of {total} tasks done", { done, total: ids.length })}</span>
-                  {desktop && <span className="day-cheer" key={encouragement(done, ids.length)}>{encouragement(done, ids.length)}</span>}
-                  <span className="today-progress" aria-hidden="true">
+                  <span className={desktop ? "day-count" : "chip"} role="status">{known ? t("{done} of {total} tasks done", { done, total: ids.length }) : taskCount(ids.length)}</span>
+                  {desktop && !readOnly && <span className="day-cheer" key={encouragement(done, ids.length)}>{encouragement(done, ids.length)}</span>}
+                  {known && <span className="today-progress" aria-hidden="true">
                     <span style={{ width: `${(done / ids.length) * 100}%` }} />
-                  </span>
+                  </span>}
                 </div>
               </div>
               {BLOCKS.map(([block, blockName, icon]) => {
@@ -229,21 +246,27 @@ export default function PlanCalendar({ plan, fresh }) {
                 <div key={block} className={`slot time-${block}${desktop ? " card" : ""}`}>
                   <span className="slot-icon"><Icon name={icon} /></span>
                   <h4>{t(blockName)}</h4>
-                  {desktop && <p className={left ? "slot-count" : "slot-count is-done"}>{left ? t("{done} of {total} done", { done: day.blocks[block].length - left, total: day.blocks[block].length }) : t("All done")}</p>}
+                  {desktop && !known && <p className="slot-count">{taskCount(day.blocks[block].length)}</p>}
+                  {desktop && known && <p className={left ? "slot-count" : "slot-count is-done"}>{left ? t("{done} of {total} done", { done: day.blocks[block].length - left, total: day.blocks[block].length }) : t("All done")}</p>}
                   <ul className="tasks">
                     {day.blocks[block].map((task, i) => {
                       const id = `${day.day}-${block}-${i}`;
                       const type = t(TYPE_NAMES[task.type] ?? task.type);
+                      const words = (
+                        <span className="task-text">
+                          <span className="tag" aria-hidden="true">{type}</span>
+                          {task.task}
+                        </span>
+                      );
                       return (
                         <li key={id} className={ticks.has(id) ? "task done" : "task"}>
-                          <label>
-                            <input type="checkbox" className="round-tick" checked={ticks.has(id)} onChange={() => toggle(id)}
-                              aria-label={`${type}: ${task.task}`} aria-describedby={task.caution && `caution-${id}`} />
-                            <span className="task-text">
-                              <span className="tag" aria-hidden="true">{type}</span>
-                              {task.task}
-                            </span>
-                          </label>
+                          {known ? (
+                            <label>
+                              <input type="checkbox" className="round-tick" checked={ticks.has(id)} disabled={readOnly} onChange={() => toggle(id)}
+                                aria-label={`${type}: ${task.task}`} aria-describedby={task.caution && `caution-${id}`} />
+                              {words}
+                            </label>
+                          ) : <div className="task-plain">{words}</div>}
                           {task.caution && <p className="task-caution" id={`caution-${id}`}><Icon name="alert" size={18} />{task.caution}</p>}
                           {/* Folded (except safety reminders), so the day reads as a short checklist; the details are one click away. */}
                           {task.steps?.length > 0 && (

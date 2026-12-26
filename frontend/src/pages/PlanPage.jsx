@@ -8,7 +8,7 @@ import { useAuth } from "../auth.jsx";
 import Icon from "../components/Icon.jsx";
 import NextStep from "../components/NextStep.jsx";
 import PageHeader from "../components/PageHeader.jsx";
-import PlanCalendar, { NextWeek, planStatus } from "../components/PlanCalendar.jsx";
+import PlanCalendar, { NextWeek, planStatus, saveTicks, ticksKey } from "../components/PlanCalendar.jsx";
 import { formatDateTime, formatDay } from "../format.js";
 import useMedia from "../useMedia.js";
 import { scrollBehavior } from "../motion.js";
@@ -121,6 +121,8 @@ export default function PlanPage() {
     setRiskCategory("");
     try {
       const data = await apiRequest(path, { method: "POST", body });
+      // From the start this browser has a record of the ticks, so later "0 done" is a fact and not a guess.
+      if (nextJob?.kind === "new" && data.plan.calendar) saveTicks(ticksKey(data.plan), []);
       setPlan(data.plan);
       setDisclaimer(data.disclaimer);
       setNotice("");
@@ -150,7 +152,7 @@ export default function PlanPage() {
   const createForm = (
     <div className="plan-create-body">
       {notice && <p className="help">{t(notice)}</p>}
-      {plan && <p className="help plan-replace">{desktop && <Icon name="alert" size={18} />}{t("A new plan replaces this one. Your ticks do not carry over.")}</p>}
+      {plan && <p className="help plan-replace">{desktop && <Icon name="alert" size={18} />}{t("A new plan replaces this one for good: it is not kept in Plan History, and your ticks do not carry over.")}</p>}
       {suggested.length > 0 && (
         <fieldset className="plan-length plan-focus" disabled={desktop && Boolean(busy)}>
           <legend>{t("Focus (optional)")}</legend>
@@ -220,6 +222,7 @@ export default function PlanPage() {
       <PageHeader icon="calendar" title={t("Health Action Plan")} lead={t("A day-by-day plan based on your latest result and lifestyle.")}>
         {plan && <span className="plan-generated">{t("Generated")}: {formatDateTime(plan.generated_at)}</span>}
         {calendar && <span className="chip">{t("{days}-day plan", { days: calendar.length })}{nextWeek && `, ${t("{n} days ready", { n: planned })}`}</span>}
+        {loaded && !noAssessment && <Link className="btn btn-light" to="/plan/history">{t("Plan History")}</Link>}
       </PageHeader>
 
       <span role="status" className="visually-hidden">
@@ -260,7 +263,7 @@ export default function PlanPage() {
           {problem}
           {status?.state === "ended" && (
             <NextStep title={t("Your plan has ended")}
-              about={t("The last day was {date}. A new assessment gives you an up-to-date estimate. After it, this page follows your new result and no longer shows this plan.", { date: formatDay(status.last) })}>
+              about={t("The last day was {date}. A new assessment gives you an up-to-date estimate. After it, this page follows your new result, and this plan stays in Plan History.", { date: formatDay(status.last) })}>
               <Link className="btn btn-primary" to="/assessment">{t("New Assessment")}</Link>
             </NextStep>
           )}

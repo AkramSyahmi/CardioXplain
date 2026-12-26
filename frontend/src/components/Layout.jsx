@@ -100,9 +100,9 @@ export default function Layout({ children }) {
             <div key={group} className="nav-group" role="group" aria-label={t(group)}>
               <span className="nav-title" aria-hidden="true">{t(group)}</span>
               {links.map(([to, label, icon]) => (
-                // end: "/admin" is not also active on "/admin/users".
+                // end: "/admin" is not also active on "/admin/users". Plan History belongs to the plan, so that one stays active.
                 // title: a tooltip when the narrow sidebar shows icons only.
-                <NavLink key={to} to={to} end title={t(label)}>
+                <NavLink key={to} to={to} end={to !== "/plan"} title={t(label)}>
                   <Icon name={icon} />
                   <span className="nav-label">{t(label)}</span>
                 </NavLink>

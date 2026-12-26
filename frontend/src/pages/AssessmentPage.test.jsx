@@ -48,7 +48,7 @@ test("assessment sends the form and goes to the result page", async () => {
     cholesterol: 2, gluc: 1, cigarettes_per_day: 0, drinks_per_week: 0, activity_minutes: 200 });
 });
 
-describe("a plan that a new result would hide", () => {
+describe("a plan that a new result would make read-only", () => {
   const day = (n, offset) => {
     const date = new Date();
     date.setDate(date.getDate() + offset);
@@ -57,7 +57,7 @@ describe("a plan that a new result would hide", () => {
   const planFrom = (offset) => ({ plan: { plan_text: null, generated_at: "2026-12-01T09:00:00", prediction_id: 7,
     calendar: { format: "calendar", length: 7, weeks: [{ week: 1, theme: "Start", days: Array.from({ length: 7 }, (_, i) => day(i + 1, offset + i)) }] } } });
   const KEY = "cardioxplain_plan_7_2026-12-01T09:00:00";
-  const WARNING = /you can no longer open that plan or the tasks you ticked/;
+  const WARNING = /that plan becomes read-only\. You can still open it in Plan History/;
   afterEach(() => localStorage.removeItem(KEY));
 
   test("is named before the form, with a way back, and the form still works", async () => {
@@ -65,7 +65,7 @@ describe("a plan that a new result would hide", () => {
     localStorage.setItem(KEY, '["1-morning-0"]');
     renderApp("/assessment");
     const note = (await screen.findByText(WARNING)).closest("[role=note]");
-    expect(note).toHaveTextContent(/^Your health plan runs until .+ Its record is not deleted\./);
+    expect(note).toHaveTextContent(/^Your health plan runs until .+ you cannot tick more tasks or add weeks\./);
     expect(note.querySelector("a")).toHaveAttribute("href", "/plan");
     await fillForm();
     const posts = () => api.mock.calls.filter(([, options]) => options?.method === "POST").map(([url]) => url);

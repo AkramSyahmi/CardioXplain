@@ -73,7 +73,7 @@ This is for the XGBoost score. The smoking adjustment, which changes a smoker's 
 - The 40% and 70% limits are this project's choice, not clinical ones.
 - Alcohol and exercise are Yes or No for the model.
 - The explanation, plan, chat and translations need the internet and DeepSeek. The score and SHAP do not. AI texts pass automatic checks, but mistakes can remain.
-- A new assessment starts without a plan. The old plan stays in the database but is no longer shown.
+- A new assessment starts without a plan. The old plan becomes read-only and can be opened in Plan History (since Phase 20.8).
 - Plan ticks are saved only in one browser.
 
 ## Still to do for EV2

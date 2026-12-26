@@ -7,6 +7,8 @@ The calendar is stored as JSON text in health_plans.plan_text:
 A 30-day plan is built one week at a time (POST /next-week); its last week has 2 days.
 Each week has the language it was written in (CHANGES.md #93; none = English). Translated weeks are kept in
 health_plans.translations, so the original and its order never change and the user's ticks still fit.
+A plan can only be made or continued for the latest result. The plans of older results can be read (GET /<prediction_id>)
+and translated, never changed (CHANGES.md #122).
 The facts for every week come from the saved assessment (CHANGES.md #114). "lifestyle" is only a copy of them. Before that
 change it could hold values from the What-If simulator, which is how such an old plan is recognised.
 """
@@ -21,6 +23,7 @@ from sqlalchemy.exc import IntegrityError
 from app import db
 from app.auth import login_required
 from app.models import HealthPlan, latest_prediction, log_event
+from app.routes.history import is_latest, own_prediction, prediction_to_dict
 from app.routes.simulation import CHANGEABLE, NO_ASSESSMENT, focus_for
 from app.services.llm_service import DISCLAIMER, PLAN_FOCUS, LLMUnavailable, UnsafeReply, add_safeguards, health_week, translate_week
 from app.validation import read_json, reply_language
@@ -30,6 +33,7 @@ action_plan_bp = Blueprint("action_plan", __name__)
 UNSAFE = "The new plan did not pass our safety check, so it was not saved. Please try again."
 UNAVAILABLE = "Health Action Plan is currently unavailable. Please try again later."
 NO_PLAN = "No health action plan yet."
+NO_PLAN_FOR_RESULT = "No health plan was made for this result."
 LENGTHS = (7, 30)
 LIFESTYLE_KEYS = ("smoke", "alco", "active", "weight", "bmi", "cigarettes_per_day", "drinks_per_week", "activity_minutes")
 
@@ -107,6 +111,19 @@ def get_plan():
     if prediction.health_plan is None:
         return jsonify(error=NO_PLAN), 404
     return jsonify(plan=_plan_dict(prediction.health_plan), disclaimer=DISCLAIMER)
+
+
+@action_plan_bp.get("/<int:prediction_id>")
+@login_required("general_user")
+def get_plan_of(prediction_id):
+    """The plan of one own result, with the assessment it was made from. Read-only."""
+    prediction = own_prediction(prediction_id)
+    if prediction is None:
+        return jsonify(error="Prediction not found."), 404
+    if prediction.health_plan is None:
+        return jsonify(error=NO_PLAN_FOR_RESULT), 404
+    return jsonify(plan=_plan_dict(prediction.health_plan), assessment=prediction_to_dict(prediction),
+                   is_latest=is_latest(prediction), disclaimer=DISCLAIMER)
 
 
 @action_plan_bp.post("")
@@ -196,10 +213,11 @@ def next_week():
 
 
 @action_plan_bp.post("/translate")
+@action_plan_bp.post("/<int:prediction_id>/translate")
 @login_required("general_user", ai=True)
-def translate_plan_week():
-    """One saved week in the user's language (body: {"week": n}). Translated once, then kept."""
-    prediction = latest_prediction(g.user.user_id)
+def translate_plan_week(prediction_id=None):
+    """One saved week in the user's language (body: {"week": n}). Translated once, then kept beside the original."""
+    prediction = latest_prediction(g.user.user_id) if prediction_id is None else own_prediction(prediction_id)
     plan = prediction.health_plan if prediction else None
     calendar = _calendar_of(plan) if plan else None
     number = (read_json() or {}).get("week")

@@ -72,7 +72,7 @@ export default function AssessmentPage() {
   const { user } = useAuth();
   const [form, setForm] = useState(EMPTY);
   const [lastDate, setLastDate] = useState(null);
-  const [openPlan, setOpenPlan] = useState(null); // a plan that is still running and that a new result would hide
+  const [openPlan, setOpenPlan] = useState(null); // a plan that is still running and that a new result would make read-only
 
   useEffect(() => {
     // Header status only, so a failed request just leaves it out.
@@ -85,7 +85,7 @@ export default function AssessmentPage() {
   const [error, setError] = useState("");
   const [fields, setFields] = useState({});
   const [busy, setBusy] = useState(false);
-  const [asking, setAsking] = useState(false); // the last question before an unfinished plan is hidden
+  const [asking, setAsking] = useState(false); // the last question before an unfinished plan becomes read-only
   const desktop = useMedia("(min-width: 1101px)");
 
   // Desktop: a message goes away once its field is edited. The API checks everything again on submit.
@@ -158,7 +158,7 @@ export default function AssessmentPage() {
           <Icon name="alert" />
           <p>
             <b>{openPlan.last ? t("Your health plan runs until {date}.", { date: formatDay(openPlan.last) }) : t("You have a saved health plan.")}</b>{" "}
-            {t("Once you submit this form, the app follows your new result and you can no longer open that plan or the tasks you ticked. Its record is not deleted.")}
+            {t("Once you submit this form, that plan becomes read-only. You can still open it in Plan History, but you cannot tick more tasks or add weeks.")}
           </p>
           <Link className="btn btn-light" to="/plan">{t("Back to My Plan")}</Link>
         </div>
@@ -246,7 +246,7 @@ export default function AssessmentPage() {
           <h2 id="leave-plan">{t("Start a new assessment?")}</h2>
           <p>
             {openPlan.last && <>{t("Your health plan runs until {date}.", { date: formatDay(openPlan.last) })}{" "}</>}
-            {t("After this assessment you can no longer open it or the tasks you ticked. Its record is not deleted.")}
+            {t("After this assessment it becomes read-only. You can still open it in Plan History, but you cannot tick more tasks or add weeks.")}
           </p>
           <div className="modal-actions">
             <button type="button" className="btn btn-light" data-first onClick={() => setAsking(false)}>{t("Keep Current Plan")}</button>

@@ -266,7 +266,7 @@ test("desktop: the segmented control picks the length and the replace warning st
     "POST /action-plan": [201, plan(30, [week(1, 16)])] });
   renderApp("/plan");
   await userEvent.click(await screen.findByText("Make a new plan"));
-  expect(screen.getByText("A new plan replaces this one. Your ticks do not carry over.")).toBeInTheDocument();
+  expect(screen.getByText("A new plan replaces this one for good: it is not kept in Plan History, and your ticks do not carry over.")).toBeInTheDocument();
   expect(screen.getByRole("radio", { name: "7-day plan" })).toBeChecked();
   await userEvent.click(screen.getByRole("radio", { name: "30-day plan" }));
   expect(api.mock.calls.some(([, o]) => o.method === "POST")).toBe(false); // choosing a length does not replace anything
@@ -409,7 +409,7 @@ describe("a new assessment is suggested only after the last day", () => {
     renderApp("/plan");
     const next = await screen.findByRole("region", { name: "Your plan has ended" });
     expect(within(next).getByRole("link", { name: "New Assessment" })).toHaveAttribute("href", "/assessment");
-    expect(within(next).getByText(/no longer shows this plan/)).toBeInTheDocument();
+    expect(within(next).getByText(/this plan stays in Plan History/)).toBeInTheDocument();
     const box = screen.getAllByRole("checkbox", { name: /^Hydration/ })[0];
     await userEvent.click(box);
     expect(box).toBeChecked();
