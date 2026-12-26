@@ -51,7 +51,7 @@ erDiagram
 | users | system_logs | Zero or one to zero or many | system_logs.user_id (can be empty) | An event can have no user, for example an AI call or a wrong password for an unknown email |
 | predictions | prediction_inputs | One to one | prediction_inputs.prediction_id | The answers used for the prediction. The program always saves both together |
 | predictions | shap_explanations | One to zero or one | shap_explanations.prediction_id | Missing only when SHAP failed |
-| predictions | llm_narratives | One to zero or one | llm_narratives.prediction_id | The AI text, or the ready-made text when the AI failed |
+| predictions | llm_narratives | One to one | llm_narratives.prediction_id | The AI text, or the ready-made text when the AI failed |
 | predictions | health_plans | One to zero or one | health_plans.prediction_id | Exists after the user generates a plan. A new plan replaces the old one |
 
 `security_events` stands alone on purpose. It holds only a fingerprint (SHA-256), so it has no foreign key.
