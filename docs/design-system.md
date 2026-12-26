@@ -181,7 +181,7 @@ Order with three or more results: the score and why (navy panel), the trend besi
 - Rings and bars are green (`--success`). Blue means the open day or today. A finished day also gets a tick and the words "All done".
 - The week's percentage uses normal rounding (risk percentages are still rounded down). The plan length is two radio buttons drawn as a segmented control (`.segments`).
 - The tick (`.round-tick`) is a real checkbox drawn as a circle: 28px here, 24px in Today's plan on the dashboard (`--tick-size`). With forced colours the browser's own checkbox comes back.
-- "How to do it" is a native `<details>`. Steps with a safety reminder start open.
+- "How to do it" is a native `<details>`, closed at first. A warning (`.task-caution`, amber with an icon; `.today-caution` on the dashboard) stands outside it, always in view, and the tick is linked to it with `aria-describedby`. In older plans without a separate warning, steps with a safety word start open.
 - Every week folds on its own (`.week-fold`). At first only the current week is open: the last one that has started, or week 1. A newly generated week arrives folded, unless today is in it. A folded week stays in the page but is hidden from the keyboard and screen readers. Each week keeps its own open day.
 - While a week is generated, its button is the status: light blue, a turning ring, "Generating Week 2 of 5". It uses `aria-disabled`, so it keeps the keyboard focus. There is no percentage, because the real progress is not known.
 - The next week of a 30-day plan is a placeholder (`NextWeek`, `.week-next`) with the same layout as a real week: dashed edge, dashed ring, no shadow. While it is made, the card's ring turns instead of a ring in the button.
@@ -229,7 +229,7 @@ Order with three or more results: the score and why (navy panel), the trend besi
 - Changes to your own account say what will happen: a new password signs you out, and giving up the role closes the administrator pages.
 - A long name or email ends in dots; the tooltip and the dialogs show all of it.
 - The result of a change shows at the bottom of the window for 6 seconds.
-- `<Modal>` is the shared dialog: it keeps the keyboard focus inside and gives it back when it closes.
+- `<Modal>` (`Modal.css`) is the shared dialog, also used by New Assessment before it hides an unfinished plan: it keeps the keyboard focus inside and gives it back when it closes.
 
 ## Messages and empty pages
 

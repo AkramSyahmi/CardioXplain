@@ -4,12 +4,12 @@ Date: 2026-12-25. One place for the final test, model and audit results. The det
 
 ## 1. Automated tests
 
-Run again for this document on 2026-12-25, code at `170734c`:
+Run again on 2026-12-26 for Phase 20.5 (the saved output file is still from 2026-12-25):
 
 | Suite | Result | Evidence |
 |---|---|---|
-| Backend (pytest) | **453 passed, 0 failed** (99 s) | `backend/tests/results.txt` |
-| Frontend (Vitest) | **246 passed, 0 failed**, 25 files | `npm test` |
+| Backend (pytest) | **472 passed, 0 failed** (123 s) | `backend/tests/results.txt` |
+| Frontend (Vitest) | **248 passed, 0 failed**, 25 files | `npm test` |
 | Production build | Works, 582 KB of JavaScript (179 KB compressed) | `npm run build` |
 | Lint | No errors, some warnings about live reload | `npm run lint` |
 | npm audit | 0 known vulnerabilities | `npm audit` |
@@ -22,11 +22,11 @@ Run again for this document on 2026-12-25, code at `170734c`:
 | What-If (`test_simulation`) | 40 |
 | History and language (`test_history`, `test_language`) | 24 |
 | Care Navigator (`test_navigator`) | 13 |
-| Health plan (`test_action_plan`, `test_plan_reliability`, `test_plan_safety`) | 54 |
+| Health plan (`test_action_plan`, `test_plan_reliability`, `test_plan_safety`) | 73 |
 | Administration (`test_admin_users`, `test_admin_monitor`) | 20 |
 | Audits and performance (`test_audit`, `test_performance`, `test_review_phase5`) | 25 |
 | Online UAT server and daily AI limit (`test_uat`) | 11 |
-| **Total** | **453** |
+| **Total** | **472** |
 
 248 of 248 API checks also passed on a running server. That run was before the consent change (#109) and was not repeated. The consent change has its own 14 backend tests.
 

@@ -276,6 +276,8 @@ A question about suicide gets a fixed answer with help lines and is not sent to 
 
 **Health Action Plan:** 7 days, or 30 days built one week at a time. Every day has morning, afternoon and evening tasks. The server adds the dates. A focus is only a preference: the safety rules come after it in the prompt, and it is left out when it does not fit the assessment (`possible_focus` in `llm_service.py`). A plan that an older version made from simulated values has `from_simulation` and a note on the page. There is one plan per prediction, and the ticks are kept in the browser only.
 
+**Plan tasks:** each task has `type`, `task` (short title), `steps` and sometimes `caution`. The amounts belong in the steps. `_add_cautions` in `llm_service.py` adds fixed warnings after the AI has answered, so they do not depend on the AI. A plan saved before `caution` existed is shown as it was saved. There, steps with a safety word start open.
+
 **One plan per result:** `GET /action-plan` returns the plan of the latest result only. After a new assessment the old plan stays in `health_plans`, but no page or endpoint shows it. The ticks stay in the browser. `planStatus` in `PlanCalendar.jsx` works out the state from the dates and ticks: active, waiting (next week not generated), upcoming, ended or text (an old plan without days). The dashboard, the plan page and the warning on New Assessment all use it.
 
 **Care Navigator:** the conversation is not saved by CardioXplain.
@@ -297,7 +299,7 @@ All addresses start with `/api`. "Consent" means that the Privacy Notice must be
 | POST | /auth/logout | Signed in | |
 | GET | /auth/me | Signed in | |
 | POST | /auth/privacy-consent | Signed in | |
-| POST | /predict | General user | Yes |
+| POST | /predict | General user | Yes. With `?check=1` it only checks the form: nothing is saved and no AI is used |
 | GET | /simulation | General user | |
 | POST | /simulation | General user | Yes |
 | GET | /history | General user | |

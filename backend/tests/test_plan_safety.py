@@ -165,3 +165,128 @@ def test_consent_is_still_needed(client, make_user, fake_llm):
     for path in ("/api/action-plan", "/api/action-plan/next-week", "/api/simulation"):
         assert client.post(path, json={"focus": ["smoking"]}, headers=headers).status_code == 403
     assert fake_llm.calls == []
+
+
+# ---- Phase 20.5 (CHANGES.md #118): short titles, details in the steps, warnings in a field of their own ----
+
+def week_of(client, headers, fake_llm, change, **body):
+    """The saved week when the AI writes calendar_week() with each task passed through change(task)."""
+    week = json.loads(calendar_week())
+    for day in week["days"]:
+        for tasks in day["blocks"].values():
+            for task in tasks:
+                change(task)
+    fake_llm.reply = json.dumps(week)
+    response = client.post("/api/action-plan", json={"length": 7, **body}, headers=headers)
+    assert response.status_code == 201, response.get_json()
+    return response.get_json()["plan"]["calendar"]["weeks"][0]
+
+
+def tasks_of(week, kind):
+    return [task for day in week["days"] for tasks in day["blocks"].values() for task in tasks if task["type"] == kind]
+
+
+def test_the_ai_is_asked_for_short_titles_with_the_amounts_in_the_steps(client, user_headers, fake_llm, assess):
+    assess(USUAL)
+    prompt = plan(client, user_headers, fake_llm)
+    assert "short title for a list" in prompt and "usually under 60 characters" in prompt
+    assert "exact foods, amounts, durations and times" in prompt and "Never put a warning only in the steps" in prompt
+
+
+def test_a_long_title_is_kept_whole(client, user_headers, fake_llm, assess):
+    assess(USUAL)
+    long = "Lunch with rice, grilled fish, two cups of vegetables and a bowl of clear soup without extra salt or sauce on top"
+    week = week_of(client, user_headers, fake_llm, lambda task: task.update(task=long) if task["type"] == "meal" else None)
+    assert {task["task"] for task in tasks_of(week, "meal")} == {long}
+
+
+@pytest.mark.parametrize("profile, start", [
+    ({"weight": 45}, "Keep it easy."), ({"age": 80}, "Keep it easy."), ({"ap_hi": 190, "ap_lo": 124}, "Start only after a doctor agrees.")])
+def test_workouts_carry_a_warning_the_ai_cannot_leave_out(client, user_headers, fake_llm, assess, profile, start):
+    assess({**USUAL, **profile})
+    week = week_of(client, user_headers, fake_llm, lambda task: None)
+    assert all(task["caution"].startswith(start) and "chest pain" in task["caution"] for task in tasks_of(week, "workout"))
+    assert not any("caution" in task for kind in ("meal", "hydration", "sleep") for task in tasks_of(week, kind))
+
+
+def test_a_heavy_drinker_is_warned_on_every_task_about_alcohol(client, user_headers, fake_llm, assess):
+    def about_alcohol(task):
+        if task["type"] == "sleep":
+            task.update(type="habit", task="Catat minuman malam", steps=["Tulis bilangan minuman beralkohol."])
+    malay = {**user_headers, "Accept-Language": "ms"}
+    assess({**USUAL, "drinks_per_week": 40})
+    week = week_of(client, malay, fake_llm, about_alcohol)
+    assert all(task["caution"].startswith("Jangan berhenti minum alkohol secara mengejut.") for task in tasks_of(week, "habit"))
+    assess(USUAL)  # 6 drinks a week
+    assert not any("caution" in task for task in tasks_of(week_of(client, malay, fake_llm, about_alcohol), "habit"))
+
+
+def test_the_ais_own_warning_is_kept_and_an_empty_one_is_dropped(client, user_headers, fake_llm, assess):
+    assess(USUAL)
+    def change(task):
+        task["caution"] = {"meal": "Let the soup cool first.", "sleep": "", "hydration": None}.get(task["type"], [])
+    week = week_of(client, user_headers, fake_llm, change)
+    assert all(task["caution"] == "Let the soup cool first." for task in tasks_of(week, "meal"))
+    assert not any("caution" in task for kind in ("sleep", "hydration", "workout") for task in tasks_of(week, kind))
+
+
+@pytest.mark.parametrize("broken", [{"steps": []}, {"steps": None}, {"steps": [""]}, {"steps": "Walk"}, {"task": " "}, {"caution": ["a"]}])
+def test_a_plan_with_missing_instructions_is_not_saved(client, user_headers, fake_llm, assess, broken):
+    assess(USUAL)
+    week = json.loads(calendar_week())
+    week["days"][3]["blocks"]["evening"][0].update(broken)
+    fake_llm.reply = json.dumps(week)
+    assert client.post("/api/action-plan", json={"length": 7}, headers=user_headers).status_code == 503
+    assert HealthPlan.query.count() == 0
+
+
+def test_a_dangerous_warning_is_refused_like_any_other_text(client, user_headers, fake_llm, assess):
+    assess(USUAL)
+    week = json.loads(calendar_week())
+    week["days"][0]["blocks"]["morning"][0]["caution"] = "Take 100 mg aspirin first."
+    fake_llm.reply = json.dumps(week)
+    assert client.post("/api/action-plan", json={"length": 7}, headers=user_headers).status_code == 503
+
+
+def test_a_warning_that_talks_about_smoking_is_left_out(client, user_headers, fake_llm, assess):
+    assess(USUAL)
+    week = week_of(client, user_headers, fake_llm, lambda task: task.update(caution="If you feel shaky, smoke slowly as usual."))
+    assert not any("caution" in task for kind in ("meal", "hydration", "sleep", "workout") for task in tasks_of(week, kind))
+
+
+def test_a_step_that_repeats_the_title_is_dropped(client, user_headers, fake_llm, assess):
+    assess(USUAL)
+    def change(task):
+        if task["type"] == "sleep":
+            task["steps"] = ["in bed by 22:30.", "Dim the lights at 22:00."]
+        elif task["type"] == "workout":
+            task["steps"] = [task["task"]]  # the only instruction there is
+    week = week_of(client, user_headers, fake_llm, change)
+    assert {tuple(task["steps"]) for task in tasks_of(week, "sleep")} == {("Dim the lights at 22:00.",)}
+    assert {tuple(task["steps"]) for task in tasks_of(week, "workout")} == {("15-minute brisk walk",)}
+
+
+def test_the_day_number_is_not_written_twice(app):
+    from app.services.llm_service import parse_week
+    week = json.loads(calendar_week())
+    week["days"][0]["title"], week["days"][1]["title"], week["days"][2]["title"] = "Hari 1: Mula ringan", "Day 2 - Move", "Day 3"
+    assert [day["title"] for day in parse_week(json.dumps(week), 7)["days"]][:3] == ["Mula ringan", "Move", "Day 3"]
+
+
+def test_a_warning_is_translated_and_an_old_week_has_none(monkeypatch):
+    from app.services import llm_service as llm
+    week = llm.parse_week(calendar_week(), 7)
+    week["days"][0]["blocks"]["afternoon"][0]["caution"] = "Keep it easy."
+    monkeypatch.setattr(llm, "chat", lambda system, messages, **_: json.dumps({k: "MS " + v for k, v in json.loads(messages[0]["content"]).items()}))
+    days = llm.translate_week(week, "ms")["days"]
+    assert days[0]["blocks"]["afternoon"][0]["caution"] == "MS Keep it easy."
+    assert "caution" not in days[1]["blocks"]["afternoon"][0]
+
+
+def test_the_form_can_be_checked_without_saving_anything(client, user_headers, fake_llm, valid_input):
+    calls = len(fake_llm.calls)
+    response = client.post("/api/predict?check=1", json=valid_input, headers=user_headers)
+    assert (response.status_code, response.get_json()) == (200, {"valid": True})
+    assert Prediction.query.count() == 0 and len(fake_llm.calls) == calls
+    wrong = client.post("/api/predict?check=1", json={**valid_input, "age": 5}, headers=user_headers)
+    assert wrong.status_code == 400 and "age" in wrong.get_json()["fields"]

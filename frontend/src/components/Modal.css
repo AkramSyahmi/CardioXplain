@@ -1,0 +1,13 @@
+/* The dialog (Modal.jsx): administrator pages and New Assessment. */
+.modal-backdrop { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: rgba(16, 19, 23, 0.45); }
+.modal { width: min(720px, 100%); margin: auto; box-shadow: 0 30px 60px -20px rgba(16, 19, 23, 0.45); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+@media (min-width: 1101px) {
+  .page > main .modal-backdrop { background: rgba(0, 0, 0, 0.4); animation: fade-in var(--glide); }
+  .page > main .modal { box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24); animation: modal-in var(--move); }
+  .modal-small { width: min(460px, 100%); }
+  .page > main .modal-small h2 { margin-bottom: 20px; }
+  .modal-small .modal-actions { margin-top: 24px; }
+  .modal-small .modal-actions button { min-height: var(--h-lg); }
+}
+@keyframes modal-in { from { opacity: 0; transform: scale(0.97); } }

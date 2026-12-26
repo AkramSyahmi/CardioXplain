@@ -121,9 +121,10 @@ export default function TodayPlan() {
                   className={`time-${task.block}${ticks.has(task.id) ? " done" : ""}${extra ? " extra" : ""}${folded ? " folded" : ""}`}>
                   <label>
                     <input type="checkbox" className="round-tick" checked={ticks.has(task.id)} onChange={() => toggle(task.id)}
-                      aria-label={`${type}: ${task.task}`} />
+                      aria-label={`${type}: ${task.task}`} aria-describedby={task.caution && `today-caution-${task.id}`} />
                     <span className="today-icon"><Icon name={task.icon} size={18} /></span>
-                    <span className="today-text"><span className="today-task">{task.task}</span><small>{t(task.blockName)} · {type}</small></span>
+                    <span className="today-text"><span className="today-task">{task.task}</span><small>{t(task.blockName)} · {type}</small>
+                      {task.caution && <span className="today-caution" id={`today-caution-${task.id}`}>{task.caution}</span>}</span>
                   </label>
                 </li>
               );

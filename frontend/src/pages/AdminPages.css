@@ -49,9 +49,6 @@
 .pw-reset[open] { display: block; margin: 8px 0 0; } /* open: the password box gets the full column width */
 .row-message { margin: 6px 0 0; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); white-space: normal; }
 /* Create user dialog over a dark backdrop. */
-.modal-backdrop { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: rgba(16, 19, 23, 0.45); }
-.modal { width: min(720px, 100%); margin: auto; box-shadow: 0 30px 60px -20px rgba(16, 19, 23, 0.45); }
-.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
 
 .not-found { min-height: 100vh; display: grid; place-items: center; }
 .not-found .card { text-align: center; padding: 40px 48px; }
@@ -225,10 +222,6 @@
   .row-menu small { display: block; margin-top: 2px; font-size: 0.85rem; font-weight: 500; line-height: 1.35; color: var(--ink-2); }
 
   /* Dialogs. */
-  .page > main .modal-backdrop { background: rgba(0, 0, 0, 0.4); animation: fade-in var(--glide); }
-  .page > main .modal { box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24); animation: modal-in var(--move); }
-  .modal-small { width: min(460px, 100%); }
-  .page > main .modal-small h2 { margin-bottom: 20px; }
   .account-who { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 14px; margin-bottom: 20px; }
   .account-who b, .account-who small { display: block; overflow-wrap: anywhere; line-height: 1.4; }
   .account-who b { font-weight: 600; }
@@ -242,8 +235,6 @@
   .role-options small { display: block; margin-top: 2px; font-size: var(--text-md); font-weight: 500; }
   .modal-small .field { margin-bottom: 0; }
   .modal-small .field .help { margin: 0; }
-  .modal-small .modal-actions { margin-top: 24px; }
-  .modal-small .modal-actions button { min-height: var(--h-lg); }
   .modal-actions .is-danger { background: var(--error-ink); }
   .modal-actions .is-danger:hover:not(:disabled) { background: var(--error-dark); }
 
@@ -251,4 +242,4 @@
   .page > main .users-notice { position: fixed; z-index: 20; bottom: 28px; left: 50%; max-width: min(560px, calc(100vw - 48px)); margin: 0; padding: 12px 22px; border-radius: 22px; background: var(--ink); color: #fff; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2); overflow-wrap: anywhere; translate: -50% 0; --rise: 12px; animation: rise-in var(--move); }
   .page > main .users-notice.is-error { background: var(--error-ink); }
 }
-@keyframes modal-in { from { opacity: 0; transform: scale(0.97); } }
+

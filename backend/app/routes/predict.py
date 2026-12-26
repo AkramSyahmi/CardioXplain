@@ -1,5 +1,5 @@
 """UC-200 Perform Risk Assessment, with UC-300 SHAP explanation and UC-400 LLM narrative."""
-from flask import Blueprint, current_app, g, jsonify
+from flask import Blueprint, current_app, g, jsonify, request
 
 from app import db
 from app.auth import login_required
@@ -23,6 +23,8 @@ def create_prediction():
     fields.update(lifestyle_conflicts(data))
     if fields:
         return jsonify(error="Please correct the highlighted fields.", fields=fields), 400
+    if request.args.get("check"):  # the page asks "is this complete?" before it warns about an unfinished plan
+        return jsonify(valid=True)
 
     risk_score = round(predict_probability(values), 4)
     category = risk_category(risk_score)

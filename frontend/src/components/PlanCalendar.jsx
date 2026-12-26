@@ -63,7 +63,8 @@ export function planStatus(plan) {
 }
 
 // Steps with a safety reminder ("stop if you feel dizzy", "ask your doctor") start open, never folded away.
-const SAFETY = /dizz|breathless|chest|unwell|doctor|healthcare|pening|pusing|sesak|dada|tidak sihat|doktor|profesional kesihatan|klinik/i;
+// Newer plans keep warnings in task.caution, which is always in view; this stays for older plans and as a second check.
+const SAFETY = /dizz|breathless|chest|unwell|doctor|healthcare|pening|pusing|sesak|dada(?! ayam)|tidak sihat|doktor|profesional kesihatan|klinik/i;
 
 /** Desktop: a circle that fills as tasks are ticked. The words beside it say the same, so it is hidden from screen readers. */
 function Ring({ done, total, children }) {
@@ -191,7 +192,8 @@ export default function PlanCalendar({ plan, fresh }) {
               const ids = taskIds(day);
               const states = [day.date === today && t("Today"), countDone(ids) === ids.length && t("All done")].filter(Boolean);
               return (
-                <button key={day.day} type="button" className="day-pill" aria-pressed={shown === day.day}
+                <button key={day.day} type="button" aria-pressed={shown === day.day}
+                  className={`day-pill${countDone(ids) === ids.length ? " is-done" : ""}${day.date === today ? " is-today" : ""}`}
                   aria-label={[`${weekday} ${date}`, ...states].join(", ")} onClick={() => show(week, day.day)}>
                   {weekday}
                   {desktop ? <Ring done={countDone(ids)} total={ids.length}><b>{date}</b></Ring> : <b>{date}</b>}
@@ -236,14 +238,15 @@ export default function PlanCalendar({ plan, fresh }) {
                         <li key={id} className={ticks.has(id) ? "task done" : "task"}>
                           <label>
                             <input type="checkbox" className="round-tick" checked={ticks.has(id)} onChange={() => toggle(id)}
-                              aria-label={`${type}: ${task.task}`} />
+                              aria-label={`${type}: ${task.task}`} aria-describedby={task.caution && `caution-${id}`} />
                             <span className="task-text">
                               <span className="tag" aria-hidden="true">{type}</span>
                               {task.task}
                             </span>
                           </label>
+                          {task.caution && <p className="task-caution" id={`caution-${id}`}><Icon name="alert" size={18} />{task.caution}</p>}
                           {/* Folded (except safety reminders), so the day reads as a short checklist; the details are one click away. */}
-                          {task.steps.length > 0 && (
+                          {task.steps?.length > 0 && (
                             <details className="steps" open={task.steps.some((step) => SAFETY.test(step))}>
                               <summary>{t("How to do it")}<span className="visually-hidden">: {task.task}</span></summary>
                               <ol>

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { setToken } from "../api.js";
 import { RESULT, USER, mockApi, renderApp } from "../test/helpers.jsx";
@@ -61,17 +61,39 @@ describe("a plan that a new result would hide", () => {
   afterEach(() => localStorage.removeItem(KEY));
 
   test("is named before the form, with a way back, and the form still works", async () => {
-    const api = mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, planFrom(-2)], "POST /predict": [201, RESULT] });
+    const api = mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, planFrom(-2)], "POST /predict?check=1": [200, { valid: true }], "POST /predict": [201, RESULT] });
     localStorage.setItem(KEY, '["1-morning-0"]');
     renderApp("/assessment");
     const note = (await screen.findByText(WARNING)).closest("[role=note]");
     expect(note).toHaveTextContent(/^Your health plan runs until .+ Its record is not deleted\./);
     expect(note.querySelector("a")).toHaveAttribute("href", "/plan");
     await fillForm();
+    const posts = () => api.mock.calls.filter(([, options]) => options?.method === "POST").map(([url]) => url);
     await userEvent.click(screen.getByRole("button", { name: "Predict Risk" }));
+    let dialog = await screen.findByRole("dialog", { name: "Leave your current plan?" });
+    expect(posts()).toEqual(["/api/predict?check=1"]); // nothing is saved yet
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Age (years)")).toHaveValue(50); // cancelling keeps every answer
+    expect(screen.getByLabelText("Moderate exercise (minutes per week)")).toHaveValue(200);
+    expect(screen.getByRole("button", { name: "Predict Risk" })).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "Predict Risk" }));
+    dialog = await screen.findByRole("dialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Predict Risk" }));
     expect(await screen.findByRole("heading", { name: "Assessment Result" })).toBeInTheDocument();
     expect(localStorage.getItem(KEY)).toBe('["1-morning-0"]'); // the ticks are not touched
-    expect(api.mock.calls.filter(([, options]) => options?.method && options.method !== "GET").map(([url]) => url)).toEqual(["/api/predict"]);
+    expect(posts()).toEqual(["/api/predict?check=1", "/api/predict?check=1", "/api/predict"]);
+  });
+
+  test("a form with mistakes shows them first, without the question", async () => {
+    mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, planFrom(-2)],
+      "POST /predict?check=1": [400, { error: "Please correct the highlighted fields.", fields: { age: "Age is wrong." } }] });
+    renderApp("/assessment");
+    await screen.findByText(WARNING);
+    await userEvent.click(screen.getByRole("button", { name: "Predict Risk" }));
+    expect(await screen.findByText("Age is wrong.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   test("an old text plan is named too", async () => {

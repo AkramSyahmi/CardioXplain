@@ -39,7 +39,7 @@ Quick login needs `frontend/.env.local` (see README). Without it, use `user@demo
 1. **Login page.** Say what the system is: an educational tool, not a diagnosis. Click *Create account* to show the privacy box, then go back.
 2. **Dashboard.** Quick login as Test user. Farid went from 91% to 69%. Show the three biggest pushes.
 3. **Health Action Plan.** Show it now, before the new assessment. Tick a task, then show the same tick on the Dashboard under *Today's plan*.
-4. **New Assessment.** The note at the top says that a new result hides the running plan. Say why: a plan belongs to one result. Enter: age 48, male, 172 cm, 82 kg, blood pressure 138/88, cholesterol *Above normal*, glucose *Normal*, 10 cigarettes a day, 0 drinks, 30 minutes of exercise. The result is **75%, High**.
+4. **New Assessment.** The note at the top says that a new result hides the running plan. Say why: a plan belongs to one result. After *Predict Risk* a dialog asks again: choose *Predict Risk* there too. Enter: age 48, male, 172 cm, 82 kg, blood pressure 138/88, cholesterol *Above normal*, glucose *Normal*, 10 cigarettes a day, 0 drinks, 30 minutes of exercise. The result is **75%, High**.
 5. **Result.** Show the main factors. Then open "Explore detailed AI explanation" and show the SHAP chart: it starts at the baseline, and the effects add up to the score. Then read the explanation in plain words.
 6. **My History.** Three results, newest first. Open an old one.
 7. **What-If Simulator.** Set 76 kg, 0 cigarettes, 150 minutes. The estimate falls to about **68%, Moderate** (this page shows one decimal). Say that this shows how the model reacts, not what would happen in real life.

@@ -755,4 +755,6 @@ export default {
   "You have a saved health plan.": "Anda mempunyai pelan kesihatan yang disimpan.",
   "Once you submit this form, the app follows your new result and you can no longer open that plan or the tasks you ticked. Its record is not deleted.": "Selepas anda menghantar borang ini, aplikasi mengikut keputusan baharu anda dan anda tidak lagi boleh membuka pelan itu atau tugasan yang anda tandakan. Rekodnya tidak dipadam.",
   "Back to My Plan": "Kembali ke Pelan Saya",
+  "Leave your current plan?": "Tinggalkan pelan semasa anda?",
+  "After this assessment you can no longer open it or the tasks you ticked. Its record is not deleted.": "Selepas penilaian ini, anda tidak lagi boleh membukanya atau tugasan yang anda tandakan. Rekodnya tidak dipadam.",
 };

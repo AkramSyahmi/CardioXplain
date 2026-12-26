@@ -24,6 +24,7 @@
 .early .card-head h2 { margin: 0; }
 .early-label { color: var(--ink-2); font-weight: 500; }
 .early-value { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.early .early-next { margin-top: 4px; text-wrap: balance; }
 .early-pair { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .early-pair { margin-bottom: 4px; }
 .early-pair li { display: grid; justify-items: start; align-content: start; gap: 8px; }

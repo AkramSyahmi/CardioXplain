@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import "./Modal.css";
 
 /** A dialog on a dark backdrop. Escape or a click outside closes it; then the focus goes back to the element with the id `returnTo`. */
 export default function Modal({ labelledBy, returnTo, onClose, className = "", children }) {

@@ -7,6 +7,7 @@ import { useAuth } from "../auth.jsx";
 import FieldError from "../components/FieldError.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import Icon from "../components/Icon.jsx";
+import Modal from "../components/Modal.jsx";
 import { described, estimatedNames, formatDate, formatDay } from "../format.js";
 import { planStatus } from "../components/PlanCalendar.jsx";
 import useMedia from "../useMedia.js";
@@ -84,6 +85,7 @@ export default function AssessmentPage() {
   const [error, setError] = useState("");
   const [fields, setFields] = useState({});
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false); // the last question before an unfinished plan is hidden
   const desktop = useMedia("(min-width: 1101px)");
 
   // Desktop: a message goes away once its field is edited. The API checks everything again on submit.
@@ -116,13 +118,20 @@ export default function AssessmentPage() {
     clearErrors("ap_hi", "ap_lo");
   }
 
-  async function submit(event) {
-    event.preventDefault();
+  async function submit(confirmed) {
     if (busy) return;
+    setAsking(false);
     setBusy(true);
     setError("");
     setFields({});
     try {
+      // The API checks the answers first, so nobody is asked about their plan because of a form that cannot be sent yet.
+      if (openPlan && !confirmed) {
+        await apiRequest("/predict?check=1", { method: "POST", body: toBody(form) });
+        setBusy(false);
+        setAsking(true);
+        return;
+      }
       const result = await apiRequest("/predict", { method: "POST", body: toBody(form) });
       navigate(`/result/${result.prediction_id}`, { state: { result, user_id: user.user_id } });
     } catch (err) {
@@ -155,7 +164,7 @@ export default function AssessmentPage() {
         </div>
       )}
 
-      <form className="assessment-form" onSubmit={submit} noValidate>
+      <form className="assessment-form" onSubmit={(event) => { event.preventDefault(); submit(false); }} noValidate>
         <section className="card form-section" aria-labelledby="about-heading">
           <h2 id="about-heading"><span className="step-num" aria-hidden="true">1</span>{t("About you")}</h2>
           <div className="field-grid">
@@ -228,9 +237,23 @@ export default function AssessmentPage() {
               {rich("Some answers go to DeepSeek, an AI company, to write the explanation. <link>Privacy Notice</link>", {}, { link: (words) => <Link to="/privacy">{words}</Link> })}
             </p>
           </div>
-          <button type="submit" disabled={busy}>{busy ? t("Analysing... (this can take up to 10 seconds)") : t("Predict Risk")}</button>
+          <button type="submit" id="predict" disabled={busy}>{busy ? t("Analysing... (this can take up to 10 seconds)") : t("Predict Risk")}</button>
         </div>
       </form>
+
+      {asking && (
+        <Modal labelledBy="leave-plan" returnTo="predict" onClose={() => setAsking(false)} className="modal-small">
+          <h2 id="leave-plan">{t("Leave your current plan?")}</h2>
+          <p>
+            {openPlan.last && <>{t("Your health plan runs until {date}.", { date: formatDay(openPlan.last) })}{" "}</>}
+            {t("After this assessment you can no longer open it or the tasks you ticked. Its record is not deleted.")}
+          </p>
+          <div className="modal-actions">
+            <button type="button" className="btn btn-light" data-first onClick={() => setAsking(false)}>{t("Cancel")}</button>
+            <button type="button" onClick={() => submit(true)}>{t("Predict Risk")}</button>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }

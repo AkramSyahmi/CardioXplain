@@ -100,6 +100,23 @@ test("steps with a safety reminder start open, others stay folded", async () => 
   expect(screen.getByText("Breakfast day 1: step one").closest("details")).not.toHaveAttribute("open");
 });
 
+test("a warning is always in view, on the plan and on the dashboard, and the steps stay folded", async () => {
+  const w = week(1, new Date().getDate());
+  Object.assign(w.days[0], { date: new Date().toLocaleDateString("en-CA") });
+  Object.assign(w.days[0].blocks.morning[0], { caution: "Keep it easy.", steps: ["Ambil 1 ketul dada ayam"] }); // chicken breast is not chest pain
+  delete w.days[0].blocks.evening[0].steps;
+  mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, plan(7, [w])],
+    "GET /history": [200, { predictions: [{ prediction_id: 9, prediction_date: "2026-11-10T09:00:00", risk_score: 0.4, risk_percent: 40, risk_category: "Moderate" }] }] });
+  const { unmount } = renderApp("/plan");
+  const warning = await screen.findByText("Keep it easy.");
+  expect(warning.closest("details")).toBeNull();
+  expect(screen.getByText("Ambil 1 ketul dada ayam").closest("details")).not.toHaveAttribute("open");
+  expect(screen.getAllByRole("checkbox")[0]).toHaveAccessibleDescription("Keep it easy.");
+  unmount();
+  renderApp("/dashboard");
+  expect(await screen.findByText("Keep it easy.")).toBeInTheDocument();
+});
+
 test("the user is told when ticks cannot be saved", async () => {
   mockApi({ "GET /auth/me": [200, { user: USER }], "GET /action-plan": [200, plan(7, [week(1, 16)])] });
   renderApp("/plan");

@@ -467,7 +467,19 @@ WEEK_FORMAT = (
     '{"theme": "short theme for the week", "days": [{"day": 1, "title": "short focus for the day", '
     '"morning": [TASK, ...], "afternoon": [TASK, ...], "evening": [TASK, ...]}, ...]}\n'
     'where TASK is {"type": "meal" | "workout" | "hydration" | "sleep" | "habit", '
-    '"task": "what to do, with exact amounts or times", "steps": ["checklist step", ...]}.'
+    '"task": "short title", "steps": ["instruction", ...], "caution": "only if this task needs its own warning"}.'
+)
+
+# The title is for scanning the day, the steps are for doing it (CHANGES.md #118). Before, the title held every amount.
+TASK_STYLE = (
+    '"task" is a short title for a list: one plain action, usually under 60 characters. Name the main food of a meal, how long a '
+    "workout takes, and a time only when it matters, e.g. 'Oat porridge with banana for breakfast', 'Take a 15-minute walk after "
+    "lunch', 'Drink water after waking up', 'Record your cigarette cravings', 'Be in bed by 22:30'. All other details go in the steps. "
+    '"steps" has 2 to 4 instructions for that task only, with the exact foods, amounts, durations and times, so the user can '
+    "follow them without guessing. Every meal step list says how much of each food. Do not repeat the title in the steps, do not "
+    "add up to different amounts than the title says, and leave out general advice that fits any task. "
+    '"caution" is one short sentence, only when that task has a risk of its own: when to stop or when to get help, never advice to smoke or drink. Leave it out of all other tasks: the page '
+    "already tells everybody to stop if they feel dizzy or breathless. Never put a warning only in the steps.\n"
 )
 
 
@@ -481,12 +493,19 @@ def _named_task(task):
         return task
     label = task["type"].strip().lower()
     label = SAME_TYPE.get(label, label)
-    return {**task, "type": label if label in PLAN_TASK_TYPES else "habit"}
+    named = {**task, "type": label if label in PLAN_TASK_TYPES else "habit"}
+    if named.get("caution") in (None, "", []):  # "no caution", written out
+        named.pop("caution", None)
+    if isinstance(named.get("steps"), list):  # a step that only says the title again tells nothing
+        title = str(named.get("task")).strip(" .").lower()
+        named["steps"] = [step for step in named["steps"] if str(step).strip(" .").lower() != title] or named["steps"]
+    return named
 
 
 def _valid_task(task):
     return (isinstance(task, dict) and task.get("type") in PLAN_TASK_TYPES
             and isinstance(task.get("task"), str) and task["task"].strip()
+            and isinstance(task.get("caution", ""), str)
             and isinstance(task.get("steps"), list) and 1 <= len(task["steps"]) <= 8
             and all(isinstance(step, str) and step.strip() for step in task["steps"]))
 
@@ -540,7 +559,8 @@ def parse_week(text, days_in_week):
         log_event("LLM_BAD_PLAN", "calendar plan reply had the wrong shape")
         raise LLMUnavailable("bad plan shape")
     return {"theme": week["theme"],
-            "days": [{"title": day["title"], "blocks": {b: day["blocks"][b] for b in PLAN_BLOCKS}} for day in days]}
+            # The page writes "Day 1:" itself, and the AI sometimes does too.
+            "days": [{"title": re.sub(r"^\s*(?:day|hari)\s*\d+\s*[:.-]\s*(?=\S)", "", day["title"], flags=re.IGNORECASE), "blocks": {b: day["blocks"][b] for b in PLAN_BLOCKS}} for day in days]}
 
 
 PLAN_SECONDS = 20  # what writing one week needs (measured: 12 to 21 s)
@@ -551,6 +571,30 @@ def _light_workouts(category, lifestyle, age, pressure):
     """True for somebody who should ask a doctor before starting new exercise."""
     return (category == "High" or (pressure is not None and very_high_pressure(*pressure))
             or lifestyle["bmi"] < UNDERWEIGHT or (age or 0) > TRAINED_AGES[1])
+
+
+# Warnings that must not depend on what the AI writes: on the workouts of somebody who needs a doctor's advice first, and on
+# every task about alcohol of a heavy drinker.
+WORKOUT_CAUTION = {"en": "Keep it easy. Stop if you feel dizzy, breathless or have chest pain.",
+                   "ms": "Buat perlahan-lahan. Berhenti jika anda pening, sesak nafas atau sakit dada."}
+DOCTOR_FIRST = {"en": "Start only after a doctor agrees.", "ms": "Mulakan hanya selepas doktor bersetuju."}
+ALCOHOL_CAUTION = {"en": "Do not stop drinking suddenly. Ask a doctor how to cut down safely.",
+                   "ms": "Jangan berhenti minum alkohol secara mengejut. Tanya doktor cara mengurangkannya dengan selamat."}
+SMOKING = re.compile(r"\bsmok|cigarette|rokok|\bhisap", re.IGNORECASE)  # once the AI's own warning said "smoke slowly as usual"
+ALCOHOL = re.compile(r"alcohol|alkohol|\barak\b|\bdrinks\b|\b(?:your|my|less) drinking\b", re.IGNORECASE)
+
+
+def _add_cautions(week, category, lifestyle, age, pressure, lang):
+    light = _light_workouts(category, lifestyle, age, pressure)
+    urgent = pressure is not None and very_high_pressure(*pressure)
+    heavy = (lifestyle.get("drinks_per_week") or 0) >= HEAVY_DRINKING
+    for task in (task for day in week["days"] for tasks in day["blocks"].values() for task in tasks):
+        if light and task["type"] == "workout":
+            task["caution"] = f"{DOCTOR_FIRST[lang]} {WORKOUT_CAUTION[lang]}" if urgent else WORKOUT_CAUTION[lang]
+        elif heavy and ALCOHOL.search(" ".join([task["task"], *task["steps"]])):
+            task["caution"] = ALCOHOL_CAUTION[lang]
+        elif SMOKING.search(task.get("caution", "")):
+            del task["caution"]
 
 
 # What the user may ask the plan to pay more attention to (CHANGES.md #114). Names only: never a number, never weight.
@@ -573,15 +617,15 @@ def _plan_cautions(category, lifestyle, age, pressure, week):
     thin = lifestyle["bmi"] < UNDERWEIGHT
     lines = []
     if _light_workouts(category, lifestyle, age, pressure):
-        lines.append(f"Because {'the risk is High' if category == 'High' else 'of this profile'}, keep workouts light (e.g. easy "
-                     "walking) and include a reminder to see a doctor before starting a new exercise programme.")
+        lines.append(f"Because {'the risk is High' if category == 'High' else 'of this profile'}, keep workouts light: easy "
+                     "walking or gentle stretching, never brisk. Also include a reminder to see a doctor before starting a new exercise programme.")
     if urgent:
         lines.append(f"The user entered a blood pressure of {pressure[0]}/{pressure[1]}, which is very high. "
                      + ("Make the first task of day 1 a habit task: measure it again and contact a doctor today. " if week == 1 else "")
                      + "Write that workouts start only after a doctor agrees.")
     if thin:
         lines.append(f"A BMI of {lifestyle['bmi']} is underweight. Never suggest losing weight, eating less or skipping food. "
-                     "Give regular, filling meals and one habit task to talk to a doctor about weight.")
+                     "Give regular, filling meals with full portions of rice, bread or noodles, and one habit task to talk to a doctor about weight.")
     if (lifestyle.get("drinks_per_week") or 0) >= HEAVY_DRINKING:
         lines.append("The user drinks a lot. It can be dangerous for heavy drinkers to stop suddenly, so do not tell them to stop "
                      "at once, and do not plan an alcohol-free day or evening or a number of drinks. Include a habit task to ask a doctor how to cut down safely.")
@@ -622,15 +666,12 @@ def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in
         + f"Write week {week} of {total_weeks} of a health action plan: {days_in_week} days, numbered from 1.\n"
         + progress + wish + caution
         + "For every day give morning, afternoon and evening blocks. Across each day include meal, workout, "
-          "hydration and sleep tasks (and habit tasks for smoking or alcohol if relevant). Every task must be "
-          "concrete with exact amounts, durations or times (e.g. '250 ml water', '15-minute brisk walk', "
-          "'in bed by 22:30'), and its steps are a checklist the user can follow without guessing. "
-          "Use foods commonly eaten in Malaysia, with healthier options. Focus on the factors above. "
+          "hydration and sleep tasks (and habit tasks for smoking or alcohol if relevant). Use foods commonly eaten in Malaysia, with healthier options. Focus on the factors above. "
           "Do not write amounts in mg; use grams, teaspoons, glasses or plain words "
           "(e.g. 'less than 1 teaspoon of salt a day'). Give at least one task in every block.\n"
-        + WEEK_FORMAT
-        + (" Keep the JSON keys and the type values in English; write only theme, title, task and steps in Bahasa Melayu."
-           if lang == "ms" else "")
+        + TASK_STYLE + WEEK_FORMAT
+        + (" Keep the JSON keys and the type values in English; write only theme, title, task, steps and caution in Bahasa Melayu. "
+           "Easy walking is 'berjalan santai'; 'berjalan pantas' is brisk walking." if lang == "ms" else "")
     )
     # Now and then the AI stops after a day or two. It is asked once more, when enough of the promised time is left.
     end = time.monotonic() + current_app.config["LLM_PLAN_TIMEOUT_SECONDS"]
@@ -645,6 +686,7 @@ def health_week(category, risk_score, top, lifestyle, week, total_weeks, days_in
     if not is_safe(json.dumps(week_data, ensure_ascii=False)):  # as written, so an unusual space cannot hide a dose
         log_event("LLM_UNSAFE", "health plan rejected")
         raise UnsafeReply("unsafe plan")
+    _add_cautions(week_data, category, lifestyle, age, pressure, lang)
     return week_data
 
 
@@ -711,7 +753,7 @@ def _same_numbers(original, translated):
 def _translator(lang):
     return ("You translate health education texts for patients. Keep the exact meaning: add nothing, leave nothing out, "
             "and make no advice stronger or weaker. Keep every number as the same digits and keep **bold** marks."
-            + (MALAY_RULE if lang == "ms" else "\nLanguage: write simple, natural English. In these texts "
+            + (MALAY_RULE + " An easy or slow walk is 'berjalan santai'; only a brisk walk is 'berjalan pantas'." if lang == "ms" else "\nLanguage: write simple, natural English. In these texts "
                "'keputusan' means 'result' and 'Jauh melebihi normal' means 'Well above normal'."))
 
 
@@ -745,7 +787,7 @@ def translate_week(week, lang):
     """
     tasks = [task for day in week["days"] for block in PLAN_BLOCKS for task in day["blocks"][block]]
     texts = [week["theme"], *(day["title"] for day in week["days"]),
-             *(text for task in tasks for text in (task["task"], *task["steps"]))]
+             *(text for task in tasks for text in (task["task"], *task["steps"], *filter(None, [task.get("caution")])))]
     numbered = {str(i): text for i, text in enumerate(dict.fromkeys(texts))}  # each different sentence once
     system = (_translator(lang) + "\nThe user sends a JSON object. Reply with JSON only, on one line: the same keys, with each "
               "value translated.")
@@ -778,5 +820,6 @@ def translate_week(week, lang):
         return words.get(text, text)
     return {"theme": say(week["theme"]), "days": [
         {"title": say(day["title"]), "blocks": {block: [
-            {**task, "task": say(task["task"]), "steps": [say(step) for step in task["steps"]]}
+            {**task, "task": say(task["task"]), "steps": [say(step) for step in task["steps"]],
+             **({"caution": say(task["caution"])} if task.get("caution") else {})}
             for task in day["blocks"][block]] for block in PLAN_BLOCKS}} for day in week["days"]]}

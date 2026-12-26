@@ -81,7 +81,7 @@ function EarlyResults({ predictions }) {
         <>
           <p className="early-label">{t("First assessment")}</p>
           <p className="early-value">{formatDate(first.prediction_date)}</p>
-          <p className="early-foot help">{t("After your next assessment, your first and latest results are compared here. A chart starts with the third.")}</p>
+          <p className="help early-next">{t("After your next assessment, your first and latest results are compared here. A chart starts with the third.")}</p>
         </>
       )}
     </section>
